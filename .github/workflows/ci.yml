@@ -817,6 +817,23 @@ jobs:
           NOORTRACE_VERIFIER_BIN="$RUNNER_TEMP/noortrace-verifier" NOORTRACE_GO_BIN="$(dirname "$(command -v go)")" NOORTRACE_OTS_PYTHON="$RUNNER_TEMP/venv-ots/bin/python" \
             npx hardhat --config hardhat.config.mjs test $(ls test/ancrage-*.test.js test/enregistreur-ancrage-*.test.js) test/enregistreur-journal-soi.test.js test/enregistreur-cle-chaine-etape7.test.js 2>&1 | tee "$RUNNER_TEMP/ancrage.txt"
           node scripts/tests/attentes-ancrage.mjs "$RUNNER_TEMP/ancrage.txt"
+      # Audit du 2026-12-01, constat T-1 : le verdict du binaire Go livré, celui que
+      # le réviseur exécute, est jugé ici. test/verificateur.test.js tourne dans le
+      # travail `tests` sans le binaire (seule la référence JavaScript y est jugée,
+      # condition nommée) ; il tourne ici avec lui. L'étape échoue si un seul essai
+      # reste en attente du binaire, ou si l'essai d'EX-A.11 (dossier à clés tirées
+      # au hasard : code 0 et verdict « valide » dans les deux implémentations ; une
+      # pièce d'essai : code 3) n'a pas réussi.
+      - name: verdict du binaire vérificateur Go livré (CT-6 EX-A.11), aucun essai en attente du binaire
+        run: |
+          set -o pipefail
+          NOORTRACE_VERIFIER_BIN="$RUNNER_TEMP/noortrace-verifier" \
+            npx mocha --exit --timeout 900000 --reporter spec test/verificateur.test.js 2>&1 | tee "$RUNNER_TEMP/verificateur.txt"
+          if grep -F "binaire Go de CT-6 absent" "$RUNNER_TEMP/verificateur.txt"; then
+            echo "un essai est resté en attente du binaire Go" >&2
+            exit 1
+          fi
+          grep -E "✔ EX-A\.11 : un dossier construit au moment de l'essai" "$RUNNER_TEMP/verificateur.txt"
 
   # Supervision en marche (CT-8 §10.2, EX-10.4, EX-10.10 ; CT-9 TE-17, TM-34,
   # TM-35, part du collecteur de TA-29 et de TA-75) : le binaire prometheus
