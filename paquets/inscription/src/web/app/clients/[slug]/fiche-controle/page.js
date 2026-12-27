@@ -94,7 +94,7 @@ export default async function PageFicheControle({ params }) {
           {approbateurs.map((x) => (
             <li key={x.valeur} data-preuve-approbateur={x.valeur}>
               <span className="ins-fiche-libelle">{x.libelle}</span>
-              <pre className="nt-fixe" data-texte-preuve="">{textePreuveFiche({ org_id: d.organisation.org_id, fiche_sha256: c.fiche.sha256 }, x.valeur)}</pre>
+              <pre className="nt-fixe" data-valeur="" data-texte-preuve="">{textePreuveFiche({ org_id: d.organisation.org_id, fiche_sha256: c.fiche.sha256 }, x.valeur)}</pre>
             </li>
           ))}
         </ol>
