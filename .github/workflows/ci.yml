@@ -68,7 +68,11 @@ jobs:
           npm test 2>&1 | tee "$RUNNER_TEMP/npm-test.txt"
           # Planchers (audit du 2026-12-01, constat T-3) : 5566 réussis et 579 en attente au dernier rapport vert de
           # la branche principale (exécution 70 du 25 novembre 2026). Moins de réussis ou plus d'attentes : échec.
-          node scripts/tests/attentes.mjs "$RUNNER_TEMP/npm-test.txt" --reussis-min 5566 --attente-max 579
+          # Plafond porté à 583 le 27 décembre 2026 : quatre essais ajoutés pour les constats V-1 et V-2 attendent ici
+          # une ressource que ce travail n'a pas et tournent ailleurs, sans attente admise : un dans
+          # test/verificateur.test.js (binaire Go, travail du vérificateur Go), trois dans
+          # test/verification-page-presentation.test.js (Playwright, travail de la page de vérification).
+          node scripts/tests/attentes.mjs "$RUNNER_TEMP/npm-test.txt" --reussis-min 5566 --attente-max 583
           node scripts/tests/temporaires.mjs comparer "$RUNNER_TEMP/temporaires-avant.txt"
       # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
       # travail `execution`, qui exige que chaque essai cité par le catalogue de
