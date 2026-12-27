@@ -119,8 +119,8 @@ def verifier_parcours(banc: Banc, seq: int, nom: str) -> Dict[str, Any]:
         raise AssertionError("go1.27.3 exige mais absent")
     if r["go"] is not None:
         # Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 du banc est une pièce
-        # d'essai (EX-6.24) : rien n'échoue, mais le verdict est « incomplet », code 3, raison « piece_essai » seule (EX-8.12).
-        assert r["go"]["status"] == 3 and r["go"]["verdict"] == "incomplet" and r["go"]["incomplete_reasons"] == ["piece_essai"] and r["go"]["failed_checks"] == [], r["go"]
+        # d'essai (EX-6.24) : rien n'échoue, mais le verdict est « incomplet », code 3, raisons « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
+        assert r["go"]["status"] == 3 and r["go"]["verdict"] == "incomplet" and r["go"]["incomplete_reasons"] == ["piece_essai", "confiance_non_ancree"] and r["go"]["failed_checks"] == [], r["go"]
         statuts = {c[0]: c[1] for c in r["go"]["controls"]}
         for i in (1, 2, 3, 6):
             assert statuts[i] == "reussi", r["go"]

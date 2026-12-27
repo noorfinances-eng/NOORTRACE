@@ -271,16 +271,16 @@ describe("étape 7, réseau de développement 2124 : démon en production, clé 
     const js = verifierJs(destination, { ancres, entetes });
     // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : le registre du réseau de développement (chain_id noortrace-2124-dev)
     // est une pièce d'essai (EX-6.24, AV-R-4) : rien n'échoue, contrôles 4 et 8 réussis, mais le verdict est « incomplet »,
-    // code 3, pour la seule raison « piece_essai » (EX-8.12).
+    // code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
     expect(js.code, js.stderr).to.equal(3);
-    expect([js.rapport.verdict, js.rapport.incomplete_reasons, js.rapport.failed_checks]).to.deep.equal(["incomplet", ["piece_essai"], []]);
+    expect([js.rapport.verdict, js.rapport.incomplete_reasons, js.rapport.failed_checks]).to.deep.equal(["incomplet", ["piece_essai", "confiance_non_ancree"], []]);
     const controles = Object.fromEntries(js.rapport.controls.map((c) => [c.number, c.status]));
     expect(controles[4]).to.equal("reussi");
     expect(controles[8]).to.equal("reussi");
     const go = verifierGo(destination, { ancres, entetes });
     if (!go) return enAttente(this, "vérificateur Go de CT-6 absent (NOORTRACE_VERIFIER_BIN) : vérification JavaScript faite, vérification Go non faite");
     expect(go.code, go.stderr).to.equal(3);
-    expect([go.rapport.verdict, go.rapport.incomplete_reasons, go.rapport.failed_checks]).to.deep.equal(["incomplet", ["piece_essai"], []]);
+    expect([go.rapport.verdict, go.rapport.incomplete_reasons, go.rapport.failed_checks]).to.deep.equal(["incomplet", ["piece_essai", "confiance_non_ancree"], []]);
     expect(statuts(go.rapport)).to.deep.equal(statuts(js.rapport));
     expect(go.rapport.statement.fr).to.equal(js.rapport.statement.fr);
     etat.periodeClose = true;

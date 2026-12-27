@@ -559,7 +559,7 @@ describe("TE-14 (JS-9, JS-10) et complément TM-16 sur le support WORM réel (S3
     // Fin de ligne « Support WORM » de la matrice de CT-2 §14.2 (CT-9 TE-16) : dossier du premier événement de la période
     // close pendant la coupure, exporté après le rétablissement ; aucune vérification en échec pour l'implémentation de
     // référence ni pour le binaire Go. La clé rec-test-01 du banc est une pièce d'essai (CT-6 EX-6.24) : depuis le complément
-    // du 2026-11-23 (EX-6.26), le verdict est « incomplet », code 3, pour la seule raison « piece_essai » (EX-8.12).
+    // du 2026-11-23 (EX-6.26), le verdict est « incomplet », code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
     const dossier = path.join(dir, "dossier-js10");
     await demon.commande({ cmd: "exporter", seq: 1, destination: dossier });
     const incomplet = (r, nom) => {
@@ -567,7 +567,7 @@ describe("TE-14 (JS-9, JS-10) et complément TM-16 sur le support WORM réel (S3
       const rapport = JSON.parse(r.stdout);
       expect(rapport.verdict, nom).to.equal("incomplet");
       expect(rapport.failed_checks, nom).to.deep.equal([]);
-      expect(rapport.incomplete_reasons, nom).to.deep.equal(["piece_essai"]);
+      expect(rapport.incomplete_reasons, nom).to.deep.equal(["piece_essai", "confiance_non_ancree"]);
     };
     incomplet(spawnSync(process.execPath, [path.join(import.meta.dirname, "..", "scripts", "verify", "dossier.mjs"), dossier, "--json"], { encoding: "utf8", cwd: path.join(import.meta.dirname, "..") }), "référence");
     const go = process.env.NOORTRACE_VERIFIER_BIN;

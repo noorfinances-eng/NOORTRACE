@@ -255,10 +255,10 @@ describe("enregistreur, cœur : journal produit, vérifié par le noyau et par l
     if (!bin) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
     const r = spawnSync(bin, [path.join(dir, "dossier"), "--json"], { encoding: "utf8" });
     // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 est une pièce d'essai (EX-6.24) :
-    // rien n'échoue, mais le verdict est « incomplet », code 3, pour la seule raison « piece_essai » (EX-8.12).
+    // rien n'échoue, mais le verdict est « incomplet », code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
     expect(r.status, r.stdout + r.stderr).to.equal(3);
     const rapport = JSON.parse(r.stdout);
-    expect([rapport.verdict, rapport.incomplete_reasons]).to.deep.equal(["incomplet", ["piece_essai"]]);
+    expect([rapport.verdict, rapport.incomplete_reasons]).to.deep.equal(["incomplet", ["piece_essai", "confiance_non_ancree"]]);
     expect(rapport.failed_checks).to.deep.equal([]);
     const statuts = Object.fromEntries(rapport.controls.map((c) => [c.number, [c.status, c.reason ?? null]]));
     for (const id of [1, 2, 3, 6, 7]) expect(statuts[id][0], `contrôle ${id}`).to.equal("reussi");

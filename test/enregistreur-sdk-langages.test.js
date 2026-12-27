@@ -155,8 +155,8 @@ describe("TI-13 — SDK Python et TypeScript : interface publique de CT-2 6.5, P
     expect(v.dossier.verdict, JSON.stringify(v.dossier.controles_en_echec)).to.equal("valide");
     if (v.go === null) return true;
     // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 est une pièce d'essai (EX-6.24) :
-    // rien n'échoue, mais le verdict est « incomplet », code 3, pour la seule raison « piece_essai » (EX-8.12).
-    expect([v.go.status, v.go.verdict, v.go.incomplete_reasons, v.go.failed_checks], JSON.stringify(v.go)).to.deep.equal([3, "incomplet", ["piece_essai"], []]);
+    // rien n'échoue, mais le verdict est « incomplet », code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
+    expect([v.go.status, v.go.verdict, v.go.incomplete_reasons, v.go.failed_checks], JSON.stringify(v.go)).to.deep.equal([3, "incomplet", ["piece_essai", "confiance_non_ancree"], []]);
     return false;
   }
 

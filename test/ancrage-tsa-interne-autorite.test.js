@@ -97,7 +97,9 @@ describe("ancrage, serveur RFC 3161 interne — initialiserAutorite (AN-22, AN-3
         expect(t).to.match(/X509v3 CRL Number:\s*\n\s*1\s*\n/);
         expect(t).to.include("No Revoked Certificates.");
         expect(openssl(["crl", "-in", r.fichiers.crl, "-noout", "-verify", "-CAfile", r.fichiers.ac], undefined)).to.equal("");
-        expect(openssl(["verify", "-crl_check", "-CAfile", r.fichiers.ac, "-CRLfile", r.fichiers.crl, r.fichiers.unite])).to.include(": OK");
+        // La CRL de l'essai vaut du 3 novembre au 3 décembre 2026 (horloge fixe) : openssl la juge à un instant de cet
+        // intervalle (-attime), non à l'heure du poste ; sans cela, l'essai échoue dès le 3 décembre (« CRL has expired »).
+        expect(openssl(["verify", "-attime", String(Date.parse("2026-11-04T00:00:00Z") / 1000), "-crl_check", "-CAfile", r.fichiers.ac, "-CRLfile", r.fichiers.crl, r.fichiers.unite])).to.include(": OK");
       });
 
       it("une réponse granted de cette autorité : Verification: OK par openssl ts -verify ; politique et algorithme relus ; nonce différent → nonce mismatch", function () {

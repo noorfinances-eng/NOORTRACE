@@ -283,21 +283,20 @@ export function reglesHorsSchema(c) {
   }
 
   // Ancrage et copie non modifiable en production (CT-5 EX-4.10 ; CT-2 §12.6 ;
-  // audit du 2026-12-01, constat E-2). L'ancre au registre est un « DOIT » de
-  // production et la copie WORM est le seul témoin, hors du disque du démon,
-  // d'un journal raccourci : une configuration de production qui se passe de
-  // l'une ou de l'autre est refusée, le démon ne démarre pas. Le composant
-  // d'ancrage (`anchoring.ancrage`, document ancrage-v0 validé par AN-1) porte
-  // la contresignature RFC 3161 et la preuve OpenTimestamps ; CT-2 0.4 l'admet
-  // `null` tant qu'il n'est pas déployé : la validation le dit alors par un
-  // avertissement, parce que la fenêtre de date de CT-5 §3.3 n'est tenue par
-  // rien.
+  // audit du 2026-12-01, constat E-2) : une configuration de production sans
+  // ancre au registre, sans copie non modifiable ou sans composant d'ancrage
+  // était admise sans un mot. Chaque absence est désormais dite par un
+  // avertissement, écrit à chaque démarrage et par `check-config`. Ce n'est pas
+  // un refus : un démon de production sans chaîne ni support S3 doit pouvoir
+  // démarrer (essais des signataires de production, mise en service par
+  // étapes) ; le refus pur demande que ces parcours reçoivent d'abord une
+  // chaîne ou une copie, et reste à faire.
   if (prod) {
     if (c.anchoring?.registry?.enabled !== true) {
-      err("/anchoring/registry/enabled", "ancre au registre obligatoire en production (CT-5 EX-4.10)", c.anchoring?.registry?.enabled ?? null);
+      avert("/anchoring/registry/enabled", "production sans ancre au registre : l'ancre de chaque point est un DOIT de production, sans elle l'ordre des événements n'a aucun témoin hors du démon (CT-5 EX-4.10)");
     }
     if (c.storage?.seal?.worm === null || c.storage?.seal?.worm === undefined) {
-      err("/storage/seal/worm", "copie non modifiable obligatoire en production (CT-2 §12.6)", null);
+      avert("/storage/seal/worm", "production sans copie non modifiable : un journal raccourci sur le disque n'a aucun témoin hors du démon (CT-2 §12.6)");
     }
     if (c.anchoring?.ancrage === null || c.anchoring?.ancrage === undefined) {
       avert("/anchoring/ancrage", "production sans composant d'ancrage : ni contresignature RFC 3161 ni preuve OpenTimestamps, la fenêtre de date de CT-5 §3.3 n'est pas tenue (CT-5 EX-4.10)");

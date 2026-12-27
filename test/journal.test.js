@@ -1358,7 +1358,8 @@ describe("CT-1 : ligne de commande scripts/verify/dossier.mjs", function () {
     expect(j.code).to.equal(3);
     const rapport = JSON.parse(j.stdout);
     expect(rapport.verdict).to.equal("incomplet");
-    expect(rapport.incomplete_reasons).to.deep.equal(["piece_essai"]);
+    // Sans les ancres du réviseur, la raison « confiance_non_ancree » s'ajoute (CT-6 EX-6.26, complément du 2026-12-27).
+    expect(rapport.incomplete_reasons).to.deep.equal(["piece_essai", "confiance_non_ancree"]);
     expect(rapport.failed_checks).to.deep.equal([]);
     // Le rapport de CT-6 n'énumère K-1 à K-9 que pour un dossier qui porte la partie points-de-controle.json (révision 0.2).
     expect(rapport.checks).to.have.length(J.CONTROLES_DOSSIER.filter((c) => !c.id.startsWith("K-")).length);

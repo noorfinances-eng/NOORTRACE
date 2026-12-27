@@ -245,10 +245,10 @@ describe("enregistreur, frontal modèle : parcours de bout en bout (agent réel,
       for (const [nom, { d, pieces }] of Object.entries(dossiers)) {
         const r = spawnSync(bin, [d, "--pieces", pieces, "--json"], { encoding: "utf8" });
         // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 est une pièce d'essai (EX-6.24) :
-        // rien n'échoue, mais le verdict est « incomplet », code 3, pour la seule raison « piece_essai » (EX-8.12).
+        // rien n'échoue, mais le verdict est « incomplet », code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
         expect(r.status, `${nom} : ${r.stdout}${r.stderr}`).to.equal(3);
         const rapport = JSON.parse(r.stdout);
-        expect([rapport.verdict, rapport.incomplete_reasons], nom).to.deep.equal(["incomplet", ["piece_essai"]]);
+        expect([rapport.verdict, rapport.incomplete_reasons], nom).to.deep.equal(["incomplet", ["piece_essai", "confiance_non_ancree"]]);
         expect(rapport.failed_checks).to.deep.equal([]);
         const statuts = Object.fromEntries(rapport.controls.map((c) => [c.number, c.status]));
         for (const id of [1, 2, 3, 6]) expect(statuts[id], `${nom}, contrôle ${id}`).to.equal("reussi");
@@ -447,10 +447,10 @@ describe("enregistreur, frontal modèle : démon réel bin/noortrace en modes ic
       if (!bin) return { go: null };
       const g = spawnSync(bin, [d, "--pieces", pieces, "--json"], { encoding: "utf8" });
       // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 est une pièce d'essai (EX-6.24) :
-      // rien n'échoue, mais le verdict est « incomplet », code 3, pour la seule raison « piece_essai » (EX-8.12).
+      // rien n'échoue, mais le verdict est « incomplet », code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
       expect(g.status, `${g.stdout}${g.stderr}`).to.equal(3);
       const rapport = JSON.parse(g.stdout);
-      expect([rapport.verdict, rapport.incomplete_reasons]).to.deep.equal(["incomplet", ["piece_essai"]]);
+      expect([rapport.verdict, rapport.incomplete_reasons]).to.deep.equal(["incomplet", ["piece_essai", "confiance_non_ancree"]]);
       expect(rapport.failed_checks).to.deep.equal([]);
       const statuts = Object.fromEntries(rapport.controls.map((x) => [x.number, x.status]));
       for (const id of [1, 2, 3, 6]) expect(statuts[id], `contrôle ${id}`).to.equal("reussi");

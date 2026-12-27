@@ -15458,6 +15458,59 @@
           "apres": "2749fe653ceae08be34c32280044ec1ea339d813892eadcff5d4d3e0ee9bfa2e"
         }
       ]
+    },
+    {
+      "id": "MC-116",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 2026-12-01, constats V-1 et V-2 : suites du complément du 2026-12-27 de CT-6 EX-6.26 dans CT-8 (IR-8, IC-15) et CT-9 (oracles de TE-17 et des vecteurs d'observation), vecteur CT-7 acceptation-attestation régénéré",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-8-deploiement-et-exploitation.md",
+          "avant": "39b409c88aebbace399ef4d18bb794f47b946eca80e193764a11260513465b3e",
+          "apres": "d25747abb2ad1b88d6eee8a288d32025c67a4685140e222e88f2817432331063"
+        },
+        {
+          "chemin": "spec/CT-9-plan-de-tests.md",
+          "avant": "86da4201d14b21fffd725699a64d620a0ef9ef879ef225382b7467dcdd5c5f63",
+          "apres": "ec3bd8efdadcd885375bcc36f737a72222a4c5a79cac1be8921973eaf58df151"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-7/acceptation-attestation/rapport.txt",
+          "avant": "07569fb50c32d65a50cebe10013eda9f2ecc2e69574a0f71f1da062b62bf7d45",
+          "apres": "2066f2af7a29ed8550ec67798408f4e6896e91f0b6db12b6e77e730ecfc423f9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/catalogue.json",
+          "avant": "8cf116459e322466e92d5043d9abf1c02e2b64bc1afeb216bc3635ffa66986fb",
+          "apres": "17651a658948258e9026c151f7de52bb7dc12ef2395a85ba1e9ca27059ea77d3"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "b83c59a1ff80ef31f965668e3c4b177938ea6aa563d7ed589821cc71c0e598f1",
+          "apres": "71a12be3a13c500ec433ad927907c8fba16a3ec9507a2f646763640173305233"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "2749fe653ceae08be34c32280044ec1ea339d813892eadcff5d4d3e0ee9bfa2e",
+          "apres": "01ae386213964841703e65de11f029447b70416858eeee610bcc78435a329966"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
+          "avant": "82678283ef20e9be1a03d81d495f63a4bdd46f0fb1cd2b1c9dbd5abf05237254",
+          "apres": "ffc9b8ccbcfc114c9884c759035587af6e47fbf70017994ee24abb7a4b8075ac"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-9-sans-15.md",
+          "avant": "3844b84c63cc7f4dc53f8038b2085abea75ad48cbf3de1ec6979351e06a90ec6",
+          "apres": "9ad413b0c9425320a3939fa76982770574f9e8ed9d5328e68905a75ce3931a25"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
+          "avant": "6ad5bedb6cc7177578f20ec901a3ce5797a66b6e32e48756dc42ae283d470b41",
+          "apres": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f"
+        }
+      ]
     }
   ]
 }

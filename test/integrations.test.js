@@ -280,10 +280,10 @@ async function cloreEtVerifier(banc, evts) {
       expect(rap, `vérificateur ${nom}`).to.be.an("object");
       expect(rap.sans_reseau, `${nom} sans réseau`).to.equal(true);
       // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : le banc signe avec la clé d'essai rec-test-01 (pièce d'essai,
-      // EX-6.24) : rien n'échoue, mais le verdict est « incomplet », code 3, pour la seule raison « piece_essai » (EX-8.12).
+      // EX-6.24) : rien n'échoue, mais le verdict est « incomplet », code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
       expect(rap.code, `${nom} seq ${e.seq} : ${rap.stderr}`).to.equal(3);
       expect(rap.rapport?.verdict, `${nom} seq ${e.seq}`).to.equal("incomplet");
-      expect(rap.rapport?.incomplete_reasons, `${nom} seq ${e.seq}`).to.deep.equal(["piece_essai"]);
+      expect(rap.rapport?.incomplete_reasons, `${nom} seq ${e.seq}`).to.deep.equal(["piece_essai", "confiance_non_ancree"]);
       expect(rap.rapport?.failed_checks, `${nom} seq ${e.seq}`).to.deep.equal([]);
       const statuts = Object.fromEntries((rap.rapport.controls ?? []).map((k) => [k.number, k.status]));
       // Contrôles 1 à 3 (forme, chaîne, manifeste) réussis pour tout événement ; 4 et 5 (date, Bitcoin) non exécutés
