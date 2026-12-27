@@ -1114,10 +1114,11 @@ n'est envoyé ; l'interface affiche « confirmation hors bande absente ».
 Complément du 2026-12-27 (audit du 2026-12-01, constat W-1). La confirmation
 `jeu_approbateurs` peut porter `signatures` : `[{ "adresse", "signature" }]`,
 de 1 à 32 entrées, une adresse au plus une fois. Chaque approbateur signe,
-avec son portefeuille et hors de l'application (EIP-191 sur 32 octets, comme
-un vote), le condensé `condensePreuveFiche({ org_id, fiche_sha256 })` de
-`src/commun/fiche-controle.mjs` : SHA-256 de `noortrace/fiche-controle/v0`,
-d'un saut de ligne, de `org_id` puis de `fiche_sha256`. À la remise, l'agent
+avec son portefeuille et hors de l'application (`personal_sign`), le texte
+`textePreuveFiche({ org_id, fiche_sha256 }, adresse)` de
+`src/commun/fiche-controle.mjs`, que le portefeuille lui affiche : cinq lignes
+ASCII (domaine `noortrace/fiche-controle/v0`, phrase de confirmation,
+organisation, empreinte de la fiche, adresse), jamais un condensé opaque. À la remise, l'agent
 vérifie que chaque signature recouvre son adresse et que les signataires sont
 exactement les approbateurs du dossier (`ecartPreuveFiche`,
 `src/agent/commandes/base.mjs`) ; sinon il refuse la confirmation

@@ -22,7 +22,7 @@
       },
       {
         "file": "spec/CT-4-registre.md",
-        "sha256": "b69d12c8eabf4d5b4919ce122eed63c2d61218b9a4f892f1dfc91df099b4de79"
+        "sha256": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8"
       },
       {
         "file": "spec/CT-5-ancrage.md",
@@ -880,7 +880,7 @@
       },
       {
         "file": "test/inscription-revue.test.js",
-        "sha256": "53d7fad070a6b9b3793bd1eff6619d6bc1f08a1014f38e715d7e5f994c5d5176"
+        "sha256": "77ab1b14a7b8cd9b4fbf4ed8186161ef40a83515fe5a886f6075aa974fc17981"
       },
       {
         "file": "test/integrations-fichiers.test.js",

@@ -15583,7 +15583,25 @@
       "id": "MC-121",
       "date": "2026-12-27",
       "etape": 8,
-      "motif": "Jeux de validateurs post-quantiques (noorchain 2.1), première étape : les deux vérificateurs contrôlent la double signature secp256k1 et ML-DSA-65 des certificats de commit ; compléments de CT-6 EX-11.7 et EX-11.8 et de CT-8 EX-13.20 et EX-13.21 ; pqPubKeyHex dans les schémas validateurs, ancres-confiance et instance-registre",
+      "motif": "Constat W-1 : l'approbateur signe un texte lisible affiché par son portefeuille (personal_sign) et non plus un condensé opaque ; CT-4 EX-7.26 complétée en place ; couverture régénérée",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "b69d12c8eabf4d5b4919ce122eed63c2d61218b9a4f892f1dfc91df099b4de79",
+          "apres": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "ce92a54f8b16034c006e62f994644ccdca9f9671410f5df467bed12986bf182c",
+          "apres": "222cfb033f779d5f7a00a46731bec0879c4344248f6e3a7d101618f87caeebaf"
+        }
+      ]
+    },
+    {
+      "id": "MC-122",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Jeux de validateurs post-quantiques (noorchain 2.1), étapes 1 et 2 : double signature secp256k1 et ML-DSA-65 des certificats de commit dans les deux vérificateurs et le composant d'ancrage ; compléments de CT-6 EX-11.7 et EX-11.8 et de CT-8 EX-13.20 et EX-13.21 ; pqPubKeyHex dans les schémas validateurs, ancres-confiance et instance-registre",
       "fichiers": [
         {
           "chemin": "spec/CT-6-verificateur.md",
@@ -15613,12 +15631,12 @@
         {
           "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
           "avant": "98e4e23ed5c895fb94175b17ae01174e44810cf705d2972a3a58ddd336f4a127",
-          "apres": "cf693098b55762bb782c8ff8ce453d59231aff6fac4fb5a0aed1affb7feddd16"
+          "apres": "9726069177719282a90503345a02be97b760f4996fc3e873fb33d608b536d58a"
         },
         {
           "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "ce92a54f8b16034c006e62f994644ccdca9f9671410f5df467bed12986bf182c",
-          "apres": "88567aac81629219d29150030a74e8d7bb67eb4d26fbbf591bae69d44e7a5d26"
+          "avant": "222cfb033f779d5f7a00a46731bec0879c4344248f6e3a7d101618f87caeebaf",
+          "apres": "5f60668d7bc923a4ac62ee3fd256b7b243cf5cb650f6b4ca97c0188318fec480"
         },
         {
           "chemin": "spec/vecteurs/ct-9/extraits/CT-8-13.md",
@@ -15634,24 +15652,6 @@
           "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
           "avant": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f",
           "apres": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd"
-        }
-      ]
-    },
-    {
-      "id": "MC-122",
-      "date": "2026-12-27",
-      "etape": 8,
-      "motif": "Jeux de validateurs post-quantiques, deuxième étape : couverture régénérée après les essais du composant d'ancrage (double signature des certificats de commit)",
-      "fichiers": [
-        {
-          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
-          "avant": "cf693098b55762bb782c8ff8ce453d59231aff6fac4fb5a0aed1affb7feddd16",
-          "apres": "9726069177719282a90503345a02be97b760f4996fc3e873fb33d608b536d58a"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "88567aac81629219d29150030a74e8d7bb67eb4d26fbbf591bae69d44e7a5d26",
-          "apres": "7078f05fbd234ff730138a03fc7e1be9b7523cf802240a7a051d431b1fc41519"
         }
       ]
     }

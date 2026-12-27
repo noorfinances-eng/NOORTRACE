@@ -283,7 +283,7 @@ export default function FormulaireConfirmation({ slug, orgId, comptes, montant =
             </div>
           ),
         })}
-        {adresses ? champ("signatures", "Signatures des approbateurs (si le client les a remises)", "Chaque approbateur peut signer la fiche avec son propre portefeuille : c'est la preuve qu'il a lui-même confirmé son adresse. Collez ici la liste remise par le client. Sur l'instance de production, l'outil n'accepte la confirmation qu'avec la signature de chaque approbateur ; ailleurs, ce champ peut rester vide.", (a) => <textarea {...a} className="nt-saisie nt-saisie-fixe" data-type="texte" rows={4} />) : null}
+        {adresses ? champ("signatures", "Signatures des approbateurs (si le client les a remises)", "Chaque approbateur peut signer, avec son propre portefeuille, le texte de confirmation que montre la page de la fiche : son portefeuille lui affiche ce texte avant de signer, et c'est la preuve qu'il a lui-même confirmé son adresse. Collez ici la liste remise par le client. Sur l'instance de production, l'outil n'accepte la confirmation qu'avec la signature de chaque approbateur ; ailleurs, ce champ peut rester vide.", (a) => <textarea {...a} className="nt-saisie nt-saisie-fixe" data-type="texte" rows={4} />) : null}
       </fieldset>
       <div className="nt-bandeau nt-bandeau-avertissement">
         <Icone nom="alerte" />
