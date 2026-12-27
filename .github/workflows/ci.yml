@@ -66,7 +66,9 @@ jobs:
           set -o pipefail
           node scripts/tests/temporaires.mjs releve "$RUNNER_TEMP/temporaires-avant.txt"
           npm test 2>&1 | tee "$RUNNER_TEMP/npm-test.txt"
-          node scripts/tests/attentes.mjs "$RUNNER_TEMP/npm-test.txt"
+          # Planchers (audit du 2026-12-01, constat T-3) : 5566 réussis et 579 en attente au dernier rapport vert de
+          # la branche principale (exécution 70 du 25 novembre 2026). Moins de réussis ou plus d'attentes : échec.
+          node scripts/tests/attentes.mjs "$RUNNER_TEMP/npm-test.txt" --reussis-min 5566 --attente-max 579
           node scripts/tests/temporaires.mjs comparer "$RUNNER_TEMP/temporaires-avant.txt"
 
   vecteurs:
@@ -762,7 +764,7 @@ jobs:
           sudo env "PATH=$PATH" "HOME=$HOME" "GOTOOLCHAIN=local" "NOORTRACE_VERIFIER_BIN=$RUNNER_TEMP/noortrace-verifier" \
             npx hardhat --config hardhat.config.mjs test test/enregistreur-matrice-pannes.test.js 2>&1 | tee "$RUNNER_TEMP/pannes.txt"
           if grep -E 'en attente : (superutilisateur|chattr|montage tmpfs)' "$RUNNER_TEMP/pannes.txt"; then exit 1; fi
-          node scripts/tests/attentes.mjs "$RUNNER_TEMP/pannes.txt"
+          node scripts/tests/attentes.mjs "$RUNNER_TEMP/pannes.txt" --reussis-min 12 --attente-max 2
 
   # Composant d'ancrage de CT-5 (paquets/ancrage) et son branchement dans
   # l'enregistreur (anchoring.ancrage), avec le binaire vérificateur Go de
@@ -816,7 +818,7 @@ jobs:
           set -o pipefail
           NOORTRACE_VERIFIER_BIN="$RUNNER_TEMP/noortrace-verifier" NOORTRACE_GO_BIN="$(dirname "$(command -v go)")" NOORTRACE_OTS_PYTHON="$RUNNER_TEMP/venv-ots/bin/python" \
             npx hardhat --config hardhat.config.mjs test $(ls test/ancrage-*.test.js test/enregistreur-ancrage-*.test.js) test/enregistreur-journal-soi.test.js test/enregistreur-cle-chaine-etape7.test.js 2>&1 | tee "$RUNNER_TEMP/ancrage.txt"
-          node scripts/tests/attentes-ancrage.mjs "$RUNNER_TEMP/ancrage.txt"
+          node scripts/tests/attentes-ancrage.mjs "$RUNNER_TEMP/ancrage.txt" --reussis-min 1802 --attente-max 19
       # Audit du 2026-12-01, constat T-1 : le verdict du binaire Go livré, celui que
       # le réviseur exécute, est jugé ici. test/verificateur.test.js tourne dans le
       # travail `tests` sans le binaire (seule la référence JavaScript y est jugée,
