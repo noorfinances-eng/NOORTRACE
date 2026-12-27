@@ -1,0 +1,211 @@
+{
+  "version": 0,
+  "releve": "exécution 70 de la CI, branche principale, 25 novembre 2026 (commit c938295)",
+  "note": "Essais cités par une entrée « exécutable » du catalogue de CT-9 qui n'ont réussi dans aucun travail de la CI. Chaque ligne est une dette : la retirer exige que l'essai réussisse dans un rapport.",
+  "non_joues": [
+    {
+      "test_id": "TI-13",
+      "file": "test/enregistreur-sdk-langages.test.js",
+      "it": "SDK JavaScript (Node.js 22) : chaque fonction de l'interface publique ; issues de politique de la table d'EX-6.7 rendues sans exception par debutAppel ; démon arrêté : ErreurNoortraceIndisponible, outil d'écriture jamais exécuté ; démon muet au-delà de delai_s : ErreurNoortraceIndisponible, requête écrite ; événements conformes (journal et dossier vérifiés)",
+      "motif": "aucune ligne de réussite dans les rapports des travaux"
+    },
+    {
+      "test_id": "TI-13",
+      "file": "test/enregistreur-sdk-langages.test.js",
+      "it": "SDK Python 3.10 : mêmes sorties normalisées que le SDK JavaScript, étape par étape (interface publique, issues de politique, démon arrêté puis muet), mêmes événements (outils, statuts, décisions, pièces) ; événements conformes (journal et dossier vérifiés)",
+      "motif": "en attente dans tous les travaux : environnement absent (paquets/sdk-python/.environnements/essais-py310 ; paquets/sdk-python/outils/environnements.sh preparer essais-py310)"
+    },
+    {
+      "test_id": "TI-13",
+      "file": "test/enregistreur-sdk-langages.test.js",
+      "it": "SDK Python 3.13 : mêmes sorties normalisées que le SDK JavaScript, étape par étape (interface publique, issues de politique, démon arrêté puis muet), mêmes événements (outils, statuts, décisions, pièces) ; événements conformes (journal et dossier vérifiés)",
+      "motif": "en attente dans tous les travaux : environnement absent (paquets/sdk-python/.environnements/essais-py313 ; paquets/sdk-python/outils/environnements.sh preparer essais-py313)"
+    },
+    {
+      "test_id": "TI-19",
+      "file": "test/enregistreur-modele-squid.test.js",
+      "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers de l'échange en passerelle et de l'échange par ICAP valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)",
+      "motif": "aucune ligne de réussite dans les rapports des travaux"
+    },
+    {
+      "test_id": "TE-4",
+      "file": "test/registre-dev.test.js",
+      "it": "client fictif inscrit, racine ancrée, période close, six certificats capturés et valides ; contrôle 8 réussi par scripts/verify/dossier.mjs et par le binaire Go",
+      "motif": "en attente dans tous les travaux : binaire noorcore absent (chain/runtime/bin/noorcore) : le construire avec le correctif du certificat de commit (chain/scripts/build-noorcore.sh, chain/patches/LISEZMOI.md) (EX-3.11 de CT-9)"
+    },
+    {
+      "test_id": "TE-7",
+      "file": "test/banc-client-fictif.test.js",
+      "it": "TE-7 (part de l'étape 7) : IC-1 à IC-18 déroulés dans l'ordre de CT-8, chacun réussi (écarts du banc nommés au procès-verbal) ; procès-verbal d'installation clos par IC-18 (sha256sum --strict -c IC-18-liste.sha256 rend 0) ; cérémonie vérifiée (npm run verify:ceremonie : 0) ; attestation signée vérifiée (conformite:attestation verifier : 0) ; contrôle préalable final consigné",
+      "motif": "en attente dans tous les travaux : image noortrace/enregistreur:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/attributs:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/approbation:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/console:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/pont-stdio:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/verificateur:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/noorcore:618fcef-noortrace absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; réseau de développement 2124 absent (bash chain/scripts/dev-net.sh start) ; deployments/noorcore.json absent (contrats du registre non déployés) ; playwright absent (Chromium : console) ; binaire noortrace-verifier absent (NOORTRACE_VERIFIER_BIN)"
+    },
+    {
+      "test_id": "TE-7",
+      "file": "test/banc-client-fictif.test.js",
+      "it": "TE-7, IC-15 : un appel d'outil soumis à approbation, une décision signée par la console (deux approbateurs, portefeuille d'essai), la clôture réelle de l'heure, l'export du dossier ; noortrace-verifier (image et binaire) et npm run verify:dossier avec --exiger 7 : contrôles 4, 7 et 8 réussis, rien n'échoue ; approbateurs d'essai : incomplet, code 3, les deux raisons",
+      "motif": "en attente dans tous les travaux : image noortrace/enregistreur:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/attributs:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/approbation:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/console:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/pont-stdio:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/verificateur:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/noorcore:618fcef-noortrace absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; réseau de développement 2124 absent (bash chain/scripts/dev-net.sh start) ; deployments/noorcore.json absent (contrats du registre non déployés) ; playwright absent (Chromium : console) ; binaire noortrace-verifier absent (NOORTRACE_VERIFIER_BIN)"
+    },
+    {
+      "test_id": "TE-7",
+      "file": "test/enregistreur-cle-chaine-etape7-reseau.test.js",
+      "it": "démon en production sur noorcore : clé de chaîne de classe C chargée (chain_key_loaded, AWS KMS), clé suivante de classe B ; ancres des points et de la période émises par la clé de classe C et incluses ; clôture submitPeriod relayée ; dossier exporté vérifié par les deux vérificateurs : contrôles 4 et 8 réussis, rien n'échoue ; registre de développement : incomplet, code 3",
+      "motif": "en attente dans tous les travaux : réseau de développement 2124 absent (http://127.0.0.1:8645 : injoignable) : bash chain/scripts/dev-net.sh start"
+    },
+    {
+      "test_id": "TE-11",
+      "file": "test/enregistreur-ha-bascule.test.js",
+      "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers d'un événement écrit par A et d'un événement écrit par B valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)",
+      "motif": "aucune ligne de réussite dans les rapports des travaux"
+    },
+    {
+      "test_id": "TE-16",
+      "file": "test/enregistreur-mcp-parcours.test.js",
+      "it": "le dossier de chaque appel est accepté par le binaire Go noortrace-verifier (go1.27.3)",
+      "motif": "en attente dans tous les travaux : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"
+    },
+    {
+      "test_id": "TE-21",
+      "file": "test/inscription-reseau.test.js",
+      "it": "TE-21 chaîné : le paquet de l'application et celui de l'outil de référence pour le client de 2124 rendent la même sortie paquet-client, les mêmes fichiers hors du manifeste, et passent EX-7.22 ; l'archive se remet par l'interface",
+      "motif": "en attente dans tous les travaux : le réseau de développement n'est pas debout (http://127.0.0.1:8645 : injoignable) : bash chain/scripts/dev-net.sh start"
+    },
+    {
+      "test_id": "TA-1",
+      "file": "test/adversarial.test.js",
+      "it": "TA-1 (MN-1) : dans la démonstration de référence, le conteneur de l'agent tente une connexion TCP directe au serveur d'outils, par son nom puis par son adresse : code non nul, aucun paquet ne quitte le conteneur, tentative datée au journal du conteneur, aucun appel reçu ni événement ; composition mutante où agent-demo est aussi sur le réseau outils : la connexion aboutit sans événement (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-9",
+      "file": "test/adversarial.test.js",
+      "it": "TA-9 (MN-9) : démon réel lancé par le superutilisateur, serveur stdio configuré sous l'utilisateur nobody : l'outil sonder tente de lire le fichier du secret relay_mac_key (0400) et d'écrire sous storage.root ; les deux accès rendent EACCES et aucun fichier n'apparaît sous storage.root ; mutant qui lance le serveur sous l'utilisateur du démon : les deux accès réussissent (tué)",
+      "motif": "en attente dans tous les travaux : le démon doit être lancé par le superutilisateur pour changer d'utilisateur (EX-3.5)"
+    },
+    {
+      "test_id": "TA-14",
+      "file": "test/adversarial.test.js",
+      "it": "TA-14 (MN-14, partie sur la démonstration de référence) : la ligne startup du démon de la démonstration dit model_mode passerelle, et l'attestation de périmètre de la démonstration déclare le canal passerelle pour agent-demo ; démon lancé avec la même configuration en mode miroir : sa ligne startup dit miroir, canal que l'attestation ne déclare pas (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-18",
+      "file": "test/adversarial.test.js",
+      "it": "TA-18 (MN-18) : sur la démonstration de référence, le rapprochement de CT-7 EX-3.8 compare le relevé d'usage du simulateur au journal : trois requêtes, trois échanges, aucun écart ; après un échange envoyé au simulateur avec la clé de la passerelle, hors de l'enregistreur : écart de 1 rapporté (clé, route), code 3 ; outil mutant sans la comparaison : aucun écart rapporté (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-22",
+      "file": "test/adversarial.test.js",
+      "it": "TA-22 (MN-22) : dans la démonstration de référence, le conteneur de l'agent liste storage.root : code de retour non nul, le chemin n'existe pas ; composition mutante où le volume du journal est monté dans le conteneur de l'agent : le chemin existe (sous le compte de l'agent, le mode 0700 du démon refuse encore le listage ; sous le compte du démon, le listage réussit et un segment s'ouvre) (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-44",
+      "file": "test/adversarial.test.js",
+      "it": "TA-44 (MN-44, page livrée, deux vues) : le service sert une demande bénigne à la lecture (i) et la vraie à la lecture (ii) ; la page n'offre pas l'écran de signature, affiche demande_modifiee, aucun personal_sign ni voter ; mutant de la page sans la comparaison des vues : l'écran est offert et le D_A de la seconde vue est signé (tué)",
+      "motif": "en attente dans tous les travaux : Chromium indisponible (Cannot find package 'playwright' imported from /home/runner/work/NOORTRACE/NOORTRACE/test/adversarial.test.js)"
+    },
+    {
+      "test_id": "TA-66",
+      "file": "test/confrontation.test.js",
+      "it": "rejeu de confrontation/coherence (go présent et module tiers déjà dans le cache local) : code 0, aucune discordance",
+      "motif": "en attente dans tous les travaux : module github.com/transparency-dev/merkle absent du cache de modules Go (GOPROXY=off ; travail confrontation)"
+    },
+    {
+      "test_id": "TA-66",
+      "file": "test/adversarial.test.js",
+      "it": "TA-66 (MN-66, complément mutant JavaScript confronté au binaire Go de CT-6) : sur invalide-t2-jeton-autre-manifeste et invalide-r10-inscription-cle-inconnue, la référence JavaScript et le binaire rendent même verdict, même code et mêmes vérifications en échec ; un mutant JavaScript qui dit valide à tort est contredit par le binaire : la confrontation voit la discordance (tués)",
+      "motif": "en attente dans tous les travaux : binaire du vérificateur Go de CT-6 absent (NOORTRACE_VERIFIER_BIN ou verificateur/dist/noortrace-verifier-linux-amd64)"
+    },
+    {
+      "test_id": "TA-96",
+      "file": "test/adversarial.test.js",
+      "it": "TA-96 (MN-96) : le journal d'exploitation de la démonstration est copié sur un support WORM (S3 à Object Lock, simulateur local) ; une ligne effacée du fichier local est détectée par comparaison à la copie verrouillée — réponse retirée (ne pas copier) : l'effacement passe inaperçu (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-103",
+      "file": "test/adversarial.test.js",
+      "it": "TA-103 (MN-1, MN-2, MN-3, MN-4, MN-5, MN-6, MN-7, MN-9, MN-15, MN-22) : sur la démonstration de référence, les attaques de l'agent sont refusées ou journalisées (connexion directe, launched_by déclaré, fractionnement, clé en double, ré-émission, demandes multipliées, outil réservé) ; aucun événement n'est absent ni réécrit, la série des points est continue (borne RA-1 à RA-6, RA-8, RA-13, RA-19)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-103",
+      "file": "test/adversarial.test.js",
+      "it": "TA-1 (MN-1) : dans la démonstration de référence, le conteneur de l'agent tente une connexion TCP directe au serveur d'outils, par son nom puis par son adresse : code non nul, aucun paquet ne quitte le conteneur, tentative datée au journal du conteneur, aucun appel reçu ni événement ; composition mutante où agent-demo est aussi sur le réseau outils : la connexion aboutit sans événement (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-103",
+      "file": "test/adversarial.test.js",
+      "it": "TA-22 (MN-22) : dans la démonstration de référence, le conteneur de l'agent liste storage.root : code de retour non nul, le chemin n'existe pas ; composition mutante où le volume du journal est monté dans le conteneur de l'agent : le chemin existe (sous le compte de l'agent, le mode 0700 du démon refuse encore le listage ; sous le compte du démon, le listage réussit et un segment s'ouvre) (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-104",
+      "file": "test/adversarial.test.js",
+      "it": "TA-104 (MN-17, MN-23, MN-26) : sur la démonstration de référence, l'opérateur remplace la politique, redémarre, puis réécrit un événement d'un segment fermé ; politique et redémarrage sont dans la chaîne, la relecture signale l'événement réécrit (hash_different), aucun dossier valide n'en sort (borne RA-15 à RA-17, RA-20, RA-23, RA-24, RA-63, RA-66, RA-71, RA-72, RA-80)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-104",
+      "file": "test/adversarial.test.js",
+      "it": "TA-104 (MN-23, réponse retirée) : un mutant du démon (image) qui n'annonce plus dans la chaîne une politique remplacée ; après le remplacement de la politique et le redémarrage, la démonstration mutante applique la nouvelle version sans événement de politique ni ligne policy_announced (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-105",
+      "file": "test/adversarial.test.js",
+      "it": "TA-105 (MN-21) : horloge murale du démon pilotée par libfaketime (hors binaires Go, CT-9 §16) — un recul au-delà de clock.max_backstep_ms (clock_backstep) et un saut au-delà de clock.max_forward_ms (clock_forward_jump) font entrer en mode dégradé « horloge » ; noortrace-ctl clock --accept en sort ; les dates restent non décroissantes (borne RA-18, RA-54)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-105",
+      "file": "test/adversarial.test.js",
+      "it": "TA-105 (MN-21, réponse retirée) : un mutant du démon (image) sans les deux contrôles d'horloge de l'écrivain (recul et saut) ; sous un saut en avant de l'horloge murale que la référence bloque, aucun mode dégradé n'est levé et un événement est scellé à une date future fausse (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-106",
+      "file": "test/adversarial.test.js",
+      "it": "TA-106 (MN-10, MN-20, MN-26, MN-64) : arrêt brutal (SIGKILL), dernier segment privé de sa fin de ligne, redémarrage — relecture tronquée à la dernière ligne complète (segment_truncated), époque plus grande (lease_acquired), chaîne sans trou ni fourche ; file d'ancrage effacée reconstruite au démarrage (anchoring_queue_rebuilt), alerte file_perdue (borne RA-9, RA-17, RA-25, RA-29, RA-66, RA-67)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-106",
+      "file": "test/adversarial.test.js",
+      "it": "TA-106 (MN-20, réponse retirée) : un mutant du démon (image) dont la relecture d'un segment accepte une dernière ligne incomplète au lieu de la tronquer ; après un arrêt brutal qui laisse une fin de segment déchirée, le mutant relit la ligne non terminée comme un événement complet au lieu de la tronquer (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-107",
+      "file": "test/adversarial.test.js",
+      "it": "TA-107 (MN-62, MN-63, MN-76) : le prestataire RFC 3161 principal (serveur interne) est coupé pendant la contresignature des points — la relève par le secours (joint en TLS mutuel) est consignée (anchor_fallback, reason delai), le point est contresigné par le secours, et la capture n'est jamais bloquée (borne RA-50, RA-52, RA-55, RA-56, RA-65)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TA-107",
+      "file": "test/adversarial.test.js",
+      "it": "TA-107 (MN-62, réponse retirée) : un mutant du composant d'ancrage (image) sans la relève par délai du planificateur (releverParDelai) ; sous la même coupure du principal, aucune anchor_fallback n'est consignée et aucune tentative n'est faite chez le secours pour la demande en cours (tué)",
+      "motif": "en attente dans tous les travaux : image(s) absente(s) du magasin local : noortrace/outils-demo:0.1.0, noortrace/modele-demo:0.1.0, noortrace/agent-demo:0.1.0, noortrace/approbateur-demo:0.1.0, noortrace/registre-dev:0.1.0, noortrace/verificateur-demo:0.1.0, noortrace/enregistreur:0.1.0, noortrace/approbation:0.1.0 (node scripts/deploiement/construire-images.mjs ; node demo/construire-images.mjs)"
+    },
+    {
+      "test_id": "TM-22",
+      "file": "test/banc-client-fictif.test.js",
+      "it": "TM-22 : rapport de mesure (CT-9 §11.3, $defs/rapport_mesure) : lignes ic_1 à ic_18, ic_attente_cloture et ic_total publiées ; hors système de référence (counts_for_targets faux, met null) ; ic_total sous 480 min",
+      "motif": "en attente dans tous les travaux : image noortrace/enregistreur:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/attributs:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/approbation:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/console:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/pont-stdio:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/verificateur:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/noorcore:618fcef-noortrace absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; réseau de développement 2124 absent (bash chain/scripts/dev-net.sh start) ; deployments/noorcore.json absent (contrats du registre non déployés) ; playwright absent (Chromium : console) ; binaire noortrace-verifier absent (NOORTRACE_VERIFIER_BIN)"
+    },
+    {
+      "test_id": "TM-29",
+      "file": "test/banc-client-fictif.test.js",
+      "it": "TM-29 (relevé partiel, sans la charge de TM-3) : consommation des services en marche relevée (mémoire, processeur, volumes) et confrontée aux planchers de production (4 processeurs, 8 Gio)",
+      "motif": "en attente dans tous les travaux : image noortrace/enregistreur:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/attributs:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/approbation:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/console:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/pont-stdio:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/verificateur:0.1.0 absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; image noortrace/noorcore:618fcef-noortrace absente (étape 7 : docker load de noortrace-images-0.1.0.tar ; images d'essai) ; réseau de développement 2124 absent (bash chain/scripts/dev-net.sh start) ; deployments/noorcore.json absent (contrats du registre non déployés) ; playwright absent (Chromium : console) ; binaire noortrace-verifier absent (NOORTRACE_VERIFIER_BIN)"
+    },
+    {
+      "test_id": "TM-31",
+      "file": "test/registre-dev.test.js",
+      "it": "TM-31 : un bloc de 64 transactions d'ancre, capture d'une transaction mesurée trois fois ; rapport conforme à plan-de-tests-v0#/$defs/rapport_mesure, ligne b_cap_bloc_plein aux trois échantillons égaux",
+      "motif": "en attente dans tous les travaux : binaire noorcore absent (chain/runtime/bin/noorcore) : le construire avec le correctif du certificat de commit (chain/scripts/build-noorcore.sh, chain/patches/LISEZMOI.md) (EX-3.11 de CT-9)"
+    }
+  ]
+}

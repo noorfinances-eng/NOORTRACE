@@ -70,6 +70,17 @@ jobs:
           # la branche principale (exécution 70 du 25 novembre 2026). Moins de réussis ou plus d'attentes : échec.
           node scripts/tests/attentes.mjs "$RUNNER_TEMP/npm-test.txt" --reussis-min 5566 --attente-max 579
           node scripts/tests/temporaires.mjs comparer "$RUNNER_TEMP/temporaires-avant.txt"
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-tests
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   vecteurs:
     name: vecteurs CT-1 à CT-9, régénération déterministe et implémentations indépendantes
@@ -523,6 +534,17 @@ jobs:
           npx hardhat --config hardhat.config.mjs test test/adversarial.test.js --grep "TA-(35|52) " 2>&1 | tee "$RUNNER_TEMP/adversarial-chromium.txt"
           if grep -E '^[[:space:]]+[0-9]+ (pending|failing)' "$RUNNER_TEMP/adversarial-chromium.txt"; then exit 1; fi
           grep -E '^[[:space:]]+2 passing' "$RUNNER_TEMP/adversarial-chromium.txt"
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-console-chromium
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Étape 6 : console d'exploitation (paquets/console), page de vérification
   # (paquets/verification-web, CT-6 §18), écrans de l'outil d'inscription
@@ -654,6 +676,17 @@ jobs:
           npx mocha --exit --timeout 600000 --grep "TA-(51|77|99|100|102) :" test/approbation-service-configuration.test.js test/approbation-service-console.test.js test/approbation-service-notifications.test.js test/exploitation-console-serveur-oidc.test.js test/enregistreur-export-dossier.test.js 2>&1 | tee "$RUNNER_TEMP/adversarial-etape6.txt"
           grep -E '^[[:space:]]+5 passing' "$RUNNER_TEMP/adversarial-etape6.txt"
           if grep -E '^[[:space:]]+[0-9]+ (pending|failing)' "$RUNNER_TEMP/adversarial-etape6.txt"; then exit 1; fi
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-exploitation-chromium
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Essais Python du SDK noortrace-sdk et des adaptateurs de cadres (CT-2
   # 6.4 à 6.6 ; paquets/sdk-python, LISEZMOI « Environnements d'essai ») et
@@ -703,6 +736,17 @@ jobs:
           export NOORTRACE_GO_BIN="$(dirname "$(command -v go)")"
           npx hardhat --config hardhat.config.mjs test test/enregistreur-sdk-python.test.js test/enregistreur-sdk-adaptateurs.test.js 2>&1 | tee "$RUNNER_TEMP/sdk-python.txt"
           if grep -E '[0-9]+ pending' "$RUNNER_TEMP/sdk-python.txt"; then exit 1; fi
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-sdk-python
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Parcours des signataires sur le démon réel (test/enregistreur-signataires-
   # parcours.test.js) : en production, le serveur d'outils stdio tourne sous
@@ -765,6 +809,17 @@ jobs:
             npx hardhat --config hardhat.config.mjs test test/enregistreur-matrice-pannes.test.js 2>&1 | tee "$RUNNER_TEMP/pannes.txt"
           if grep -E 'en attente : (superutilisateur|chattr|montage tmpfs)' "$RUNNER_TEMP/pannes.txt"; then exit 1; fi
           node scripts/tests/attentes.mjs "$RUNNER_TEMP/pannes.txt" --reussis-min 12 --attente-max 2
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-parcours-superutilisateur
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Composant d'ancrage de CT-5 (paquets/ancrage) et son branchement dans
   # l'enregistreur (anchoring.ancrage), avec le binaire vérificateur Go de
@@ -836,6 +891,17 @@ jobs:
             exit 1
           fi
           grep -E "✔ EX-A\.11 : un dossier construit au moment de l'essai" "$RUNNER_TEMP/verificateur.txt"
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-ancrage
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Supervision en marche (CT-8 §10.2, EX-10.4, EX-10.10 ; CT-9 TE-17, TM-34,
   # TM-35, part du collecteur de TA-29 et de TA-75) : le binaire prometheus
@@ -895,6 +961,17 @@ jobs:
           npx hardhat --config hardhat.config.mjs test test/supervision-collecteur.test.js 2>&1 | tee "$RUNNER_TEMP/supervision.txt"
           grep -E '^[[:space:]]+[0-9]+ passing' "$RUNNER_TEMP/supervision.txt"
           if grep -E '^[[:space:]]+[0-9]+ (pending|failing)' "$RUNNER_TEMP/supervision.txt"; then exit 1; fi
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-supervision
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Intégrations (CT-9 TI-4 à TI-11, CT-2 §19.5) contre les simulateurs : démon
   # réel avec la configuration de démonstration ramenée à l'hôte, SDK et cadres
@@ -958,6 +1035,17 @@ jobs:
           admises=$(grep -cE '^[[:space:]]+- .*en attente : Claude Code \(commande `claude`\) absent' "$RUNNER_TEMP/integrations.txt" || true)
           echo "attentes : $attentes ; admises (Claude Code) : $admises"
           test "$attentes" = "$admises"
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-integrations
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Images noortrace/* de l'étape 7 (CT-8 §3.3, §3.6, EX-4.4 ; conteneurs/) :
   # construction double, sans cache, depuis deux copies des sources, par
@@ -1018,6 +1106,17 @@ jobs:
           npx hardhat --config hardhat.config.mjs test test/publication-etape7.test.js 2>&1 | tee "$RUNNER_TEMP/publication.txt"
           grep -E '^[[:space:]]+[0-9]+ passing' "$RUNNER_TEMP/publication.txt"
           if grep -E '^[[:space:]]+[0-9]+ (pending|failing)' "$RUNNER_TEMP/publication.txt"; then exit 1; fi
+      # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
+      # travail `execution`, qui exige que chaque essai cité par le catalogue de
+      # CT-9 ait réellement réussi dans un travail.
+      - name: rapports des essais du travail, remis au travail execution
+        if: always()
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: rapports-images
+          path: ${{ runner.temp }}/*.txt
+          if-no-files-found: error
+          retention-days: 7
 
   # Confrontation des vecteurs CT-2, CT-3, CT-5, CT-6 et CT-7 par des
   # implémentations tierces (spec/CT-6-verificateur.md, annexe A.8 ;
@@ -1224,3 +1323,27 @@ jobs:
           set -o pipefail
           python3 -I spec/vecteurs/ct-9/confrontation/recompter.py . | tee "$RUNNER_TEMP/ct9-recompte.txt" | tail -1
           diff spec/vecteurs/ct-9/confrontation/sorties/recompte.txt "$RUNNER_TEMP/ct9-recompte.txt"
+
+  # Audit du 2026-12-01, constats T-4 et T-2 : l'outil de couverture vérifie que
+  # chaque titre cité par une entrée « exécutable » du catalogue de CT-9 existe
+  # dans le code ; ce travail vérifie qu'il a tourné. Il lit les rapports des
+  # travaux ci-dessus et exige, pour chaque titre cité, une ligne de réussite dans
+  # un rapport, ou une ligne du registre scripts/tests/non-joues.json qui le
+  # nomme avec son motif. Un « mutant tué » n'est compté que s'il a réussi. Une
+  # ligne du registre dont l'essai a réussi fait échouer le travail : le registre
+  # ne peut que rétrécir.
+  execution:
+    name: essais cités par le catalogue de CT-9 réellement réussis dans les travaux, registre des essais non joués
+    runs-on: ubuntu-24.04
+    needs: [tests, console-chromium, exploitation-chromium, sdk-python, parcours-superutilisateur, ancrage, supervision, integrations, images]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22.23.4
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: rapports-*
+          path: rapports
+      - name: chaque essai cité a réussi dans un rapport ou figure au registre des essais non joués (code 0 exigé)
+        run: node scripts/tests/execution.mjs rapports
