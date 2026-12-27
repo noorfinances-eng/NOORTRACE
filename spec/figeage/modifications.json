@@ -15552,6 +15552,19 @@
           "apres": "57b7ba9e64c0269f7d8903c4a89a3a4e7c2dcd4061213cebda20a7e34204b66a"
         }
       ]
+    },
+    {
+      "id": "MC-119",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 2026-12-01, constats V-1 et V-2 : essai d'identité de la page de vérification, couverture régénérée",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "57b7ba9e64c0269f7d8903c4a89a3a4e7c2dcd4061213cebda20a7e34204b66a",
+          "apres": "c9c3ef8b3c81a6a517b640eaf30550560de8fab64bc025ac4126b17a63b53d7b"
+        }
+      ]
     }
   ]
 }
