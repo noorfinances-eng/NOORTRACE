@@ -399,7 +399,7 @@ function attendu(cas, T, pieces = {}) {
 /** Raisons du code 3 que le rapport donne (EX-8.12), lues comme la page les lit : liste exacte, ou vide. */
 function raisonsIncompletAttendues(cas) {
   const r = cas.json.incomplete_reasons;
-  if (cas.code !== 3 || !Array.isArray(r) || r.length === 0 || r.length > 2 || !r.every((x) => ["exigence_non_remplie", "piece_essai"].includes(x)) || new Set(r).size !== r.length) return [];
+  if (cas.code !== 3 || !Array.isArray(r) || r.length === 0 || r.length > 3 || !r.every((x) => ["exigence_non_remplie", "piece_essai", "confiance_non_ancree"].includes(x)) || new Set(r).size !== r.length) return [];
   return r;
 }
 /** Identifiants des avertissements de pièce d'essai qui font le titre du point 20, chacun une fois, dans l'ordre du rapport ; vide si le rapport ne dit pas « piece_essai ». */
@@ -2660,6 +2660,50 @@ for (const moteur of ["chromium", "firefox", "webkit"]) {
       const m = await verifierCas(cas.exigeCinq, { page: construirePageFactice(path.join(copie, "construite"), path.join(copie, "src")) });
       try {
         expect((await lireEcran(m.page)).exigesSansValeur, "mutant vu : contrôle exigé sans valeur de preuve tu sous « Incomplet »").to.equal(null);
+      } finally {
+        await m.fermer();
+        fs.rmSync(copie, { recursive: true, force: true });
+      }
+    });
+
+    it("complément du 2026-12-27 (CT-6 EX-6.26 ; audit du 2026-12-01, constats V-1 et V-2) : sous le code 3, quand le rapport dit « confiance_non_ancree », la phrase courante dit que le dossier n'a pas été confronté à la liste des références de confiance et la ligne « Confiance non établie par vous » suit ; avec une pièce d'essai, le mot et la phrase restent ceux de la pièce d'essai et la ligne suit celle des pièces ; rien de cela sous le code 0 ; en français et en anglais ; mutant vu", async function () {
+      if (!pret(this)) return;
+      const T = tables();
+      const AV_N1 = { id: "AV-N-1", check: "E-8", detail: "clé d'enregistreur rec-test-01 (événement) : clé d'essai publiée, sans valeur de preuve hors des essais" };
+      const sansListe = { code: 3, json: { ...rapportAuxFaits({ code: 3, statuts: [R, R, R, N, R, R, R, R], raisons: { 4: "ancre_absente" } }), incomplete_reasons: ["confiance_non_ancree"] } };
+      const avecPiece = { code: 3, json: { ...rapportAuxFaits({ code: 3, avertissements: [AV_N1] }), incomplete_reasons: ["piece_essai", "confiance_non_ancree"] } };
+      const valide = { code: 0, json: rapportAuxFaits({}) };
+      const lire = (page) => page.evaluate(() => {
+        const t = (s) => (document.querySelector(s) === null ? null : document.querySelector(s).textContent);
+        const suite = [...document.querySelectorAll("#verdict-suite > p")].map((x) => x.id);
+        return { mot: t("#verdict-mot"), phrase: t("#phrase-courante"), ligne: t("#confiance-non-ancree"), apresPieces: suite.indexOf("confiance-non-ancree") > suite.indexOf("pieces-essai"), pieces: t("#pieces-essai") };
+      });
+      for (const langue of ["fr", "en"]) {
+        const L = T[langue];
+        for (const [nom, c, voulu] of [
+          ["sans liste", sansListe, { mot: L.mot_3, phrase: L.phrase_3_non_ancree, ligne: L.confiance_non_ancree, apresPieces: true, pieces: null }],
+          ["avec pièce d'essai", avecPiece, { mot: L.mot_3_essai, phrase: L.phrase_3_essai, ligne: L.confiance_non_ancree, apresPieces: true, pieces: libelle(L, "pieces_essai", { liste: L.sans_valeur_av_n_1 }) }],
+          ["valide", valide, { mot: L.mot_0, phrase: L.phrase_0, ligne: null, apresPieces: false, pieces: null }],
+        ]) {
+          const o = await verifierCas(c, { langue });
+          try {
+            expect(await lire(o.page), `${nom}, ${langue}`).to.deep.equal(voulu);
+          } finally {
+            await o.fermer();
+          }
+        }
+      }
+      // Mutant : la ligne tue ; l'essai le voit.
+      const copie = path.join(dir, "mutant-confiance-non-ancree");
+      fs.cpSync(SOURCES, path.join(copie, "src"), { recursive: true });
+      const fichier = path.join(copie, "src", "page", "interface.js");
+      const source = fs.readFileSync(fichier, "utf8");
+      const avant = '  if (nonAncree) suite.append(ligneBorne("confiance-non-ancree", "confiance_non_ancree"));';
+      expect(source.split(avant)).to.have.length(2);
+      fs.writeFileSync(fichier, source.replace(avant, ""));
+      const m = await verifierCas(sansListe, { page: construirePageFactice(path.join(copie, "construite"), path.join(copie, "src")) });
+      try {
+        expect((await lire(m.page)).ligne, "mutant vu : confiance non ancrée tue").to.equal(null);
       } finally {
         await m.fermer();
         fs.rmSync(copie, { recursive: true, force: true });

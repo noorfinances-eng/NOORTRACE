@@ -1008,7 +1008,8 @@ function reservesDuControle(numero, controles, avertissements) {
 // du 2026-11-19). Aucun autre : les seize autres limitent une partie de ce que le contrôle établit, ou rien.
 const SANS_VALEUR = Object.freeze({ "AV-O-3": "sans_valeur_av_o_3", "AV-T-5": "sans_valeur_av_t_5", "AV-R-4": "sans_valeur_av_r_4", "AV-N-1": "sans_valeur_av_n_1", "AV-N-2": "sans_valeur_av_n_2" });
 // Valeurs de `incomplete_reasons` du rapport JSON (CT-6 EX-8.12, complément du 2026-11-23) : pourquoi le code est 3.
-const RAISONS_INCOMPLET = Object.freeze(["exigence_non_remplie", "piece_essai"]);
+// Complément du 2026-12-27 (CT-6 EX-6.26) : `confiance_non_ancree`, quand le réviseur n'a pas fourni les ancres.
+const RAISONS_INCOMPLET = Object.freeze(["exigence_non_remplie", "piece_essai", "confiance_non_ancree"]);
 
 /**
  * Le membre `incomplete_reasons` du rapport (CT-6 EX-8.12), lu exactement : une liste de valeurs de RAISONS_INCOMPLET,
@@ -1941,7 +1942,10 @@ function ecrireVue() {
       verdict.append(p);
     }
   }
-  const courante = piecesEssai.length > 0 ? (exigenceNonRemplie ? "phrase_3_essai_exigence" : "phrase_3_essai") : clePhraseCourante(v.code);
+  // Complément du 2026-12-27 (CT-6 EX-6.26) : sous le code 3, quand le rapport dit « confiance_non_ancree », une
+  // ligne le dit ; si c'est la seule raison, la phrase courante le dit aussi (celle du code 3 parle d'exigence).
+  const nonAncree = v.code === 3 && v.resume.raisonsIncomplet !== null && v.resume.raisonsIncomplet.includes("confiance_non_ancree");
+  const courante = piecesEssai.length > 0 ? (exigenceNonRemplie ? "phrase_3_essai_exigence" : "phrase_3_essai") : nonAncree && !exigenceNonRemplie ? "phrase_3_non_ancree" : clePhraseCourante(v.code);
   if (courante !== null) verdict.append(phraseCourante(courante));
   const suite = element("div", "pv-verdict-suite");
   suite.id = "verdict-suite";
@@ -1949,6 +1953,7 @@ function ecrireVue() {
   contenu.append(verdict);
   // Les pièces d'essai du dossier, en mots (raisons courtes de la table du point 15), d'après les avertissements.
   if (piecesEssai.length > 0) suite.append(ligneBorne("pieces-essai", "pieces_essai", {}, { liste: raisonsEnMots(piecesEssai.map((id) => SANS_VALEUR[id])) }));
+  if (nonAncree) suite.append(ligneBorne("confiance-non-ancree", "confiance_non_ancree"));
 
   if (v.code === 2) {
     const a = element("p", "aucune-affirmation pv-verdict-fort", libelle("aucune_affirmation"));

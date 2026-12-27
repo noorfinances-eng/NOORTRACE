@@ -147,6 +147,8 @@ const LIBELLES_EN = Object.freeze({
   phrase_3_essai: "Nothing failed, but at least one piece of this dossier is a test piece, published with its key: anyone can produce one. This dossier is not worth as evidence outside tests.",
   phrase_3_essai_exigence: "Nothing failed, but at least one piece of this dossier is a test piece, published with its key: anyone can produce one. Moreover, a control you required did not pass, or rests on a test piece: this dossier proves less than you asked for. This dossier is not worth as evidence outside tests.",
   pieces_essai: "Test pieces in this dossier: {liste}.",
+  phrase_3_non_ancree: "Nothing failed, but this dossier was not checked against your list of trust references: its date, its registration or its recorder key rest only on what the dossier says about itself, and anyone can fabricate such a dossier. Ask the organisation that gave you the dossier for this list, add it (step 2), then start again. What the dossier proves is written further down, word for word.",
+  confiance_non_ancree: "Trust not established by you: a control could not be run without your list of trust references, or the recorder key comes from the dossier and not from this list.",
   phrase_non_faite: "The verification did not complete: the page obtained no reliable result. Nothing is said about this dossier, neither for nor against. The cause is given below.",
   phrase_refus: "The page could not open what you chose: the verification did not start. Nothing is said about this dossier, neither for nor against.",
   reserves: "Warning: this result has reservations. Read them below: they limit what this dossier proves.",
