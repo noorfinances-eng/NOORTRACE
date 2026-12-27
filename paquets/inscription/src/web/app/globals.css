@@ -2789,6 +2789,14 @@ html[data-theme="clair"] .nt-case input {
   color: var(--nt-encre-titre);
 }
 
+/* Texte que l'approbateur signe : ses lignes sont gardées, et repliées dans la largeur de l'écran. */
+.ins-fiche-approbateurs pre[data-texte-preuve] {
+  min-width: 0;
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .ins-fiche-nom {
   display: flex;
   flex-wrap: wrap;
