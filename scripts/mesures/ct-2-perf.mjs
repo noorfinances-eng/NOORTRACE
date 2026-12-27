@@ -172,6 +172,7 @@ async function campagneLatence(ctx, { observation = false } = {}) {
   const m = await monter({ repertoire: path.join(ctx.repertoire, nom), configuration: ctx.cheminConfiguration, options: { observation, resultatOctets: 16384 } });
   try {
     const e = await m.demarrerEnregistreur();
+    await m.attendrePolitique();
     await new Promise((r) => setTimeout(r, 500));
     const memoireVide = vmRss(e.pid);
     const C = conditionsCommunes(ctx, m);
@@ -268,6 +269,7 @@ async function campagneDebit(ctx) {
   const m = await monter({ repertoire: path.join(ctx.repertoire, "debit"), configuration: ctx.cheminConfiguration, options: { resultatOctets: 16384 } });
   try {
     const e = await m.demarrerEnregistreur();
+    await m.attendrePolitique();
     await new Promise((r) => setTimeout(r, 500));
     const memoireVide = vmRss(e.pid);
     ctx.resume.m_0 = memoireVide;
@@ -409,6 +411,7 @@ async function campagneReprise(ctx) {
   const m = await monter({ repertoire: path.join(ctx.repertoire, "reprise"), configuration: ctx.cheminConfiguration, options: { resultatOctets: 256, segmentOctets: Math.min(2 * cible, 1099511627776) } });
   try {
     let e = await m.demarrerEnregistreur();
+    await m.attendrePolitique();
     const C = conditionsCommunes(ctx, m);
     const segments = path.join(m.repertoireJournal, "segments");
     const dernier = () => {
