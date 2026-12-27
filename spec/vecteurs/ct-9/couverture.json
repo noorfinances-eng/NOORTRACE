@@ -896,7 +896,7 @@
       },
       {
         "file": "test/lancement-direct.test.js",
-        "sha256": "46fdd7e486196039dce5788ff54952a22dd74d41847d90c686910549113c410d"
+        "sha256": "9d5ba46c44be0807aea4885991abf64194154973085abca9a7cb2d03004de27b"
       },
       {
         "file": "test/mesures-campagnes-publiees.test.js",

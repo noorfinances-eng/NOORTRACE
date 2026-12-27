@@ -15565,6 +15565,19 @@
           "apres": "c9c3ef8b3c81a6a517b640eaf30550560de8fab64bc025ac4126b17a63b53d7b"
         }
       ]
+    },
+    {
+      "id": "MC-120",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Couverture régénérée : l'essai de lancement direct de scripts/tests/attentes.mjs passe le plancher --reussis-min devenu obligatoire (constat T-3)",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "c9c3ef8b3c81a6a517b640eaf30550560de8fab64bc025ac4126b17a63b53d7b",
+          "apres": "ce92a54f8b16034c006e62f994644ccdca9f9671410f5df467bed12986bf182c"
+        }
+      ]
     }
   ]
 }
