@@ -14,7 +14,10 @@ verification proves and what the reviewer must still trust.
   an MCP proxy, and between the agent and its model as an API gateway reached through
   the SDK's base URL; an ICAP hook into an existing intercepting proxy is the
   fallback, and an in-process SDK the last resort. Agents can and do erase their own
-  traces; a trace the agent cannot reach is the only one worth keeping.
+  traces; a trace the agent cannot reach is the only one worth keeping. The agent is
+  kept away from the journal only when the operator applies the five network and
+  storage measures of CT-2 §4.9, and what the in-process SDK captures is declared by
+  the agent, not proven against it.
 - **An append-only, hash-chained, signed journal.** Every event carries the hash of the
   previous one and an Ed25519 signature of the recorder. Deleting, inserting,
   reordering or editing an event breaks the chain, and the verifier names the
@@ -30,7 +33,9 @@ verification proves and what the reviewer must still trust.
   minute, and an RFC 9162 consistency proof links it to the period's final root.
   Only 32-byte hashes leave the operator's perimeter.
 - **Independent anchoring.** The hash of each period manifest, which commits to the
-  root, is time-stamped by a qualified trust service provider (RFC 3161), anchored on
+  root, is time-stamped under RFC 3161 by the provider the operator connects (the
+  time-stamp is a qualified one only when that provider is a qualified trust service
+  provider; none is under contract with NOORTRACE today), anchored on
   a public chain (OpenTimestamps) and recorded in an operating registry whose block
   commit certificates are themselves verifiable offline (the registry's block hash is
   noorcore's BFT hash, not Ethereum's). Checkpoints that commit to new events are

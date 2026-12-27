@@ -17,7 +17,7 @@ trois rôles.
 
 | Rôle | Qui | Ce qu'il peut faire | Ce qu'il ne peut pas faire |
 |---|---|---|---|
-| Enregistreur | Composant déployé chez le client | Capturer, chaîner, signer les événements | Être lu ou modifié par l'agent |
+| Enregistreur | Composant déployé chez le client | Capturer, chaîner, signer les événements | Être lu ou modifié par l'agent, quand le client applique les cinq mesures de CT-2 §4.9 |
 | Registre et approbations | NOORTRACE, sur NOORCHAIN | Enregistrer les lots d'empreintes et les décisions humaines | Modifier un événement déjà chaîné |
 | Ancre de confiance | Prestataire qualifié et registre public | Horodater les empreintes des manifestes de période | Rien d'autre : il ne voit que des empreintes |
 
@@ -41,8 +41,10 @@ trois rôles.
    événement est ancré au registre, et toutes les cinq minutes au plus un point
    est contresigné par une autorité d'horodatage (CT-5). Toutes les heures,
    l'empreinte du manifeste de la période, qui engage la racine de Merkle de ses
-   événements, est horodatée par un prestataire de confiance qualifié ZertES et
-   eIDAS, puis ancrée sur un registre public gratuit. Seules ces empreintes
+   événements, est horodatée selon la RFC 3161 par le prestataire que le client
+   raccorde, puis ancrée sur un registre public gratuit. L'horodatage n'est
+   qualifié ZertES et eIDAS que si ce prestataire l'est : aucun prestataire
+   qualifié n'est sous contrat avec NOORTRACE à ce jour. Seules ces empreintes
    quittent le client.
 5. **Dossier de preuve.** À la demande, pour un incident, une revue ou une requête
    du régulateur, le client exporte les événements concernés, les preuves d'inclusion

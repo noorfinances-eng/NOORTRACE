@@ -5,7 +5,9 @@ La boîte noire des agents IA pour les entreprises régulées suisses et europé
 Chaque appel d'outil et chaque échange avec le modèle d'un agent IA qui passent
 par l'enregistreur sont consignés hors de portée de l'agent. Les actions
 sensibles passent par une approbation humaine tracée. L'ensemble est horodaté
-par un prestataire de confiance qualifié et restitué en dossier de preuve. Un
+selon la RFC 3161 et restitué en dossier de preuve ; l'horodatage n'est
+qualifié que si le client raccorde un prestataire de confiance qualifié, et
+aucun n'est sous contrat avec NOORTRACE à ce jour. Un
 réviseur, un régulateur ou un tribunal peuvent le vérifier eux-mêmes, hors
 ligne. Ce que la vérification prouve, et ce qu'il faut encore croire, est écrit
 dans la spécification du vérificateur (CT-6 §7).
@@ -38,13 +40,22 @@ dans la spécification du vérificateur (CT-6 §7).
 ## Ce que NOORTRACE livre
 
 1. **Un enregistreur déployé chez le client**, entre l'agent et ses outils, qui
-   consigne chaque action dans un journal chaîné que l'agent ne peut ni lire ni modifier.
+   consigne chaque action dans un journal chaîné. L'agent ne peut ni le lire ni
+   le modifier quand le client applique les cinq mesures de CT-2 §4.9 (filtrage
+   de la sortie, démon seul autorisé vers les outils et les modèles, stockage
+   isolé, utilisateurs système distincts, journalisation au pare-feu). Le SDK,
+   lui, tourne dans le processus de l'agent : ce qu'il capture est déclaré par
+   l'agent, pas prouvé contre lui.
 2. **L'approbation humaine des actions sensibles**, bornée, tracée et contestable,
    avec l'identité de l'approbateur et l'instant de la décision : une personne
    nommée, authentifiée par le système d'identité du client, qui signe avec sa
    propre clé dans son propre portefeuille (CT-3).
-3. **L'horodatage qualifié par lots**, reconnu ZertES et eIDAS, complété par un
-   ancrage public gratuit pour la vérification sans intermédiaire. Des points de
+3. **L'horodatage par lots selon la RFC 3161**, complété par un ancrage public
+   gratuit pour la vérification sans intermédiaire. L'enregistreur est prêt à
+   recevoir un prestataire qualifié reconnu ZertES et eIDAS, mais aucun n'est
+   sous contrat à ce jour : les essais utilisent un serveur interne seulement
+   déclaré qualifié, et la valeur légale de l'horodatage dépend du prestataire
+   que le client raccorde. Des points de
    contrôle signés chaque minute, ancrés au registre et contresignés toutes les
    cinq minutes au plus, ramènent la fenêtre de réécriture à 300 s plus le délai
    du jeton (CT-5).
