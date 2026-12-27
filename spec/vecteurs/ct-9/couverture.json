@@ -724,7 +724,7 @@
       },
       {
         "file": "test/enregistreur-signataires-parcours.test.js",
-        "sha256": "5961504e835ea7ebed8eed63232e6fa23185203f1efcecef4eb0c9bf441ff0ff"
+        "sha256": "f881c6ef8e20a7e8905d39189240dcf9c60c0f4d8a79b40667ff6cd58d1e3ed3"
       },
       {
         "file": "test/enregistreur-signataires-revue.test.js",

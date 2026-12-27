@@ -15511,6 +15511,19 @@
           "apres": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f"
         }
       ]
+    },
+    {
+      "id": "MC-117",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 2026-12-01, constats V-1 et V-2 : l'essai du parcours des signataires vérifie ses dossiers avec un fichier d'ancres ; couverture régénérée",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "01ae386213964841703e65de11f029447b70416858eeee610bcc78435a329966",
+          "apres": "84473303c568d1057174111079c85a5d3ee9a15e281a9058895dd13b22406e1e"
+        }
+      ]
     }
   ]
 }

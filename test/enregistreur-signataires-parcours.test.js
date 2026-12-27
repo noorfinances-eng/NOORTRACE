@@ -225,10 +225,35 @@ function verifierParcours(ev, classe, type) {
   }
 }
 
+/**
+ * Fichier d'ancres du réviseur pour un dossier du parcours : la clé publique de l'enregistreur seule. Depuis le complément
+ * du 2026-12-27 de CT-6 EX-6.26 (audit du 2026-12-01, constats V-1 et V-2), un dossier vérifié sans ancres n'a plus le
+ * verdict « valide ». L'essai joue l'exploitant et le réviseur : il relève la clé dans le dossier qu'il vient d'exporter
+ * lui-même ; un réviseur réel la tient de l'exploitant par un autre canal que le dossier (N-3). Écrit hors du dossier.
+ */
+function ancresDuDossier(d) {
+  const cles = JSON.parse(fs.readFileSync(path.join(d, "cles.json"), "utf8"));
+  expect(cles.keys, d).to.have.length.greaterThan(0);
+  const ancres = {
+    version: 0,
+    label: "Ancres de l'essai du parcours des signataires : clé de l'enregistreur",
+    prepared_by: "test/enregistreur-signataires-parcours.test.js",
+    prepared_at: "2026-12-27T00:00:00.000Z",
+    tsa_authorities: [],
+    revocation: { crls: [], statements: [] },
+    bitcoin: null,
+    registry: null,
+    recorders: cles.keys.map((k) => ({ org_id: cles.org_id, journal_id: cles.journal_id, key_id: k.key_id, public_key: k.public_key, chain_key: null, source: "clé de l'enregistreur du parcours, relevée par l'exploitant" })),
+  };
+  const fichier = `${d.replace(/[\\/]+$/, "")}.ancres.json`;
+  fs.writeFileSync(fichier, `${JSON.stringify(ancres, null, 2)}\n`);
+  return fichier;
+}
+
 function verifierParGo(ctx, ev) {
   if (!bin) enAttente(ctx, "go1.27.3 absent (NOORTRACE_GO_BIN)");
   for (const d of ev.dossiers) {
-    const r = spawnSync(bin, [d, "--json"], { encoding: "utf8" });
+    const r = spawnSync(bin, [d, "--ancres", ancresDuDossier(d), "--json"], { encoding: "utf8" });
     expect(r.status, r.stdout + r.stderr).to.equal(0);
     const rapport = JSON.parse(r.stdout);
     expect(rapport.verdict, d).to.equal("valide");
@@ -533,7 +558,7 @@ describe("CT-9 TE-16, ligne « clé indisponible » de la matrice de CT-2 §14.2
   });
 
   it("fin de ligne : période close, dossier de l'écriture scellée après le rétablissement valide pour l'implémentation de référence (scripts/verify/dossier.mjs) et pour le binaire Go", function () {
-    const r = spawnSync(process.execPath, [path.join(RACINE, "scripts", "verify", "dossier.mjs"), ev.dossiers[0], "--json"], { encoding: "utf8", cwd: RACINE });
+    const r = spawnSync(process.execPath, [path.join(RACINE, "scripts", "verify", "dossier.mjs"), ev.dossiers[0], "--ancres", ancresDuDossier(ev.dossiers[0]), "--json"], { encoding: "utf8", cwd: RACINE });
     expect(r.status, r.stdout + r.stderr).to.equal(0);
     expect(JSON.parse(r.stdout).verdict).to.equal("valide");
     verifierParGo(this, ev);

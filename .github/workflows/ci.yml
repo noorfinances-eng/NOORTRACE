@@ -885,7 +885,7 @@ jobs:
         run: |
           set -o pipefail
           NOORTRACE_VERIFIER_BIN="$RUNNER_TEMP/noortrace-verifier" \
-            npx mocha --exit --timeout 900000 --reporter spec test/verificateur.test.js 2>&1 | tee "$RUNNER_TEMP/verificateur.txt"
+            npx mocha --exit --timeout 900000 --reporter spec --no-color test/verificateur.test.js 2>&1 | tee "$RUNNER_TEMP/verificateur.txt"
           if grep -F "binaire Go de CT-6 absent" "$RUNNER_TEMP/verificateur.txt"; then
             echo "un essai est resté en attente du binaire Go" >&2
             exit 1
