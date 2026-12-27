@@ -40,8 +40,9 @@ func TestCopiesConformes(t *testing.T) {
 		"0x233e7ee41d597119c9319382eacc673f316fe891f8e271cc1032a183972825fd",
 		"0x1ab686a61d7dad8ea8e1d26b69e750e414b19e819f9a3516cb1d7c737c807d04",
 		"0x77e991e484add0e308291578d8576c28a4264b5d2b2ae2c06b6832b470b6308c",
-		// Complément du 2026-11-23 : membre incomplete_reasons (EX-8.12).
-		"0x54a8556e83a9cfa3baadcb5e2bb5501acff34fb4a2cbd961f138202a360f700c",
+		// Complément du 2026-11-23 : membre incomplete_reasons (EX-8.12) ;
+		// complément du 2026-12-27 : valeur confiance_non_ancree.
+		"0x8402162e1cab1729021c23934d1afb62c1f8d3732344945fb189b0142fccc8a4",
 	}
 	for i, s := range liste {
 		if s.Sha256 != attendus[i] {

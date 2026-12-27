@@ -790,6 +790,8 @@ function index({ rfc, ots, attenduRegistre, ancres, dossiers }) {
   L.push("");
   L.push("Complément du 2026-11-23 de CT-6, décision du porteur (dossiers d'essai, EX-6.26, EX-8.12) : un rapport qui porte au moins un avertissement de pièce d'essai n'a jamais le verdict `valide` ; si rien n'a échoué, il est `incomplet`, code 3, avec ou sans `--exiger`. Les 48 dossiers dont le code attendu était 0 passent au code 3 ; `valid` ne change pas : il dit qu'aucune vérification n'a échoué, ce que `failed_checks` et `control_statuses` disent aussi, non le code. Les noms `valide-*` ne changent pas pour la même raison : ils disent `valid`, non le code. Raison de la règle : chaque dossier de ce répertoire porte une clé de CT-1 §13, un compte Hardhat, une autorité d'horodatage de test ou le registre de développement, tous publiés avec leur clé ou leur graine ; n'importe qui peut produire un tel dossier, qui ne prouve rien hors des essais, et un verdict `valide` sur lui tromperait son lecteur. Le rapport JSON de chaque dossier `valid` porte `incomplete_reasons` égal à `[\"piece_essai\"]` (le générateur l'exige) ; aucun dossier, aucune ancre, aucun jeton, aucun énoncé ni aucune borne ne change. Le code 0 est éprouvé par `test/verificateur.test.js` sur un dossier construit au moment de l'essai avec des clés tirées au hasard, jamais écrites ici.");
   L.push("");
+  L.push("Complément du 2026-12-27 de CT-6 (confiance non ancrée, EX-6.26 ; audit du 2026-12-01, constats V-1 et V-2) : un rapport dont un contrôle n'est pas exécuté faute d'ancre (`ancre_absente`), ou dont une clé d'enregistreur du contrôle 6 réussi vient du dossier seul, n'a jamais le verdict `valide` ; si rien n'a échoué, il est `incomplet`, code 3, et `incomplete_reasons` porte `confiance_non_ancree`. Raison de la règle : sans ancre fournie par le réviseur, la preuve repose sur ce que le dossier dit de lui-même, et un dossier fabriqué avec des clés tirées au hasard recevait le code 0. Aucun code attendu de ce répertoire ne change (chaque dossier `valid` portait déjà le code 3 par sa pièce d'essai) ; le rapport JSON des dossiers `valid` concernés porte désormais `[\"piece_essai\", \"confiance_non_ancree\"]` (le générateur l'exige), et leur ligne « Résultat » le dit. Aucun dossier, aucune ancre, aucun jeton ni aucune borne ne change.");
+  L.push("");
   L.push("| Dossier | Ancres | En-têtes | Visée | En échec | Contrôles non exécutés | Avertissements | Code |");
   L.push("|---|---|---|---|---|---|---|---|");
   for (const x of dossiers) {
@@ -900,7 +902,11 @@ export function genererCt6({ racine = REPERTOIRE_CT6 } = {}) {
     attenduConstruction.exit_code = invalide ? 1 : attendusAvecEssai.some((id) => V.estAvertissementEssai(id)) ? 3 : 0;
     exiger(invalide || attenduConstruction.exit_code === 3, `dossier ${c.nom} : aucune pièce d'essai attendue ; un dossier publié des vecteurs en porte toujours une (EX-6.26)`);
     // Pourquoi le verdict est incomplet (EX-8.12) : la pièce d'essai, et elle seule, sans --exiger.
-    exiger(JSON.stringify(corps.incomplete_reasons) === JSON.stringify(invalide ? [] : ["piece_essai"]), `dossier ${c.nom} : incomplete_reasons ${JSON.stringify(corps.incomplete_reasons)}`);
+    // Complément du 2026-12-27 (EX-6.26) : s'y ajoute la confiance non ancrée, posée par construction : un contrôle
+    // non exécuté faute d'ancre, ou un dossier vérifié sans fichier d'ancres (ses clés d'enregistreur viennent alors
+    // du dossier seul).
+    const nonAncree = Object.values(c.control_reasons).includes("ancre_absente") || c.ancres === null;
+    exiger(JSON.stringify(corps.incomplete_reasons) === JSON.stringify(invalide ? [] : nonAncree ? ["piece_essai", "confiance_non_ancree"] : ["piece_essai"]), `dossier ${c.nom} : incomplete_reasons ${JSON.stringify(corps.incomplete_reasons)}`);
     confronter(c.nom, attenduConstruction, corps);
     // Révision 0.3 (EX-A.19) : statuts des AT- et rétention de l'attestation, posés par la conception.
     const perimeter_checks = corps.checks.filter((x) => x.id.startsWith("AT-")).map((x) => ({ id: x.id, status: x.status, reason: x.reason }));

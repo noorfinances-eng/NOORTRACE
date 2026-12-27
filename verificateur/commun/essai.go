@@ -185,6 +185,9 @@ func (p *PiecesEssai) MarquerProposition(texte string, en bool) string {
 const (
 	RaisonExigenceNonRemplie = "exigence_non_remplie"
 	RaisonPieceEssai         = "piece_essai"
+	// RaisonConfianceNonAncree : complément du 2026-12-27 (EX-6.26 ; audit
+	// du 2026-12-01, constats V-1 et V-2).
+	RaisonConfianceNonAncree = "confiance_non_ancree"
 )
 
 // DetailAutoriteEssai : détail d'AV-T-5.

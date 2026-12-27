@@ -1660,14 +1660,15 @@
           ]
         },
         "incomplete_reasons": {
-          "description": "Complément du 2026-11-23 de CT-6 (EX-8.12) : pourquoi le verdict est incomplet, dans cet ordre : exigence_non_remplie (un contrôle exigé par --exiger non réussi, ou réussi sans valeur de preuve, EX-6.25), piece_essai (au moins un avertissement de pièce d'essai, EX-6.24, EX-6.26) ; vide pour valide et invalide ; facultatif, absent d'un rapport antérieur au complément.",
+          "description": "Complément du 2026-11-23 de CT-6 (EX-8.12) : pourquoi le verdict est incomplet, dans cet ordre : exigence_non_remplie (un contrôle exigé par --exiger non réussi, ou réussi sans valeur de preuve, EX-6.25), piece_essai (au moins un avertissement de pièce d'essai, EX-6.24, EX-6.26), confiance_non_ancree (complément du 2026-12-27, EX-6.26 : un contrôle non exécuté faute d'ancre, ou une clé d'enregistreur prise dans le dossier seul) ; vide pour valide et invalide ; facultatif, absent d'un rapport antérieur au complément.",
           "type": "array",
-          "maxItems": 2,
+          "maxItems": 3,
           "uniqueItems": true,
           "items": {
             "enum": [
               "exigence_non_remplie",
-              "piece_essai"
+              "piece_essai",
+              "confiance_non_ancree"
             ]
           }
         },

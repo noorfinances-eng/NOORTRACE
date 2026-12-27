@@ -2,6 +2,7 @@ package rapport
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 
 	"github.com/noorfinances-eng/noortrace/verificateur/commun"
@@ -360,6 +361,27 @@ func Lisible(r *Rapport, info InfosLisibles, detail bool) string {
 				}
 			}
 			fr, eng = append(fr, "repose sur des pièces d'essai : "+strings.Join(pieces, ", ")), append(eng, "rests on test pieces: "+strings.Join(pieces, ", "))
+		}
+		// Complément du 2026-12-27 (EX-6.26, EX-8.6 point 11) : ce que le
+		// réviseur n'a pas fourni lui-même.
+		for _, raison := range r.IncompleteReasons {
+			if raison != commun.RaisonConfianceNonAncree {
+				continue
+			}
+			var sans []string
+			for _, k := range r.Controls {
+				if k.Status == commun.NonExecute && k.Reason != nil && *k.Reason == commun.AncreAbsente {
+					sans = append(sans, strconv.Itoa(k.Number))
+				}
+			}
+			var qf, qe []string
+			if len(sans) > 0 {
+				qf, qe = append(qf, "contrôle(s) non exécuté(s) faute d'ancre : "+strings.Join(sans, ", ")), append(qe, "control(s) not run for want of an anchor: "+strings.Join(sans, ", "))
+			}
+			if k := r.Facts.RecorderKeys; k != nil && (k.EventKeySource == ProvDossier || k.ManifestKeySource == ProvDossier) {
+				qf, qe = append(qf, "clé d'enregistreur prise dans le dossier, non dans les ancres"), append(qe, "recorder key taken from the folder, not from the anchors")
+			}
+			fr, eng = append(fr, "confiance non ancrée par le réviseur : "+strings.Join(qf, ", ")), append(eng, "trust not anchored by the reviewer: "+strings.Join(qe, ", "))
 		}
 		ligne(etiquette("Résultat", "Result", l) + commun.T("INCOMPLET — "+strings.Join(fr, " ; "), "INCOMPLETE — "+strings.Join(eng, "; ")).Langue(l))
 	}

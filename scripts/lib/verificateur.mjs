@@ -137,7 +137,20 @@ export const estApprobateurEssai = (adresse) => APPROBATEURS_ESSAI.has(minuscule
 export const AVERTISSEMENTS_ESSAI = Object.freeze(new Set(["AV-O-3", "AV-T-5", "AV-R-4", "AV-N-1", "AV-N-2"]));
 export const estAvertissementEssai = (id) => AVERTISSEMENTS_ESSAI.has(id);
 /** Valeurs de `incomplete_reasons` (EX-8.12), dans leur ordre. */
-export const RAISONS_INCOMPLET = Object.freeze(["exigence_non_remplie", "piece_essai"]);
+export const RAISONS_INCOMPLET = Object.freeze(["exigence_non_remplie", "piece_essai", "confiance_non_ancree"]);
+
+/**
+ * Confiance non ancrée (EX-6.26, complément du 2026-12-27 ; audit du 2026-12-01, constats V-1 et V-2) : ce
+ * que le réviseur n'a pas fourni lui-même. Rend les numéros des contrôles non exécutés faute d'ancre
+ * (`ancre_absente`) et dit si une clé d'enregistreur du contrôle 6 réussi vient du dossier seul (ni ancres, ni registre).
+ * Lu sur le rapport, comme `controlesSansValeur`.
+ */
+export function confianceNonAncree(r) {
+  const controles = r.controls.filter((c) => c.status === "non_execute" && c.reason === "ancre_absente").map((c) => c.number);
+  const k = r.facts?.recorder_keys ?? null;
+  const cles_du_dossier = Boolean(k) && (k.event_key_source === "dossier" || k.manifest_key_source === "dossier");
+  return { controles, cles_du_dossier, vrai: controles.length > 0 || cles_du_dossier };
+}
 
 const SANS_VALEUR = " : clé d'essai publiée, sans valeur de preuve hors des essais";
 /** Mention qui suit, dans l'énoncé, chaque pièce d'essai qu'il nomme (EX-6.8, complément du 2026-11-23). */
@@ -1253,10 +1266,18 @@ export function verifierDossierComplet({ fichiers, nonLus = new Map(), schemas, 
   // compris) et quel que soit le seuil, suffit : le verdict n'est jamais `valide`.
   const pieceEssai = warnings.some((w) => estAvertissementEssai(w.id));
   const exigenceNonRemplie = nonReussisExiges.length > 0 || sansValeurExiges.length > 0;
-  const verdict = failed_checks.length || blocking_unexecuted.length ? "invalide" : exigenceNonRemplie || pieceEssai ? "incomplet" : "valide";
+  // Complément du 2026-12-27 (EX-6.26 ; audit du 2026-12-01, constats V-1 et V-2) : le verdict n'est `valide` que
+  // si le réviseur a fourni lui-même de quoi le fonder. Un contrôle non exécuté faute d'ancre (date, ancrage,
+  // registre, signature de l'enregistreur), ou une clé d'enregistreur prise dans le dossier, laissent la preuve
+  // reposer sur ce que le dossier dit de lui-même : un dossier fabriqué de toutes pièces passerait.
+  const nonAncree = confianceNonAncree({
+    controls: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ number: n, status: statuts[n].status, reason: statuts[n].status === "non_execute" ? statuts[n].reason : null })),
+    facts: { recorder_keys: reussi(6) ? { event_key_source: provenanceEvenement, manifest_key_source: provenanceManifeste } : null },
+  }).vrai;
+  const verdict = failed_checks.length || blocking_unexecuted.length ? "invalide" : exigenceNonRemplie || pieceEssai || nonAncree ? "incomplet" : "valide";
   const exit_code = { valide: 0, invalide: 1, incomplet: 3 }[verdict];
   // Pourquoi le verdict est `incomplet` (EX-8.12) : dans l'ordre de RAISONS_INCOMPLET ; vide sinon.
-  const incomplete_reasons = verdict === "incomplet" ? RAISONS_INCOMPLET.filter((r) => (r === "exigence_non_remplie" ? exigenceNonRemplie : pieceEssai)) : [];
+  const incomplete_reasons = verdict === "incomplet" ? RAISONS_INCOMPLET.filter((r) => ({ exigence_non_remplie: exigenceNonRemplie, piece_essai: pieceEssai, confiance_non_ancree: nonAncree })[r]) : [];
 
   // Désignation de l'événement et de la période (EX-6.13) : valeurs bien formées seulement.
   const event = ev && Number.isSafeInteger(ev.seq) && ev.seq >= 0 && typeof ev.hash === "string" && RE_HEX32.test(ev.hash) && typeof ev.ts === "string" && RE_HORODATAGE.test(ev.ts) ? { seq: ev.seq, hash: ev.hash, ts: ev.ts, tool: typeof ev.execution?.tool === "string" ? ev.execution.tool : null } : null;
@@ -1858,6 +1879,14 @@ function ligneResultat(r) {
     if ((r.incomplete_reasons ?? []).includes("piece_essai")) {
       const pieces = [...new Set(r.warnings.filter((w) => estAvertissementEssai(w.id)).map((w) => (w.check ? `${w.id} (${w.check})` : w.id)))].join(", ");
       m.push(en ? `rests on test pieces: ${pieces}` : `repose sur des pièces d'essai : ${pieces}`);
+    }
+    // Complément du 2026-12-27 (EX-6.26, EX-8.6 point 11) : ce que le réviseur n'a pas fourni lui-même.
+    if ((r.incomplete_reasons ?? []).includes("confiance_non_ancree")) {
+      const c = confianceNonAncree(r);
+      const quoi = [];
+      if (c.controles.length) quoi.push(en ? `control(s) not run for want of an anchor: ${c.controles.join(", ")}` : `contrôle(s) non exécuté(s) faute d'ancre : ${c.controles.join(", ")}`);
+      if (c.cles_du_dossier) quoi.push(en ? "recorder key taken from the folder, not from the anchors" : "clé d'enregistreur prise dans le dossier, non dans les ancres");
+      m.push((en ? "trust not anchored by the reviewer: " : "confiance non ancrée par le réviseur : ") + quoi.join(en ? ", " : ", "));
     }
     return (en ? "INCOMPLETE — " : "INCOMPLET — ") + m.join(en ? "; " : " ; ");
   }
