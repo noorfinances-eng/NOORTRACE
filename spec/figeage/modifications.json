@@ -15670,6 +15670,19 @@
           "apres": "fc156d82b1b4aba60c161455db16d6cc77f246d94d1a3150e28c4b23f319a3c1"
         }
       ]
+    },
+    {
+      "id": "MC-125",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Couverture régénérée : l'essai TM-34 admet les deux relevés nominaux de la règle de latence (une transition, ou déjà déclenchée à l'ouverture de la fenêtre) et compare la phrase du rapport au relevé brut",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "fc156d82b1b4aba60c161455db16d6cc77f246d94d1a3150e28c4b23f319a3c1",
+          "apres": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd"
+        }
+      ]
     }
   ]
 }

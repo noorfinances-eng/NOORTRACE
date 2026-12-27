@@ -1036,7 +1036,7 @@
       },
       {
         "file": "test/supervision-collecteur.test.js",
-        "sha256": "f4e4131721b6ec8876a5bf0fe3a1132d6ac151d326291de3c550eedeebb4ff50"
+        "sha256": "e513d17d4948e5672b1f5d201414d1c7957fc08b59f8dcc771ca0429e55d749e"
       },
       {
         "file": "test/supervision-enregistreur-revue.test.js",
