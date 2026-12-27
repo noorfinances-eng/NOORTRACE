@@ -78,3 +78,25 @@ export function condenses(a) {
   const h = versHex(keccak256(preimageEip191(octetsDA)));
   return { a: copie, jcs: texte, d_a: dA, fingerprint: empreinte(dA), groups: groupes(dA), h, h_fingerprint: empreinte(h), utf8: estUtf8(octetsDA) };
 }
+
+const DECISION_T = /^[a-z]{1,16}$/;
+const TICKET_T = /^[\x21-\x7e](?:[\x20-\x7e]{0,126}[\x21-\x7e])?$/;
+const HEX32_T = /^0x[0-9a-f]{64}$/;
+
+/**
+ * Texte lisible `T_A` d'une décision (CT-1 §6.3, forme lisible ; CT-3 EX-9.7,
+ * complément du 2026-12-27) : six lignes ASCII jointes par U+000A, sans saut
+ * de ligne final, que la console fait signer par `personal_sign` et que le
+ * portefeuille affiche telles quelles. `null` quand `A` n'a pas de forme
+ * lisible (ticket hors de l'ASCII imprimable, champ hors grammaire) : la
+ * console fait alors signer `D_A`.
+ * @param {{decision: string, journal_id: string, org_id: string, request_hash: string, ticket: string}} a
+ * @returns {string|null}
+ */
+export function texteDecision(a) {
+  if (!estObjet(a)) return null;
+  if (typeof a.decision !== "string" || !DECISION_T.test(a.decision)) return null;
+  if (typeof a.ticket !== "string" || !TICKET_T.test(a.ticket)) return null;
+  for (const x of [a.org_id, a.journal_id, a.request_hash]) if (typeof x !== "string" || !HEX32_T.test(x)) return null;
+  return ["noortrace/approbation/v1", `Decision: ${a.decision}`, `Ticket: ${a.ticket}`, `Organisation: ${a.org_id}`, `Journal: ${a.journal_id}`, `Demande: ${a.request_hash}`].join("\n");
+}

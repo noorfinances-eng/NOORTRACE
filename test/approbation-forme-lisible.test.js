@@ -14,6 +14,7 @@ import { Wallet, hashMessage } from "ethers";
 import * as N from "../paquets/noyau/src/index.mjs";
 import * as J from "../scripts/lib/journal.mjs";
 import { formeDuVote } from "../paquets/approbation/src/signatures.mjs";
+import { verifierRemise as verifierRemiseEnregistreur } from "../paquets/enregistreur/src/approbations.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const lire = (rel) => JSON.parse(fs.readFileSync(path.join(RACINE, rel), "utf8"));
@@ -141,5 +142,22 @@ describe("approbation : forme lisible de la signature (CT-1 §6.3, complément d
       expect(formeDuVote(champs, V.signatures_condense[i], V.approvers[i])).to.equal("condense");
       expect(formeDuVote({ ...champs, decision: "refuse" }, V.signatures[i], V.approvers[i])).to.equal(null);
     }
+  });
+
+  it("CT-3 EX-9.11, SG-5 (complément du 2026-12-27) : l'enregistreur admet une remise dont chaque signature est celle du texte lisible, ou celle du condensé ; une signature du texte d'une autre décision est refusée (SG-5, signature_invalide)", function () {
+    const politique = () => ({ approval: { expire_after_ms: 3600000, rules: { separation: { self_approval: "permise", identities: [] } } } });
+    const retenue = { hash: V.A.request_hash, ts: "2026-01-01T00:00:00.000Z", code: { policy_version: "V-1" }, delegation: { launched_by: "demandeur" } };
+    const ctx = { index: { retenues: new Map([[V.A.ticket, [retenue]]]), decisions: new Map() }, org_id: V.A.org_id, journal_id: V.A.journal_id, instant: N.decoderHorodatage("2026-01-01T00:10:00.000Z"), politique };
+    const remise = (signatures, decision = V.A.decision) => ({
+      remise_id: `${V.A.ticket}/1`,
+      ticket: V.A.ticket,
+      approval: { decision, ticket: V.A.ticket, request_hash: V.A.request_hash, threshold: { required: 2, size: 3 }, approvers: [...V.approvers], signatures, reason: null },
+      approver_set: { threshold: { required: 2, size: 3 }, members: CLES.approbateurs.comptes.map((c) => c.adresse), source: "jeu statique de la politique x" },
+    });
+    expect(verifierRemiseEnregistreur(remise([...V.signatures]), ctx), "forme lisible").to.include({ ok: true });
+    expect(verifierRemiseEnregistreur(remise([...V.signatures_condense]), ctx), "forme condensée").to.include({ ok: true });
+    expect(verifierRemiseEnregistreur(remise([V.signatures[0], V.signatures_condense[1]]), ctx), "formes mêlées").to.include({ ok: true });
+    expect(verifierRemiseEnregistreur(remise([V.signatures[1], V.signatures[0]]), ctx), "signatures inversées").to.include({ ok: false, verification: "SG-5", raison: "signature_invalide" });
+    expect(verifierRemiseEnregistreur(remise([...V.signatures], "refuse"), ctx), "texte d'une autre décision").to.include({ ok: false, verification: "SG-5", raison: "signature_invalide" });
   });
 });

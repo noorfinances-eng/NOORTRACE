@@ -15619,6 +15619,34 @@
           "apres": "4659add32b31fd94c0088b4764cd6632ffc80cfba7398179dfbedd1639f37cd0"
         }
       ]
+    },
+    {
+      "id": "MC-123",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Constat W-4, deuxième partie : la console de l'exploitant fait signer par le portefeuille le texte lisible de la décision (CT-1 §6.3) et l'affiche sur l'écran de signature ; l'écran de comparaison du code de contrôle, son second code et leurs consignes sont retirés ; CT-3 EX-9.7, EX-9.18 et EX-9.20 complétées en place (formulation des consignes à confirmer par le porteur) ; titre de TA-44 (page livrée) mis à jour dans le catalogue CT-9.",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-3-approbations.md",
+          "avant": "024260bb95a537efc250cbc92be12d48b327067b8943ec312258be63cf321e63",
+          "apres": "be7bb7ad67458109ccfd98a6841d1b936319985c7bd8504d4a814062c676a963"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/catalogue.json",
+          "avant": "17651a658948258e9026c151f7de52bb7dc12ef2395a85ba1e9ca27059ea77d3",
+          "apres": "da888ae11200338fb0e04ed99f113d0cebdc44194c1dafe5f6c191023fd64863"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "93b89b2fe4f4e65f44f73f6f9ff2e1149501b5f110c1a6cd3543ac82909a9c65",
+          "apres": "120130659cb9c84438b2c4720c379de36e1fa5f08c13ee5095c590443a210354"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "4659add32b31fd94c0088b4764cd6632ffc80cfba7398179dfbedd1639f37cd0",
+          "apres": "0dc8a978e4f0a86c2a01b2edf567a4c1efb396984a580cd0aed44593b1dba760"
+        }
+      ]
     }
   ]
 }

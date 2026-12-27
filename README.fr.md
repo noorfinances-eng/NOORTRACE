@@ -80,14 +80,18 @@ dans la spécification du vérificateur (CT-6 §7).
 
 ## Limites connues de la version 0
 
-- **Signature aveugle des approbations.** Quand un approbateur décide, son
-  portefeuille ne lui montre qu'une empreinte hexadécimale : ni le montant, ni
-  le bénéficiaire, ni la décision. La console affiche la même empreinte pour
-  qu'il la compare, mais un serveur de console compromis pourrait faire signer
-  autre chose que ce qu'il affiche. La version 0 ne corrige pas ce point : il
-  demande un format de signature lisible dans le portefeuille, prévu pour la
-  version 1 du format. D'ici là, la console d'approbation doit être hébergée
-  par le client lui-même, sur une machine qu'il maîtrise.
+- **Ce que le portefeuille montre quand un approbateur signe.** La console de
+  l'exploitant fait signer par le portefeuille un texte lisible de six lignes :
+  la décision, le numéro de la demande, et trois longs codes qui désignent
+  l'organisation, son journal et la demande. Le portefeuille ne montre ni le
+  montant ni le bénéficiaire : ils ne sont liés que par le code de la demande,
+  que l'approbateur ne peut pas lire. Un serveur de console compromis pourrait
+  donc encore afficher une autre demande que celle que ce code désigne. La
+  console d'approbation doit être hébergée par le client lui-même, sur une
+  machine qu'il maîtrise. Les vérificateurs admettent encore l'ancienne forme,
+  une signature sur une empreinte de 32 octets, pour que les dossiers
+  existants restent vérifiables ; l'affichage de ce texte par chaque
+  portefeuille a été lu dans leur code, et non observé sur un appareil.
 - **Verdict sans les ancres du réviseur.** Vérifié sans le fichier d'ancres du
   réviseur, un dossier ne reçoit jamais le verdict « valide » : il est
   « incomplet », parce que ses signatures ne sont alors contrôlées qu'avec les

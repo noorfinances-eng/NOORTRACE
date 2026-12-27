@@ -236,14 +236,17 @@ npm test
 
 ## Known limits of version 0
 
-- **Blind signing of approvals.** When an approver decides, their wallet shows
-  only a hexadecimal fingerprint: neither the amount, nor the payee, nor the
-  decision. The console displays the same fingerprint so that they can compare
-  it, but a compromised console server could have something else signed than
-  what it displays. Version 0 does not fix this: it needs a signature format
-  that the wallet can display in clear, planned for version 1 of the format.
-  Until then, the approval console must be hosted by the client itself, on a
-  machine it controls.
+- **What the wallet shows when an approver signs.** The operator's console
+  asks the wallet to sign a readable six-line text: the decision, the request
+  number, and three long codes naming the organisation, its journal and the
+  request. The wallet does not show the amount or the payee: those are bound
+  only through the request code, which the approver cannot read. A compromised
+  console server could therefore still display a request other than the one
+  that code designates. The approval console must be hosted by the client
+  itself, on a machine it controls. Verifiers still accept the older form, a
+  signature over a 32-byte fingerprint, so that existing dossiers remain
+  verifiable; the display of this text by each wallet was read in their code,
+  not observed on a device.
 - **Verdict without the reviewer's anchors.** Verified without the reviewer's
   anchors file, a dossier never receives the verdict "valid": it is
   "incomplete", because its signatures are then checked only against the keys

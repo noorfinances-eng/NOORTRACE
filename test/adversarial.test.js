@@ -2718,6 +2718,8 @@ describe("CT-9 : tests adversariaux TA- exécutables sur la page livrée de la c
     const VUE = () => structuredClone(lire("console/modeles/apr-2201-approuve.json").input.view);
     const REFERENCE = () => structuredClone(lire("annuaire/annuaires/reference.json"));
     const dA = (vue) => B.condenses({ decision: "approuve", journal_id: vue.journal_id, org_id: vue.org_id, request_hash: vue.request_hash, ticket: vue.ticket }).d_a;
+    // CT-3 EX-9.7 (complément du 2026-12-27) : la page fait signer le texte lisible de la décision ; sa donnée personal_sign.
+    const donneesTA = (vue) => "0x" + Buffer.from(B.texteDecision({ decision: "approuve", journal_id: vue.journal_id, org_id: vue.org_id, request_hash: vue.request_hash, ticket: vue.ticket }), "utf8").toString("hex");
     const benigne = () => {
       const vue = VUE();
       vue.request.arguments = { claim_id: "2026-81044", amount: "125.00", currency: "CHF", beneficiary_iban: "CH9300762011623852957" };
@@ -2762,13 +2764,13 @@ describe("CT-9 : tests adversariaux TA- exécutables sur la page livrée de la c
         await page.click("text=Demander la signature au portefeuille");
         await page.waitForSelector("#zone-resultat [data-code], #zone-resultat [data-resultat]");
       }
-      return { ecran, modifiee, signes: portefeuilles.requetes(null, "personal_sign").map((x) => x.params[0]), votes: sim.corps("voter").length, dB: dA(VUE()), erreurs, ecarts: sim.ecarts };
+      return { ecran, modifiee, signes: portefeuilles.requetes(null, "personal_sign").map((x) => x.params[0]), votes: sim.corps("voter").length, dB: donneesTA(VUE()), erreurs, ecarts: sim.ecarts };
     } finally {
       await contexte.close();
     }
   }
 
-  it("TA-44 (MN-44, page livrée, deux vues) : le service sert une demande bénigne à la lecture (i) et la vraie à la lecture (ii) ; la page n'offre pas l'écran de signature, affiche demande_modifiee, aucun personal_sign ni voter ; mutant de la page sans la comparaison des vues : l'écran est offert et le D_A de la seconde vue est signé (tué)", async function () {
+  it("TA-44 (MN-44, page livrée, deux vues) : le service sert une demande bénigne à la lecture (i) et la vraie à la lecture (ii) ; la page n'offre pas l'écran de signature, affiche demande_modifiee, aucun personal_sign ni voter ; mutant de la page sans la comparaison des vues : l'écran est offert et le texte de la décision de la seconde vue est signé (tué)", async function () {
     if (!navigateur) {
       this.test.title += ` — en attente : Chromium indisponible (${indisponible})`;
       return this.skip();
@@ -2780,7 +2782,7 @@ describe("CT-9 : tests adversariaux TA- exécutables sur la page livrée de la c
     const m = mutantConsole("mn44-deux-vues", [{ fichier: "ecrans/ticket.mjs", ancien: "const modifiee = !memeDemande(etat.vue, lu.vue);", nouveau: "const modifiee = false;" }]);
     const mut = await deuxVues(m);
     expect([mut.ecran, mut.modifiee], "mutant : écran de signature offert").to.deep.equal([1, 0]);
-    expect(mut.signes, "mutant : D_A de la seconde vue signé").to.deep.equal([mut.dB]);
+    expect(mut.signes, "mutant : texte de la seconde vue signé").to.deep.equal([mut.dB]);
     expect(mut.votes, "mutant : vote envoyé").to.equal(1);
   });
 });

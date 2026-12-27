@@ -24,3 +24,4 @@ export { decoderInstant, encoderInstant, estInstant } from "./instants.mjs";
 export { formeRequete, DEFINITION_REQUETE } from "./formes.mjs";
 export { N_SECP256K1 } from "./signatures.mjs";
 export { feuilles, resoudrePointeur } from "./modele.mjs";
+export { texteDecision } from "./condenses.mjs";

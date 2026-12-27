@@ -11,7 +11,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { createHmac } from "node:crypto";
 import {
-  condenseApprobation, decoderHorodatage, egaliteJson, objetApprobation, octetsVersHex, verifierEip191, utf8,
+  decoderHorodatage, egaliteJson, objetApprobation, octetsVersHex, verifierApprobation, utf8,
   concatener, ErreurJson, sha256Hex,
 } from "@noortrace/noyau";
 import { jcsIntegralOctets, analyserJsonIntegral } from "./jcs-integral.mjs";
