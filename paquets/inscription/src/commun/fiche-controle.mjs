@@ -23,7 +23,7 @@
 // Module pur : l'interface (page, route de téléchargement, formulaire de confirmation, consigne de la fiche du
 // client) et l'agent (admission et exécution du travail `inscrire-client`) calculent la même fiche.
 
-import { concatener, hexVersOctets, sha256, sha256Hex, utf8 } from "@noortrace/noyau";
+import { sha256Hex, utf8 } from "@noortrace/noyau";
 
 /** Opération de la confirmation hors bande qui porte la fiche renvoyée (EX-7.26) : le nom de l'étape qu'elle débloque. */
 export const OPERATION_FICHE = "jeu_approbateurs";
@@ -39,18 +39,32 @@ export const FICHIER_FICHES = "fiches-controle.ndjson";
 export const NOM_A_COMPLETER = "— (le client complète le nom)";
 
 /**
- * Domaine du condensé que chaque approbateur signe pour confirmer la fiche (audit du 2026-12-01, constat W-1) : il
- * sépare cette signature de toute autre signature du même portefeuille (vote d'approbation, transaction).
+ * Texte que chaque approbateur signe avec son portefeuille pour confirmer la fiche (audit du 2026-12-01, constat
+ * W-1) : cinq lignes ASCII séparées par LF, sans LF final, que le portefeuille AFFICHE avant de signer
+ * (`personal_sign`, EIP-191 version 0x45 sur les octets du texte). L'approbateur lit ce qu'il signe : la première
+ * ligne sépare cette signature de toute autre signature du même portefeuille (vote d'approbation, transaction), la
+ * deuxième dit en clair ce qu'elle confirme et ce qu'elle n'est pas, les trois dernières nomment l'organisation,
+ * la version de la fiche et l'adresse confirmée. Ce n'est jamais un condensé opaque de 32 octets.
  */
-export const DOMAINE_PREUVE_FICHE = "noortrace/fiche-controle/v0\n";
+export const LIGNE_1_PREUVE_FICHE = "noortrace/fiche-controle/v0";
+export const LIGNE_2_PREUVE_FICHE = "Je confirme que l'adresse ci-dessous est la mienne et que je l'ai comparee a ma ligne de la fiche de controle. Ce message n'est pas un vote et n'engage aucun paiement.";
+const CLE_ORG_PREUVE = "Identifiant d'organisation: ";
+const CLE_FICHE_PREUVE = "Empreinte de la fiche: ";
+const CLE_ADRESSE_PREUVE = "Adresse: ";
+const MOTIF_HEX32_PREUVE = /^0x[0-9a-f]{64}$/;
+const MOTIF_ADRESSE_PREUVE = /^0x[0-9a-f]{40}$/;
 
 /**
- * Condensé de 32 octets que chaque approbateur signe avec son portefeuille (EIP-191) pour confirmer la fiche :
- * SHA-256(UTF-8(DOMAINE_PREUVE_FICHE) || org_id || fiche_sha256). La signature prouve que la personne qui tient
- * l'adresse l'a confirmée elle-même sur cette version de la fiche : l'exploitant ne peut pas la produire.
+ * Le texte de la preuve pour un approbateur : `objet` est l'objet de la confirmation (`org_id`, `fiche_sha256`, en
+ * hexadécimal minuscule), `adresse` celle de l'approbateur (écrite en minuscules dans le texte). Lève `TypeError`
+ * si un champ sort de sa grammaire : aucun texte n'est produit pour une valeur qui s'afficherait autrement.
  */
-export function condensePreuveFiche({ org_id, fiche_sha256 }) {
-  return sha256(concatener(utf8(DOMAINE_PREUVE_FICHE), hexVersOctets(org_id, 32), hexVersOctets(fiche_sha256, 32)));
+export function textePreuveFiche({ org_id, fiche_sha256 } = {}, adresse) {
+  const a = typeof adresse === "string" ? adresse.toLowerCase() : "";
+  if (typeof org_id !== "string" || !MOTIF_HEX32_PREUVE.test(org_id)) throw new TypeError("org_id : 0x et 64 chiffres hexadécimaux minuscules attendus");
+  if (typeof fiche_sha256 !== "string" || !MOTIF_HEX32_PREUVE.test(fiche_sha256)) throw new TypeError("fiche_sha256 : 0x et 64 chiffres hexadécimaux minuscules attendus");
+  if (!MOTIF_ADRESSE_PREUVE.test(a)) throw new TypeError("adresse : 0x et 40 chiffres hexadécimaux attendus");
+  return [LIGNE_1_PREUVE_FICHE, LIGNE_2_PREUVE_FICHE, `${CLE_ORG_PREUVE}${org_id}`, `${CLE_FICHE_PREUVE}${fiche_sha256}`, `${CLE_ADRESSE_PREUVE}${a}`].join("\n");
 }
 
 /** Un entier en chiffres, sans espace (la fiche ne groupe rien : elle se compare caractère à caractère). */

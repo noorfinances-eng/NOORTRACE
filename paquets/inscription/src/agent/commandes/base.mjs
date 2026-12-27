@@ -7,8 +7,8 @@
 // `fees` du manifeste et compare `funder` à la trésorerie).
 
 import fs from "node:fs";
-import { keccak256, octetsVersHex, utf8, verifierEip191 } from "@noortrace/noyau";
-import { condensePreuveFiche } from "../../commun/fiche-controle.mjs";
+import { concatener, estHex, hexVersOctets, keccak256, octetsVersHex, utf8 } from "@noortrace/noyau";
+import { textePreuveFiche } from "../../commun/fiche-controle.mjs";
 import * as R from "@noortrace/ancrage/registre";
 import { op1, op2, lecture } from "../reseau.mjs";
 import { signataire, ErreurReference, MESSAGE_REFERENCE_NON_RESOLUE, referenceDeTravail } from "../cles.mjs";
@@ -221,7 +221,8 @@ export function confirmationsPour(ctx, { operations, orgId, cleChaine = null, di
 
 /**
  * Preuve venue du client sur la fiche de contrôle (audit du 2026-12-01, constat W-1) : la confirmation porte une
- * signature EIP-191 par approbateur sur `condensePreuveFiche(objet)`, chacune canonique et recouvrant son adresse, et
+ * signature par approbateur sur le TEXTE `textePreuveFiche(objet, adresse)`, que son portefeuille lui a affiché
+ * (`personal_sign`, EIP-191 version 0x45 sur les octets du texte), chacune canonique et recouvrant son adresse, et
  * les adresses signataires sont exactement celles du jeu (`membres`). Rend null si la preuve tient, sinon ce qui manque.
  * Une signature ne se fabrique pas sans la clé de l'approbateur : l'exploitant seul ne peut pas produire cette preuve.
  */
@@ -233,14 +234,32 @@ export function ecartPreuveFiche(confirmation, membres) {
   const signataires = s.map((x) => (typeof x?.adresse === "string" ? x.adresse.toLowerCase() : "")).sort();
   if (new Set(signataires).size !== signataires.length) return "une adresse signe plus d'une fois";
   if (JSON.stringify(signataires) !== JSON.stringify(attendues)) return "les adresses signataires ne sont pas exactement celles des approbateurs de la fiche";
-  let condense;
-  try {
-    condense = condensePreuveFiche(confirmation.objet);
-  } catch {
-    return "objet de la confirmation illisible";
+  for (const x of s) {
+    let texte;
+    try {
+      texte = textePreuveFiche(confirmation.objet, x.adresse);
+    } catch {
+      return "objet de la confirmation illisible";
+    }
+    if (typeof x.signature !== "string" || !signatureTexteRecouvre(texte, x.signature.toLowerCase(), x.adresse.toLowerCase())) return `la signature de ${String(x.adresse).toLowerCase()} ne recouvre pas cette adresse sur cette fiche`;
   }
-  for (const x of s) if (typeof x.signature !== "string" || !verifierEip191(condense, x.signature.toLowerCase(), x.adresse.toLowerCase())) return `la signature de ${String(x.adresse).toLowerCase()} ne recouvre pas cette adresse sur cette fiche`;
   return null;
+}
+
+/**
+ * Vrai si `signatureHex` (65 octets `r ‖ s ‖ v`, forme basse, v ∈ {27, 28}, comme en CT-1 §6.3) est la signature
+ * `personal_sign` du texte par `adresse` : la clé recouvrée sur keccak256(0x19 ‖ « Ethereum Signed Message:\n » ‖
+ * décimal(longueur en octets) ‖ octets UTF-8 du texte) donne cette adresse. Toute forme hors norme rend faux.
+ */
+export function signatureTexteRecouvre(texte, signatureHex, adresse) {
+  if (typeof texte !== "string" || !estHex(signatureHex, 65) || !estHex(adresse, 20)) return false;
+  const sig = hexVersOctets(signatureHex, 65);
+  const v = sig[64];
+  if (v !== 27 && v !== 28) return false;
+  const octets = utf8(texte);
+  const condense = keccak256(concatener(Uint8Array.of(0x19), utf8(`Ethereum Signed Message:\n${octets.length}`), octets));
+  const publique = R.recouvrerClePublique65(condense, concatener(sig.subarray(0, 64), Uint8Array.of(v - 27)));
+  return publique !== null && R.adresseDepuisClePublique(publique) === adresse;
 }
 
 /** Aucune confirmation non consommée au moment d'un versement : le travail est refusé, sans sortie (EX-7.26). */

@@ -606,8 +606,8 @@ describe("inscription : corrections de la revue de l'étape 8 (paquets/inscripti
           fs.writeFileSync(a.client(slug).dossier, JSON.stringify(dossier, null, 2));
           const objet = { org_id: dossier.organisation.org_id, fiche_sha256: F.empreinteFiche(dossier, {}) };
           const base = { operation: "jeu_approbateurs", objet, personne_client: "Responsable de l'essai (personne fictive)", canal: "fiche renvoyée signée", instant: "2026-12-27T09:00:00.000Z", piece_sha256: objet.fiche_sha256 };
-          const condense = F.condensePreuveFiche(objet);
-          const signer = async (w, adresse = w.address) => ({ adresse, signature: await w.signMessage(condense) });
+          // Chaque approbateur signe le TEXTE que son portefeuille lui affiche (personal_sign), jamais un condensé opaque.
+          const signer = async (w, adresse = w.address) => ({ adresse, signature: await w.signMessage(F.textePreuveFiche(objet, adresse)) });
           const signatures = await Promise.all(portefeuilles.map((w) => signer(w)));
           const r = {};
           r.futur = await a.confirmation(X, { ...base, instant: "2099-01-01T00:00:00.000Z" });
@@ -616,6 +616,15 @@ describe("inscription : corrections de la revue de l'étape 8 (paquets/inscripti
           r.unSeul = await a.confirmation(X, { ...base, signatures: [signatures[0]] });
           r.autrePortefeuille = await a.confirmation(X, { ...base, signatures: [signatures[0], await signer(intrus, portefeuilles[1].address)] });
           r.intrus = await a.confirmation(X, { ...base, signatures: [...signatures, await signer(intrus)] });
+          // Signatures « aveugles » : sur un condensé de 32 octets (SHA-256 du texte), ou sur le texte d'un autre approbateur.
+          const { createHash } = await import("node:crypto");
+          const aveugle = async (w) => ({ adresse: w.address, signature: await w.signMessage(createHash("sha256").update(F.textePreuveFiche(objet, w.address)).digest()) });
+          r.aveugles = await a.confirmation(X, { ...base, signatures: await Promise.all(portefeuilles.map(aveugle)) });
+          r.texteDUnAutre = await a.confirmation(X, { ...base, signatures: [signatures[0], { adresse: portefeuilles[1].address, signature: await portefeuilles[1].signMessage(F.textePreuveFiche(objet, portefeuilles[0].address)) }] });
+          r.autreFiche = await a.confirmation(X, { ...base, signatures: await Promise.all(portefeuilles.map(async (w) => ({ adresse: w.address, signature: await w.signMessage(F.textePreuveFiche({ ...objet, fiche_sha256: "0x" + "ab".repeat(32) }, w.address)) }))) });
+          r.texte = F.textePreuveFiche(objet, portefeuilles[0].address);
+          r.adresse0 = portefeuilles[0].address;
+          r.objet = objet;
           r.declaration = await a.confirmation(X, base);
           r.signee = await a.confirmation(X, { ...base, signatures });
           r.registre = fs.readFileSync(path.join(a.donnees, "confirmations.ndjson"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
@@ -645,6 +654,24 @@ describe("inscription : corrections de la revue de l'étape 8 (paquets/inscripti
       expect(r.autrePortefeuille).to.deep.include({ accepte: false, code: "requete_invalide" });
       expect(r.autrePortefeuille.message).to.match(/ne recouvre pas cette adresse sur cette fiche/);
       expect(r.intrus).to.deep.include({ accepte: false, code: "requete_invalide" });
+      // Ce que l'approbateur signe est un texte lisible, que son portefeuille affiche : cinq lignes ASCII, sans saut de
+      // ligne final, qui disent ce qui est confirmé, pour quelle organisation, quelle fiche et quelle adresse.
+      expect(r.texte.split("\n")).to.deep.equal([
+        "noortrace/fiche-controle/v0",
+        "Je confirme que l'adresse ci-dessous est la mienne et que je l'ai comparee a ma ligne de la fiche de controle. Ce message n'est pas un vote et n'engage aucun paiement.",
+        `Identifiant d'organisation: ${r.objet.org_id}`,
+        `Empreinte de la fiche: ${r.objet.fiche_sha256}`,
+        `Adresse: ${r.adresse0.toLowerCase()}`,
+      ]);
+      expect(r.texte).to.match(/^[\x20-\x7e\n]+$/);
+      expect(() => F.textePreuveFiche({ ...r.objet, org_id: "0xZZ" }, r.adresse0)).to.throw(TypeError);
+      expect(() => F.textePreuveFiche(r.objet, "0x12")).to.throw(TypeError);
+      expect(F).to.not.have.property("condensePreuveFiche");
+      // Une signature sur un condensé opaque, sur le texte d'un autre approbateur ou sur une autre fiche ne vaut rien.
+      for (const k of ["aveugles", "texteDUnAutre", "autreFiche"]) {
+        expect(r[k], k).to.deep.include({ accepte: false, code: "requete_invalide" });
+        expect(r[k].message, k).to.match(/ne recouvre pas cette adresse sur cette fiche/);
+      }
       expect(r.declaration.accepte, JSON.stringify(r.declaration)).to.equal(true);
       expect(r.signee.accepte, JSON.stringify(r.signee)).to.equal(true);
       // Le registre ne garde que les deux confirmations admises ; la seconde porte les signatures, triées par adresse.

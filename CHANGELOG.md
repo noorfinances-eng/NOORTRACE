@@ -23,7 +23,9 @@ is tagged.
   witnesses, or without the anchoring component, the daemon starts and each
   absence gives a warning at every start-up. Onboarding (W-1): the confirmation of the
   approvers' address sheet can carry one signature per approver, checked by
-  the agent and required on a production instance; a confirmation dated in
+  the agent and required on a production instance; what each approver
+  signs is a readable five-line text shown by the wallet (`personal_sign`),
+  never an opaque 32-byte digest; a confirmation dated in
   the future or with an all-zero fingerprint is refused (CT-4 EX-7.26,
   supplement of 2026-12-27). Continuous integration (T-1 to T-4): the Go
   binary's verdict is tested, pending tests are bounded by exact reasons and
