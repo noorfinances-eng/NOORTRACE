@@ -22,7 +22,7 @@
       },
       {
         "file": "spec/CT-4-registre.md",
-        "sha256": "8b96d39ed2a7293745612dfc42e6cd8a0200744215f786f4f35e944b69690870"
+        "sha256": "b69d12c8eabf4d5b4919ce122eed63c2d61218b9a4f892f1dfc91df099b4de79"
       },
       {
         "file": "spec/CT-5-ancrage.md",
@@ -30,7 +30,7 @@
       },
       {
         "file": "spec/CT-6-verificateur.md",
-        "sha256": "9ed290cafa168fb37d9b46fe5f4b835941689cfc8f4b6939fb94116742da45d4"
+        "sha256": "40a924a57cc2ed1d8da0e481afa9c374ef53190067ebfb55f23d1e7e97f596ad"
       },
       {
         "file": "spec/CT-7-securite-et-conformite.md",
@@ -52,7 +52,7 @@
     "tests": [
       {
         "file": "test/adversarial.test.js",
-        "sha256": "93a39491e4e9ce4bb2950c8eaf93ad8b9ecd8b56e89bd5171793f7add9cf1a76"
+        "sha256": "2ae9873f18424598f46ec1c4bd38b317f02cafed63bc50384a31fbaaeb6860d9"
       },
       {
         "file": "test/ancrage-cle-retenue.test.js",
@@ -516,7 +516,7 @@
       },
       {
         "file": "test/enregistreur-coeur-pieces-perdues.test.js",
-        "sha256": "1c8470e588f75b22306080c749ffa21650e1a8754afffcb9f99d98a58700e5df"
+        "sha256": "ccc2ff6888614bcce0269fbf7a50947ec10ba0dc650864bb703990993e53f946"
       },
       {
         "file": "test/enregistreur-coeur-reprise.test.js",
@@ -540,7 +540,7 @@
       },
       {
         "file": "test/enregistreur-export-ancrage.test.js",
-        "sha256": "04e677c571ea0003651b188c82a8b09a5d7610f40ff12cef1e186c0c25344f20"
+        "sha256": "ffddd06398106f3e6a79a1178e51a9093a2b9704d769d85510c69b96443d90ed"
       },
       {
         "file": "test/enregistreur-export-dossier.test.js",
@@ -572,7 +572,7 @@
       },
       {
         "file": "test/enregistreur-matrice-pannes.test.js",
-        "sha256": "06a0f1c0c75066af801f20dbdaac6d7a4de80fa31865e7221f8897109b152986"
+        "sha256": "276c2c24dc16488babd0ec16c7d48c868827d0ba43a75cb9a8b2650a2a8b75e2"
       },
       {
         "file": "test/enregistreur-mcp-client-reference.test.js",
@@ -764,7 +764,7 @@
       },
       {
         "file": "test/enregistreur.test.js",
-        "sha256": "e56a16afb728c5cda029c779992f0d44261e8eb453a8ec99dcb806f8203f346c"
+        "sha256": "72a04f6756e878f992b9edbdec65fdbe5ef8eced83c53a6b46bcc4ed76aab16c"
       },
       {
         "file": "test/execution-ci.test.js",
@@ -828,7 +828,7 @@
       },
       {
         "file": "test/exploitation.test.js",
-        "sha256": "b63c0bfa90d0a4e0f6fe992bd175049ea948399b6be8cd5a10d34aa069f77b7b"
+        "sha256": "02665a97a4d097e1eef924fc3ba49660b2ee25028488f343c82d0c71a2dc49e2"
       },
       {
         "file": "test/figeage-reference-revue.test.js",
@@ -880,7 +880,7 @@
       },
       {
         "file": "test/inscription-revue.test.js",
-        "sha256": "ce2d67601baab80edabdcd64f2efb8718717b3b09e76b106a8cd20fcf05f717d"
+        "sha256": "53d7fad070a6b9b3793bd1eff6619d6bc1f08a1014f38e715d7e5f994c5d5176"
       },
       {
         "file": "test/integrations-fichiers.test.js",
@@ -1060,7 +1060,7 @@
       },
       {
         "file": "test/verificateur.test.js",
-        "sha256": "5503be14f868e93ca58592109115a35d3f66afc5ec761aea63ada93e1e821c51"
+        "sha256": "5adac5f13c9f15d2d5998d8e4bfb97cdd38892fc70fc6e264c260af55ff6330b"
       },
       {
         "file": "test/verification-page-chromium.test.js",
@@ -1076,7 +1076,7 @@
       },
       {
         "file": "test/verification-page-presentation.test.js",
-        "sha256": "4dbc5c7f51ab79eaa92b3151f87576eeeb015012ab2af79919792e1ea305fc4f"
+        "sha256": "c3cb6c468aace519104f76c630c1300611ecda221675f3efcb0f607446d755cd"
       },
       {
         "file": "test/verification-page-revue-navigateurs.test.js",

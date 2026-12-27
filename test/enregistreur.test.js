@@ -1607,7 +1607,7 @@ describe("CT-2 : vecteurs spec/vecteurs/ct-2, rejoués", function () {
     const r = lancer(["verify", "dossier.mjs"], [repertoire, "--json"]);
     expect(r.code, r.stderr + r.stdout).to.equal(3);
     const corps = JSON.parse(r.stdout);
-    expect([corps.verdict, corps.exit_code, corps.incomplete_reasons, corps.failed_checks]).to.deep.equal(["incomplet", 3, ["piece_essai"], []]);
+    expect([corps.verdict, corps.exit_code, corps.incomplete_reasons, corps.failed_checks]).to.deep.equal(["incomplet", 3, ["piece_essai", "confiance_non_ancree"], []]);
     const lisible = lancer(["verify", "dossier.mjs"], [repertoire]);
     expect(lisible.code, lisible.stderr + lisible.stdout).to.equal(3);
     expect(lisible.stdout).to.include("INCOMPLET — repose sur des pièces d'essai : ");

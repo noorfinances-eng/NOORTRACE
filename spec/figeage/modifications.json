@@ -15425,6 +15425,39 @@
           "apres": "a23635b03ae3fef4164e1016e0227988d0d45ce4d212a5055704d80941cfe7b5"
         }
       ]
+    },
+    {
+      "id": "MC-115",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Corrections de l'audit du 2026-12-01 (constats V-1, V-2 et W-1) : complément du 2026-12-27 de CT-6 (EX-6.7, EX-6.26, EX-8.12 : confiance non ancrée, valeur confiance_non_ancree du schéma du rapport, INDEX des vecteurs de CT-6) et de CT-4 (EX-7.26 : signatures des approbateurs sur la fiche de contrôle, exigées en production) ; couverture de CT-9 régénérée après les essais ajoutés.",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "8b96d39ed2a7293745612dfc42e6cd8a0200744215f786f4f35e944b69690870",
+          "apres": "b69d12c8eabf4d5b4919ce122eed63c2d61218b9a4f892f1dfc91df099b4de79"
+        },
+        {
+          "chemin": "spec/CT-6-verificateur.md",
+          "avant": "9ed290cafa168fb37d9b46fe5f4b835941689cfc8f4b6939fb94116742da45d4",
+          "apres": "40a924a57cc2ed1d8da0e481afa9c374ef53190067ebfb55f23d1e7e97f596ad"
+        },
+        {
+          "chemin": "spec/schemas/rapport-verification-v0.schema.json",
+          "avant": "54a8556e83a9cfa3baadcb5e2bb5501acff34fb4a2cbd961f138202a360f700c",
+          "apres": "8402162e1cab1729021c23934d1afb62c1f8d3732344945fb189b0142fccc8a4"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/INDEX.md",
+          "avant": "bad5ed8c7ad5619d88dcccf5bac98f2853579f2a986f45f0ad8e71298be79702",
+          "apres": "57764131dbcfe25dc78979cdbc26af574244ebb52cb68332498ea656e5f532d0"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "a23635b03ae3fef4164e1016e0227988d0d45ce4d212a5055704d80941cfe7b5",
+          "apres": "2749fe653ceae08be34c32280044ec1ea339d813892eadcff5d4d3e0ee9bfa2e"
+        }
+      ]
     }
   ]
 }

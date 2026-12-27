@@ -6,6 +6,29 @@ is tagged.
 
 ## Unreleased
 
+- Corrections of the audit of 2026-12-01 (twelve findings of high severity),
+  2026-12-27. Verdict (V-1, V-2): the verifier no longer returns "valid",
+  exit code 0, unless the reviewer supplied the anchors that found it. A
+  control not run for want of an anchor, or a recorder key taken from the
+  dossier alone, gives "incomplete", exit code 3, with the new reason
+  `confiance_non_ancree` in `incomplete_reasons` (CT-6 EX-6.26 and EX-8.12,
+  supplement of 2026-12-27; both implementations, report schema, CT-6 vector
+  index, verification page). A dossier fabricated with random keys used to
+  receive exit code 0. Recorder (E-1, E-2): a journal shorter on disk than
+  what its signed manifests and checkpoints cover is refused at start-up
+  (`journal_rollback`); in production, the registry anchor and the
+  write-once copy are mandatory. Onboarding (W-1): the confirmation of the
+  approvers' address sheet can carry one signature per approver, checked by
+  the agent and required on a production instance; a confirmation dated in
+  the future or with an all-zero fingerprint is refused (CT-4 EX-7.26,
+  supplement of 2026-12-27). Continuous integration (T-1 to T-4): the Go
+  binary's verdict is tested, pending tests are bounded by exact reasons and
+  by floors, and a new job checks that every test the plan cites actually
+  ran. Public pages (P-1, P-2): time-stamping, journal isolation and the SDK
+  are described as they are. Not fixed (W-4): approvers still sign a
+  hexadecimal fingerprint in their wallet; the README now says so, and the
+  fix belongs to version 1 of the format.
+
 - Build step 8, supplement of 2026-11-25: owner's decisions on the client
   onboarding tool (étape 8, complément du 2026-11-25 : décisions du porteur,
   outil d'inscription). Two rules, each written first as a dated supplement
