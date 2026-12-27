@@ -30,7 +30,7 @@
       },
       {
         "file": "spec/CT-6-verificateur.md",
-        "sha256": "40a924a57cc2ed1d8da0e481afa9c374ef53190067ebfb55f23d1e7e97f596ad"
+        "sha256": "806f5a55afd5096c05fd943385a97cd26ab99b1a2da50fda0fb1b68232c1b2ff"
       },
       {
         "file": "spec/CT-7-securite-et-conformite.md",
@@ -38,7 +38,7 @@
       },
       {
         "file": "spec/CT-8-deploiement-et-exploitation.md",
-        "sha256": "d25747abb2ad1b88d6eee8a288d32025c67a4685140e222e88f2817432331063"
+        "sha256": "ac37492e966aacb0c8ee1a8e9228e70f7d6d865da15a1cd330b9f37c3a734868"
       }
     ],
     "catalogue": {
@@ -392,7 +392,7 @@
       },
       {
         "file": "test/certificatCommit.test.js",
-        "sha256": "f793072596437acd85c803717d370c05b96700f8ab150af695d812f5cdff8772"
+        "sha256": "80916110e363f20f119fcdcc82403a1b00205a1235f6110a3b20c8c8079ab56f"
       },
       {
         "file": "test/conformite.test.js",
@@ -948,7 +948,7 @@
       },
       {
         "file": "test/paquet-reviseur.test.js",
-        "sha256": "13cb1b3bb14d79478f71120954dcc1f354faa351edf3844f4197a928f4556cdf"
+        "sha256": "2d822d81219448358b443a8c0c18f65712b50b4a43d6d4beb6cd1cea6b5b91ac"
       },
       {
         "file": "test/periodRegistry.test.js",

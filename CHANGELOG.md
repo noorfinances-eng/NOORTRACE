@@ -6,6 +6,24 @@ is tagged.
 
 ## Unreleased
 
+- Post-quantum validator sets (noorchain 2.1), 2026-12-27, first step. Both
+  verifiers accept and check commit certificates of a chain whose validators
+  all carry an ML-DSA-65 key (`pqPubKeyHex` in the validator set): domain
+  `noor/v2/bft`, set hash under `noor/v2/valsethash|` binding both keys of
+  each validator, and two signatures of the same digest on every line, `sig`
+  (secp256k1) and `sigPq` (ML-DSA-65, FIPS 204, context `noor/v2/bft`), both
+  required (CT-6 EX-11.7 and EX-11.8, supplement of 2026-12-27). A mixed set,
+  a shared or mis-sized post-quantum key, and a `sigPq` on a `noor/v1/bft`
+  line are refused. The Go binary uses `crypto/mldsa` of the standard
+  library (no new dependency); the JavaScript reference uses
+  `@noble/post-quantum` 0.8.0, whose ML-DSA module the reviewer package now
+  carries (CT-8 EX-13.21). Schemas `validateurs-v0`, `ancres-confiance-v0`
+  and `instance-registre-v0` admit `pqPubKeyHex`. Tests run against a real
+  certificate of a four-validator post-quantum network built from a copy of
+  noorchain-core 7761ee0, and against the ML-DSA-65 vector the chain pins.
+  Not yet done: the chain scripts and patch of `chain/`, the anchoring
+  component's own certificate check, dual-signed transactions and the
+  contracts.
 - Corrections of the audit of 2026-12-01 (twelve findings of high severity),
   2026-12-27. Verdict (V-1, V-2): the verifier no longer returns "valid",
   exit code 0, unless the reviewer supplied the anchors that found it. A

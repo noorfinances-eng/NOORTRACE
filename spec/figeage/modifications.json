@@ -15565,6 +15565,64 @@
           "apres": "c9c3ef8b3c81a6a517b640eaf30550560de8fab64bc025ac4126b17a63b53d7b"
         }
       ]
+    },
+    {
+      "id": "MC-120",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Jeux de validateurs post-quantiques (noorchain 2.1), première étape : les deux vérificateurs contrôlent la double signature secp256k1 et ML-DSA-65 des certificats de commit ; compléments de CT-6 EX-11.7 et EX-11.8 et de CT-8 EX-13.20 et EX-13.21 ; pqPubKeyHex dans les schémas validateurs, ancres-confiance et instance-registre",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-6-verificateur.md",
+          "avant": "40a924a57cc2ed1d8da0e481afa9c374ef53190067ebfb55f23d1e7e97f596ad",
+          "apres": "806f5a55afd5096c05fd943385a97cd26ab99b1a2da50fda0fb1b68232c1b2ff"
+        },
+        {
+          "chemin": "spec/CT-8-deploiement-et-exploitation.md",
+          "avant": "d25747abb2ad1b88d6eee8a288d32025c67a4685140e222e88f2817432331063",
+          "apres": "ac37492e966aacb0c8ee1a8e9228e70f7d6d865da15a1cd330b9f37c3a734868"
+        },
+        {
+          "chemin": "spec/schemas/ancres-confiance-v0.schema.json",
+          "avant": "1ab686a61d7dad8ea8e1d26b69e750e414b19e819f9a3516cb1d7c737c807d04",
+          "apres": "10c26cbb9b99d191f51f9668bdd89f16dc035e7d938798f203850c50fc025831"
+        },
+        {
+          "chemin": "spec/schemas/instance-registre-v0.schema.json",
+          "avant": "8dbce4f862a7d063388fc2d9002cffd7c5b9697d8f8f20a1e920e2e0e3ebd318",
+          "apres": "f473ee57282abb9c13190a3a75ff7298561c4df9baf27c0ab791b2adf25ca81d"
+        },
+        {
+          "chemin": "spec/schemas/validateurs-v0.schema.json",
+          "avant": "233e7ee41d597119c9319382eacc673f316fe891f8e271cc1032a183972825fd",
+          "apres": "aab2d7fccaf9279c7ba82e48a7211f45ac69193708877dcfd96e83e7c6623aa9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "98e4e23ed5c895fb94175b17ae01174e44810cf705d2972a3a58ddd336f4a127",
+          "apres": "cf693098b55762bb782c8ff8ce453d59231aff6fac4fb5a0aed1affb7feddd16"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "c9c3ef8b3c81a6a517b640eaf30550560de8fab64bc025ac4126b17a63b53d7b",
+          "apres": "b49d08f33231411f3d5f160248138144d8785ae6d06c052703791f6ffec3ca8a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-13.md",
+          "avant": "2bf3a09ad278919ce5c074d68f8458714abd5aef5190f51b252458127e625b1a",
+          "apres": "090b8da87b79d80237a4afbd13e5deda6874d0b98cdbb74d8eaba0393f0615a7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
+          "avant": "ffc9b8ccbcfc114c9884c759035587af6e47fbf70017994ee24abb7a4b8075ac",
+          "apres": "a1cd021923d0dad64ee4dade42b6b8763ef051f56f3067b23d318da75c18ae9f"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
+          "avant": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f",
+          "apres": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd"
+        }
+      ]
     }
   ]
 }

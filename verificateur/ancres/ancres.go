@@ -125,6 +125,26 @@ type Validateur struct {
 	// sur les octets tels que déclarés, EX-11.8).
 	CleHex string
 	Cle    []byte
+	// ClePQ : la clé publique ML-DSA-65 (pqPubKeyHex, 1952 octets) d'un
+	// validateur d'un jeu post-quantique ; nil sinon (EX-11.8).
+	ClePQ []byte
+}
+
+// LongueurClePQ : taille d'une clé publique ML-DSA-65 (FIPS 204).
+const LongueurClePQ = 1952
+
+// PostQuantique dit si le jeu est post-quantique : non vide, et chaque
+// validateur porte une clé ML-DSA-65 (EX-11.8). LireJeu refuse un jeu mixte.
+func (j *JeuValidateurs) PostQuantique() bool {
+	if len(j.Validateurs) == 0 {
+		return false
+	}
+	for _, v := range j.Validateurs {
+		if len(v.ClePQ) == 0 {
+			return false
+		}
+	}
+	return true
 }
 
 // Enregistreur : clé d'enregistreur de confiance (N-3, N-4).
@@ -406,6 +426,7 @@ func LireJeu(j *jsonv.Valeur, ptr string) (JeuValidateurs, *commun.Texte) {
 	}
 	ids := map[string]bool{}
 	cles := map[string]bool{}
+	clesPQ := map[string]bool{}
 	for _, val := range j.Membre("validators").Elements {
 		// Identifiant chargé comme le nœud le charge (EX-12.2) : espaces de
 		// tête et de queue retirés (strings.TrimSpace), puis non vide et
@@ -433,7 +454,28 @@ func LireJeu(j *jsonv.Valeur, ptr string) (JeuValidateurs, *commun.Texte) {
 			return jeu, &t
 		}
 		cles[norm] = true
-		jeu.Validateurs = append(jeu.Validateurs, Validateur{ID: id, CleHex: h, Cle: b})
+		// Clé post-quantique (ML-DSA-65), comme le nœud la charge : 1952
+		// octets, jamais partagée par deux validateurs.
+		var pq []byte
+		if m := val.Membre("pqPubKeyHex"); m != nil && !m.EstNul() {
+			pq, ok = cryptographie.LireHex(m.S(), -1)
+			if !ok || len(pq) != LongueurClePQ {
+				t := commun.T(ptr+" : clé post-quantique du validateur "+id+" illisible ou de longueur différente de 1952 octets", ptr+": post-quantum key of validator "+id+" unreadable or not 1952 bytes long")
+				return jeu, &t
+			}
+			if clesPQ[string(pq)] {
+				t := commun.T(ptr+" : deux validateurs portent la même clé post-quantique", ptr+": two validators share the same post-quantum key")
+				return jeu, &t
+			}
+			clesPQ[string(pq)] = true
+		}
+		jeu.Validateurs = append(jeu.Validateurs, Validateur{ID: id, CleHex: h, Cle: b, ClePQ: pq})
+	}
+	// Toutes ou aucune : le nœud refuse un jeu où seuls certains validateurs
+	// portent une clé post-quantique.
+	if n := len(clesPQ); n != 0 && n != len(jeu.Validateurs) {
+		t := commun.T(fmt.Sprintf("%s : jeu mixte, %d validateur(s) avec une clé post-quantique et %d sans", ptr, n, len(jeu.Validateurs)-n), fmt.Sprintf("%s: mixed set, %d validator(s) with a post-quantum key and %d without", ptr, n, len(jeu.Validateurs)-n))
+		return jeu, &t
 	}
 	return jeu, nil
 }

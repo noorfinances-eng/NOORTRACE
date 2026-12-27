@@ -3696,8 +3696,8 @@ produit l'implémentation de la révision 0.3 :
       { "id": "https://noortrace.example/schemas/v0/point-de-controle.schema.json", "sha256": "0x7c40a7edba0d099f71506ea67e790b5d05f5a4f82113156ae9c83baffb4f69f2" },
       { "id": "https://noortrace.example/schemas/v0/attestation-perimetre.schema.json", "sha256": "0xbe912c582c9f580cc21fe0144d370c36e94739dcd060d6d1b7b6f28b2d7ec86d" },
       { "id": "https://noortrace.example/schemas/v0/registre.schema.json", "sha256": "0x5944ff946b06d718d0741b149d7cc43b1fb5793b4df005497ccfb65861c21e54" },
-      { "id": "https://noortrace.example/schemas/v0/validateurs.schema.json", "sha256": "0x233e7ee41d597119c9319382eacc673f316fe891f8e271cc1032a183972825fd" },
-      { "id": "https://noortrace.example/schemas/v0/ancres-confiance.schema.json", "sha256": "0x1ab686a61d7dad8ea8e1d26b69e750e414b19e819f9a3516cb1d7c737c807d04" },
+      { "id": "https://noortrace.example/schemas/v0/validateurs.schema.json", "sha256": "0xaab2d7fccaf9279c7ba82e48a7211f45ac69193708877dcfd96e83e7c6623aa9" },
+      { "id": "https://noortrace.example/schemas/v0/ancres-confiance.schema.json", "sha256": "0x10c26cbb9b99d191f51f9668bdd89f16dc035e7d938798f203850c50fc025831" },
       { "id": "https://noortrace.example/schemas/v0/entetes-bitcoin.schema.json", "sha256": "0x77e991e484add0e308291578d8576c28a4264b5d2b2ae2c06b6832b470b6308c" },
       { "id": "https://noortrace.example/schemas/v0/rapport-verification.schema.json", "sha256": "0x8402162e1cab1729021c23934d1afb62c1f8d3732344945fb189b0142fccc8a4" }
     ]
@@ -4077,8 +4077,8 @@ Rapport d'erreur d'un répertoire sans `dossier.json` (code 2) :
       { "id": "https://noortrace.example/schemas/v0/point-de-controle.schema.json", "sha256": "0x7c40a7edba0d099f71506ea67e790b5d05f5a4f82113156ae9c83baffb4f69f2" },
       { "id": "https://noortrace.example/schemas/v0/attestation-perimetre.schema.json", "sha256": "0xbe912c582c9f580cc21fe0144d370c36e94739dcd060d6d1b7b6f28b2d7ec86d" },
       { "id": "https://noortrace.example/schemas/v0/registre.schema.json", "sha256": "0x5944ff946b06d718d0741b149d7cc43b1fb5793b4df005497ccfb65861c21e54" },
-      { "id": "https://noortrace.example/schemas/v0/validateurs.schema.json", "sha256": "0x233e7ee41d597119c9319382eacc673f316fe891f8e271cc1032a183972825fd" },
-      { "id": "https://noortrace.example/schemas/v0/ancres-confiance.schema.json", "sha256": "0x1ab686a61d7dad8ea8e1d26b69e750e414b19e819f9a3516cb1d7c737c807d04" },
+      { "id": "https://noortrace.example/schemas/v0/validateurs.schema.json", "sha256": "0xaab2d7fccaf9279c7ba82e48a7211f45ac69193708877dcfd96e83e7c6623aa9" },
+      { "id": "https://noortrace.example/schemas/v0/ancres-confiance.schema.json", "sha256": "0x10c26cbb9b99d191f51f9668bdd89f16dc035e7d938798f203850c50fc025831" },
       { "id": "https://noortrace.example/schemas/v0/entetes-bitcoin.schema.json", "sha256": "0x77e991e484add0e308291578d8576c28a4264b5d2b2ae2c06b6832b470b6308c" },
       { "id": "https://noortrace.example/schemas/v0/rapport-verification.schema.json", "sha256": "0x8402162e1cab1729021c23934d1afb62c1f8d3732344945fb189b0142fccc8a4" }
     ]
@@ -5499,7 +5499,7 @@ type     = "CONS_PROPOSAL" ou "CONS_PRECOMMIT"
 
 Signature secp256k1 de 65 octets `R ‖ S ‖ V`, `S` bas, `V` dans {0, 1} ; la
 clé recouvrée, sous forme non compressée, égale la clé du validateur nommé,
-ramenée à la même forme (R3 F12).
+ramenée à la même forme (R3 F12). Complément du 2026-12-27, jeu post-quantique (`core/consensus/pq.go` et `docs/POST_QUANTUM_2.1.md` de noorchain-core) : quand le jeu de l'ancre retenu par R-2 est post-quantique (EX-11.8), le domaine attendu de chaque ligne est `noor/v2/bft` et non `noor/v1/bft`, le condensé se calcule avec le préfixe `"noor/v2/bft-sign|"` et `LP("noor/v2/bft")`, et la ligne porte, après `sig`, un membre `sigPq` : signature ML-DSA-65 (FIPS 204) de 3309 octets, en base64, des 32 octets du même condensé, sous le contexte `noor/v2/bft`, vérifiée contre la clé `pqPubKeyHex` du validateur nommé. Les DEUX signatures sont exigées : une ligne dont l'une manque ou ne se vérifie pas est refusée, et son signataire n'est pas compté. Contre un jeu qui n'est pas post-quantique, le domaine attendu reste `noor/v1/bft` et une ligne qui porte un `sigPq` non vide est refusée ; `sigPq` absent, `null` ou vide y vaut absent. Le binaire emploie `crypto/mldsa` de la bibliothèque standard de Go, la référence JavaScript `@noble/post-quantum` ; la chaîne signe avec `cloudflare/circl` : `test/fixtures/certificat-commit/post-quantique/` porte un certificat réel et un vecteur que les trois vérifient.
 
 **EX-11.8** Hachage d'un jeu (R3 F14) : sha256(`"noor/v1/valsethash|"` ‖ pour
 chaque identifiant pris dans l'ordre croissant de ses octets : identifiant ‖
@@ -5507,7 +5507,7 @@ chaque identifiant pris dans l'ordre croissant de ses octets : identifiant ‖
 déclarations de la même clé sous deux formes (65 octets non compressée, 33
 octets compressée) donnent deux hachages : le jeu de l'ancre reprend les clés
 telles que le réseau les configure. Quorum de `N` validateurs :
-`⌊(N + f) / 2⌋ + 1`, `f = ⌊(N − 1) / 3⌋`, soit 3 pour 4 (R3 F15).
+`⌊(N + f) / 2⌋ + 1`, `f = ⌊(N − 1) / 3⌋`, soit 3 pour 4 (R3 F15). Complément du 2026-12-27 : un validateur peut porter `pqPubKeyHex`, clé publique ML-DSA-65 de 1952 octets (`0x` et 3904 chiffres hexadécimaux minuscules) ; un jeu est post-quantique quand TOUS ses validateurs en portent une. Un jeu où seuls certains en portent, où deux validateurs portent la même, ou dont une clé n'a pas 1952 octets est refusé au chargement, comme le nœud le refuse (N-1 pour l'ancre, R-1 pour `validateurs.json`). Hachage d'un jeu post-quantique : sha256(`"noor/v2/valsethash|"` ‖ pour chaque identifiant dans le même ordre : identifiant ‖ `00` ‖ clé publique telle que déclarée ‖ `00` ‖ clé ML-DSA-65 ‖ `00`) ; le quorum ne change pas.
 
 #### 11.3.4 Journaux d'événements
 
