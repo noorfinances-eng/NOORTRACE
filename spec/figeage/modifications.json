@@ -15647,6 +15647,29 @@
           "apres": "0dc8a978e4f0a86c2a01b2edf567a4c1efb396984a580cd0aed44593b1dba760"
         }
       ]
+    },
+    {
+      "id": "MC-124",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Constat W-4, troisième partie : en production, le service d'approbation refuse un vote signé sur D_A et l'enregistreur refuse une remise qui en porte une (signature_invalide) ; CT-3 EX-9.7 complétée en place ; les vérificateurs de dossier admettent toujours les deux formes",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-3-approbations.md",
+          "avant": "be7bb7ad67458109ccfd98a6841d1b936319985c7bd8504d4a814062c676a963",
+          "apres": "944970427cd55f6233b90e0d3599fe810ddb34579507b86b22f760f73eb879af"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "120130659cb9c84438b2c4720c379de36e1fa5f08c13ee5095c590443a210354",
+          "apres": "59b50f7b26b530e19de72611d4497eba7d42d6d03991ce0a8fbdf04567243da1"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "0dc8a978e4f0a86c2a01b2edf567a4c1efb396984a580cd0aed44593b1dba760",
+          "apres": "fc156d82b1b4aba60c161455db16d6cc77f246d94d1a3150e28c4b23f319a3c1"
+        }
+      ]
     }
   ]
 }

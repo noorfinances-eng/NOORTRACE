@@ -40,7 +40,10 @@ is tagged.
   comparison screen, its second code and their instructions are removed
   (CT-3 EX-9.7, EX-9.18, EX-9.20, supplements of 2026-12-27; wording of the
   instructions to be confirmed by the owner). The wallet still does not show
-  the amount or the payee: the README says so.
+  the amount or the payee: the README says so. W-4, third part: in production
+  the approval service refuses a vote signed over the 32-byte digest and the
+  recorder refuses a decision carrying such a signature (`signature_invalide`);
+  dossier verifiers still accept both forms.
 
 - Build step 8, supplement of 2026-11-25: owner's decisions on the client
   onboarding tool (étape 8, complément du 2026-11-25 : décisions du porteur,
