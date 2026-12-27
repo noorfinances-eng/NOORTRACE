@@ -15636,6 +15636,24 @@
           "apres": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd"
         }
       ]
+    },
+    {
+      "id": "MC-122",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Jeux de validateurs post-quantiques, deuxième étape : couverture régénérée après les essais du composant d'ancrage (double signature des certificats de commit)",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "cf693098b55762bb782c8ff8ce453d59231aff6fac4fb5a0aed1affb7feddd16",
+          "apres": "9726069177719282a90503345a02be97b760f4996fc3e873fb33d608b536d58a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "88567aac81629219d29150030a74e8d7bb67eb4d26fbbf591bae69d44e7a5d26",
+          "apres": "7078f05fbd234ff730138a03fc7e1be9b7523cf802240a7a051d431b1fc41519"
+        }
+      ]
     }
   ]
 }

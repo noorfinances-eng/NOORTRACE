@@ -37,7 +37,7 @@ export {
 } from "./trie.mjs";
 
 export {
-  DOMAINE_BFT, BORNES_CERTIFICAT, lireJeu, hachageJeu, hachageJeuHex, quorum, lireJeux, jeuPourHauteur, membresObjetJson, lireLigne,
+  DOMAINE_BFT, DOMAINE_BFT_V2, TAILLE_CLE_PQ, TAILLE_SIGNATURE_PQ, verifierSignaturePQ, BORNES_CERTIFICAT, lireJeu, hachageJeu, hachageJeuHex, quorum, lireJeux, jeuPourHauteur, membresObjetJson, lireLigne,
   condenseEnveloppe, verifierEnveloppe, lireCertificat, verifierCertificat, classerErreurCertificat,
 } from "./certificat.mjs";
 

@@ -1111,7 +1111,7 @@ export function ancreRegistreDuManifeste(manifeste, source = null) {
   return {
     chain_id: manifeste.bft_chain_id,
     contracts: { period_registry: enService("PeriodRegistry"), attestation_registry: enService("AttestationRegistry"), recorder_registry: enService("RecorderRegistry") },
-    validator_sets: manifeste.validator_sets.map((j) => ({ from_height: j.from_height, to_height: j.to_height, validators: j.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex })), source: j.source })),
+    validator_sets: manifeste.validator_sets.map((j) => ({ from_height: j.from_height, to_height: j.to_height, validators: j.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex, ...(v.pqPubKeyHex ? { pqPubKeyHex: v.pqPubKeyHex } : {}) })), source: j.source })),
     source: source ?? `dérivée du manifeste d'instance ${manifeste.bft_chain_id}, révision ${manifeste.revision} (CT-4 RG-20) : à recouper (CT-6 §12.5)`,
   };
 }
@@ -1568,7 +1568,7 @@ export function exporterParties({ captures, jeux, source }) {
   }
   const sets = jeux
     .filter((j) => hauteurs.some((h) => BigInt(j.from_height) <= BigInt(h) && (j.to_height === null || BigInt(h) <= BigInt(j.to_height))))
-    .map((j) => ({ from_height: j.from_height, to_height: j.to_height, validators: j.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex })), source: j.source }));
+    .map((j) => ({ from_height: j.from_height, to_height: j.to_height, validators: j.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex, ...(v.pqPubKeyHex ? { pqPubKeyHex: v.pqPubKeyHex } : {}) })), source: j.source }));
   return {
     registre: { version: 0, source: source.slice(0, 512), entries: entrees.map((e) => e.entree) },
     certificat_commit: { version: 0, certificates: certificats },

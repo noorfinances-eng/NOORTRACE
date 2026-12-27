@@ -332,7 +332,7 @@ function chargerInstance(options) {
     if (!e?.adresse) throw new Arret("instance_illisible", null, `${fDep} : ${nom} absent`);
     return { name: nom, address: C.adresseMinuscule(e.adresse), deployer: deployeur, nonce: null, constructor_args: [], transaction_hash: String(e.tx).toLowerCase(), block_number: e.bloc, block_hash: null, evidence: null, to_height: null };
   };
-  const jeu = { from_height: 1, to_height: null, validators: val.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex })), source: "chain/runtime/validators.json du réseau de développement", valset_hash: hachageJeuValidateurs(val), operators: [] };
+  const jeu = { from_height: 1, to_height: null, validators: val.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex, ...(v.pqPubKeyHex ? { pqPubKeyHex: v.pqPubKeyHex } : {}) })), source: "chain/runtime/validators.json du réseau de développement", valset_hash: hachageJeuValidateurs(val), operators: [] };
   const g = JSON.parse(genese.toString("utf8"));
   const m = {
     version: 0,
@@ -3294,7 +3294,7 @@ async function cmdPublierJeu(ctx) {
     throw new Arret("entree_illisible", null, `jeu inexploitable (RG-18) : ${err.message}`);
   }
   const source = `${String(exigerOption(o, "source"))} ; hachage ${hachage}`.slice(0, 512);
-  const doc = { version: 0, sets: [{ from_height: depuis, to_height: null, validators: validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex })), source }] };
+  const doc = { version: 0, sets: [{ from_height: depuis, to_height: null, validators: validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex, ...(v.pqPubKeyHex ? { pqPubKeyHex: v.pqPubKeyHex } : {}) })), source }] };
   const e = conforme(doc, "https://noortrace.example/schemas/v0/validateurs.schema.json");
   if (e.length) throw new Arret("entree_illisible", null, `validateurs-v0 : ${e[0].chemin} : ${e[0].message}`);
   ecrireSynchronise(sortieF, texteJSON(doc));

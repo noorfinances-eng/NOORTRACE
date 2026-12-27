@@ -479,7 +479,7 @@ export async function parcours(argv = process.argv.slice(2), { stdout = process.
         registry: {
           chain_id: etat.outputs.bft_chain_id,
           contracts: { period_registry: d.instance.contracts.period_registry, attestation_registry: d.instance.contracts.attestation_registry, recorder_registry: d.instance.contracts.recorder_registry },
-          validator_sets: [{ from_height: 1, to_height: null, validators: val.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex })), source: "validators.json du réseau de développement, clés publiques, publié par l'exploitant" }],
+          validator_sets: [{ from_height: 1, to_height: null, validators: val.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex, ...(v.pqPubKeyHex ? { pqPubKeyHex: v.pqPubKeyHex } : {}) })), source: "validators.json du réseau de développement, clés publiques, publié par l'exploitant" }],
           source: "réseau de développement noortrace-2124-dev ; adresses du dossier d'inscription (CT-4 §7.10) ; publication de l'exploitant, pas une ancre indépendante (CT-6 §12.5)",
         },
         recorders: [{ org_id: d.organisation.org_id, journal_id: rec.journal_id, key_id: rec.key_id, public_key: rec.public_key, chain_key: rec.chain_key, source: "dossier d'inscription du parcours du registre (CT-4 §7.10)" }],

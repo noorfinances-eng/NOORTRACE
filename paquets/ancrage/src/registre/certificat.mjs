@@ -8,7 +8,15 @@
 // Rien n'est cru du nœud : `validatorSet`, `quorum`, `canonical` et
 // `validatorSetMatchesCertificate` ne sont jamais lus (CT-4 EX-9.1, CT-6
 // EX-11.3) ; la ligne de proposition est exigée.
+//
+// Jeu post-quantique (CT-6 EX-11.7 et EX-11.8, compléments du 2026-12-27) :
+// quand tous les validateurs du jeu portent une clé ML-DSA-65 (pqPubKeyHex),
+// le domaine attendu est « noor/v2/bft », le hachage du jeu lie les deux clés
+// de chaque validateur, et chaque ligne porte deux signatures du même
+// condensé, `sig` (secp256k1) et `sigPq` (ML-DSA-65, FIPS 204, contexte
+// « noor/v2/bft »), toutes deux exigées.
 
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { sha256 } from "@noortrace/noyau";
 import { clePubliqueNonCompressee, recouvrerClePublique65 } from "./cle-chaine.mjs";
 import {
@@ -19,6 +27,13 @@ import {
 export const DOMAINE_BFT = "noor/v1/bft";
 const PREFIXE_SIGNATURE = utf8Octets("noor/v1/bft-sign|");
 const PREFIXE_JEU = utf8Octets("noor/v1/valsethash|");
+/** Domaine, préfixes et contexte d'un jeu post-quantique ; tailles de ML-DSA-65. */
+export const DOMAINE_BFT_V2 = "noor/v2/bft";
+const PREFIXE_SIGNATURE_V2 = utf8Octets("noor/v2/bft-sign|");
+const PREFIXE_JEU_V2 = utf8Octets("noor/v2/valsethash|");
+const CONTEXTE_PQ = utf8Octets("noor/v2/bft");
+export const TAILLE_CLE_PQ = 1952;
+export const TAILLE_SIGNATURE_PQ = 3309;
 
 /** Bornes de CT-6 §15.1 pour un certificat. */
 export const BORNES_CERTIFICAT = Object.freeze({ precommits: 128, ligne: 4194304, validateurs: 128, jeux: 16 });
@@ -28,13 +43,16 @@ export const BORNES_CERTIFICAT = Object.freeze({ precommits: 128, ligne: 4194304
 /**
  * Lit un jeu `{ validators: [{ id, pubKeyHex }] }` : identifiants non vides et
  * distincts, clés hexadécimales de 33, 64 ou 65 octets qui sont des points de
- * secp256k1. Rend `{ validateurs: [{ id, declaree, publique }], hash }` ou null.
+ * secp256k1 ; clé post-quantique `pqPubKeyHex` (ML-DSA-65, 1952 octets)
+ * portée par tous les validateurs ou par aucun, jamais partagée. Rend
+ * `{ validateurs: [{ id, declaree, publique, pq }], postQuantique, hash }` ou null.
  */
 export function lireJeu(jeu) {
   const liste = Array.isArray(jeu) ? jeu : jeu?.validators;
   if (!Array.isArray(liste) || liste.length < 1 || liste.length > BORNES_CERTIFICAT.validateurs) return null;
   const ids = new Set();
   const cles = new Set();
+  const clesPQ = new Set();
   const validateurs = [];
   for (const v of liste) {
     if (!v || typeof v !== "object" || typeof v.id !== "string") return null;
@@ -49,20 +67,35 @@ export function lireJeu(jeu) {
     if (cles.has(cle)) return null;
     cles.add(cle);
     ids.add(id);
-    validateurs.push({ id, declaree, publique });
+    let pq = null;
+    if (v.pqPubKeyHex !== undefined && v.pqPubKeyHex !== null) {
+      if (typeof v.pqPubKeyHex !== "string" || v.pqPubKeyHex.length !== 2 + 2 * TAILLE_CLE_PQ || !/^0x[0-9a-f]*$/.test(v.pqPubKeyHex)) return null;
+      if (clesPQ.has(v.pqPubKeyHex)) return null;
+      clesPQ.add(v.pqPubKeyHex);
+      pq = hexVersOctets(v.pqPubKeyHex);
+    }
+    validateurs.push({ id, declaree, publique, pq });
   }
-  return { validateurs, hash: hachageJeu(validateurs) };
+  // Toutes ou aucune : un jeu mixte est refusé, comme par le nœud.
+  if (clesPQ.size !== 0 && clesPQ.size !== validateurs.length) return null;
+  return { validateurs, postQuantique: clesPQ.size !== 0, hash: hachageJeu(validateurs) };
 }
 
 /**
  * EX-11.8 : `sha256("noor/v1/valsethash|" ‖ pour chaque identifiant, par
- * ordre croissant de ses octets : id ‖ 00 ‖ clé déclarée ‖ 00)`.
+ * ordre croissant de ses octets : id ‖ 00 ‖ clé déclarée ‖ 00)` ; pour un jeu
+ * post-quantique, préfixe `"noor/v2/valsethash|"` et, après chaque clé, la
+ * clé ML-DSA-65 ‖ 00.
  */
 export function hachageJeu(validateurs) {
-  const tries = [...validateurs].map((v) => ({ id: utf8Octets(v.id), cle: v.declaree ?? hexVersOctets(v.pubKeyHex) }))
+  const tries = [...validateurs].map((v) => ({ id: utf8Octets(v.id), cle: v.declaree ?? hexVersOctets(v.pubKeyHex), pq: v.pq ?? (typeof v.pqPubKeyHex === "string" ? hexVersOctets(v.pqPubKeyHex) : null) }))
     .sort((a, b) => Buffer.compare(Buffer.from(a.id), Buffer.from(b.id)));
-  const parties = [PREFIXE_JEU];
-  for (const v of tries) parties.push(v.id, Uint8Array.of(0), v.cle, Uint8Array.of(0));
+  const postQuantique = tries.length > 0 && tries.every((v) => v.pq && v.pq.length > 0);
+  const parties = [postQuantique ? PREFIXE_JEU_V2 : PREFIXE_JEU];
+  for (const v of tries) {
+    parties.push(v.id, Uint8Array.of(0), v.cle, Uint8Array.of(0));
+    if (postQuantique) parties.push(v.pq, Uint8Array.of(0));
+  }
   return sha256(concatener(...parties));
 }
 
@@ -281,6 +314,10 @@ export function lireLigne(ligne) {
   const blockHash = blockHashM === undefined || blockHashM.brut === "null" ? new Uint8Array(32) : lireBase64(blockHashM, etat);
   const bodyHash = lireBase64(membre(membres, "bodyHash", etat), etat);
   const sig = lireBase64(membre(membres, "sig", etat), etat);
+  // sigPq : absent, null ou vide vaut absent (omitempty du nœud) ; sinon base64 comme sig.
+  const sigPqM = membre(membres, "sigPq", etat);
+  const sigPq = sigPqM === undefined || sigPqM.brut === "null" ? new Uint8Array(0) : lireBase64(sigPqM, etat);
+  if (!sigPq) return { refus: "sigPq : base64 attendu" };
   if (!valsetHash || valsetHash.length !== 32) return { refus: "valsetHash : 32 octets base64 attendus" };
   if (!blockHash || blockHash.length !== 32) return { refus: "blockHash : 32 octets base64 attendus" };
   if (!bodyHash || bodyHash.length !== 32) return { refus: "bodyHash : 32 octets base64 attendus" };
@@ -302,7 +339,7 @@ export function lireLigne(ligne) {
     if (!membreTypeAdmis(t, m.brut)) return { refus: `body.${nom} : type refusé` };
     corps[nom] = { brut: m.brut, valeur: JSON.parse(m.brut) };
   }
-  return { domain, chainId, type, validatorId, valsetHash, height, round, blockHash, bodyHash, corps, corpsOctets, sig, canonique: etat.canonique };
+  return { domain, chainId, type, validatorId, valsetHash, height, round, blockHash, bodyHash, corps, corpsOctets, sig, sigPq, canonique: etat.canonique };
 }
 
 function LP(octets) {
@@ -311,12 +348,22 @@ function LP(octets) {
   return concatener(L, octets);
 }
 
-/** Condensé signé d'une enveloppe (CT-6 EX-11.7). */
-export function condenseEnveloppe({ chainId, type, validatorId, valsetHash, height, round, blockHash, bodyHash }) {
+/** Condensé signé d'une enveloppe (CT-6 EX-11.7) ; `domain` absent vaut le domaine 1. */
+export function condenseEnveloppe({ domain, chainId, type, validatorId, valsetHash, height, round, blockHash, bodyHash }) {
+  const v2 = domain === DOMAINE_BFT_V2;
   return sha256(concatener(
-    PREFIXE_SIGNATURE, LP(utf8Octets(DOMAINE_BFT)), LP(utf8Octets(chainId)), LP(utf8Octets(type)), LP(utf8Octets(validatorId)),
+    v2 ? PREFIXE_SIGNATURE_V2 : PREFIXE_SIGNATURE, LP(utf8Octets(v2 ? DOMAINE_BFT_V2 : DOMAINE_BFT)), LP(utf8Octets(chainId)), LP(utf8Octets(type)), LP(utf8Octets(validatorId)),
     valsetHash, u64(height), u64(round), blockHash, bodyHash,
   ));
+}
+
+/** Signature ML-DSA-65 d'un condensé de 32 octets sous le contexte « noor/v2/bft » ; faux pour toute entrée refusée. */
+export function verifierSignaturePQ(condense, signature, cle) {
+  try {
+    return cle instanceof Uint8Array && cle.length === TAILLE_CLE_PQ && ml_dsa65.verify(signature, condense, cle, { context: CONTEXTE_PQ }) === true;
+  } catch {
+    return false;
+  }
 }
 
 function hachageCorps(corps, nom) {
@@ -337,7 +384,7 @@ export function verifierEnveloppe(ligne, attendu) {
   if (l.refus) return echec(l.refus);
   const avertissements = l.canonique ? [] : ["AV-R-2"];
   if (l.type !== attendu.type) return echec(`type ${l.type}, attendu ${attendu.type}`);
-  if (l.domain !== DOMAINE_BFT) return echec("domaine différent");
+  if (l.domain !== (attendu.jeu.postQuantique ? DOMAINE_BFT_V2 : DOMAINE_BFT)) return echec("domaine différent");
   if (l.chainId !== attendu.chainId) return echec("chainId différent");
   if (!octetsEgaux(l.valsetHash, attendu.valsetHash)) return echec("valsetHash différent");
   if (l.height !== attendu.height || l.round !== attendu.round) return echec("hauteur ou tour différents");
@@ -363,8 +410,15 @@ export function verifierEnveloppe(ligne, attendu) {
   }
   const validateur = attendu.jeu.validateurs.find((v) => v.id === l.validatorId);
   if (!validateur) return echec(`validateur ${l.validatorId} hors du jeu`);
-  const publique = recouvrerClePublique65(condenseEnveloppe(l), l.sig);
+  const condense = condenseEnveloppe(l);
+  const publique = recouvrerClePublique65(condense, l.sig);
   if (!publique || !octetsEgaux(publique, validateur.publique)) return echec("signature invalide");
+  if (attendu.jeu.postQuantique) {
+    if (l.sigPq.length !== TAILLE_SIGNATURE_PQ) return echec("signature post-quantique absente ou de longueur différente de 3309 octets");
+    if (!verifierSignaturePQ(condense, l.sigPq, validateur.pq)) return echec("signature post-quantique invalide");
+  } else if (l.sigPq.length !== 0) {
+    return echec("signature post-quantique inattendue sur une ligne du domaine 1");
+  }
   return { ok: true, validatorId: l.validatorId, raison: null, avertissements, lue: l };
 }
 

@@ -21,9 +21,13 @@ is tagged.
   and `instance-registre-v0` admit `pqPubKeyHex`. Tests run against a real
   certificate of a four-validator post-quantum network built from a copy of
   noorchain-core 7761ee0, and against the ML-DSA-65 vector the chain pins.
-  Not yet done: the chain scripts and patch of `chain/`, the anchoring
-  component's own certificate check, dual-signed transactions and the
-  contracts.
+  Second step: the anchoring component applies the same rule when it
+  captures a certificate (`paquets/ancrage/src/registre/certificat.mjs`,
+  CT-4 CP-4), and the registry tools keep `pqPubKeyHex` when they copy a
+  validator set into an instance manifest, an anchors file or
+  `validateurs.json`. Not yet done: the chain scripts and patch of `chain/`,
+  the independent verifier of the CT-4 vectors, dual-signed transactions
+  and the contracts.
 - Corrections of the audit of 2026-12-01 (twelve findings of high severity),
   2026-12-27. Verdict (V-1, V-2): the verifier no longer returns "valid",
   exit code 0, unless the reviewer supplied the anchors that found it. A

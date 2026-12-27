@@ -244,7 +244,7 @@
       },
       {
         "file": "test/ancrage-revue-registre-certificat.test.js",
-        "sha256": "9975f8bcdab8d8703f772fd112e7640e6229330f922b96c5f655b6fa5f186dfa"
+        "sha256": "6932e36e734a70b2e2136e3dc601ccbd546fb985873585f445e516e73b0ba9a9"
       },
       {
         "file": "test/ancrage-revue-registre.test.js",
