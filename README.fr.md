@@ -78,6 +78,21 @@ dans la spécification du vérificateur (CT-6 §7).
 - Pas un service de journalisation externalisé : les données restent chez le client,
   seules des empreintes en sortent.
 
+## Limites connues de la version 0
+
+- **Signature aveugle des approbations.** Quand un approbateur décide, son
+  portefeuille ne lui montre qu'une empreinte hexadécimale : ni le montant, ni
+  le bénéficiaire, ni la décision. La console affiche la même empreinte pour
+  qu'il la compare, mais un serveur de console compromis pourrait faire signer
+  autre chose que ce qu'il affiche. La version 0 ne corrige pas ce point : il
+  demande un format de signature lisible dans le portefeuille, prévu pour la
+  version 1 du format. D'ici là, la console d'approbation doit être hébergée
+  par le client lui-même, sur une machine qu'il maîtrise.
+- **Verdict sans les ancres du réviseur.** Vérifié sans le fichier d'ancres du
+  réviseur, un dossier ne reçoit jamais le verdict « valide » : il est
+  « incomplet », parce que ses signatures ne sont alors contrôlées qu'avec les
+  clés que le dossier déclare lui-même.
+
 ## Ce qui vient de NOORCHAIN
 
 | Composant NOORCHAIN | Rôle dans NOORTRACE |
