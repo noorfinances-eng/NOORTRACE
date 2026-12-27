@@ -1072,7 +1072,7 @@
       },
       {
         "file": "test/verification-page-identite.test.js",
-        "sha256": "ca13d3e7877fee434d58092b68231a2781ec9175078d3129998c76b4bec5fbe9"
+        "sha256": "d2ed0c0616d9e5c3b634424ccc444b74a68a02d8532a84622d2961f3ecff2f4c"
       },
       {
         "file": "test/verification-page-presentation.test.js",

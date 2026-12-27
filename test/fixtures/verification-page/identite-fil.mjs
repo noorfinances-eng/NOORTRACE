@@ -38,17 +38,19 @@ async function executerFil({ travailleur, wasm, natif, racine, dossiers, configu
 
   for (const d of dossiers) {
     const contenu = fichiersDe(d.chemin);
+    // Un dossier peut venir avec son propre fichier d'ancres (dossier à clés tirées au hasard) ; sinon, celui des vecteurs.
+    const ancresDossier = d.ancres ? fs.readFileSync(d.ancres) : ancres;
     for (const c of configurations) {
       const nomConfiguration = `${d.nom} ${argumentsVerification(c).join(" ")}`;
       const fichiers = contenu.map((f) => ({ chemin: `dossier/${f.chemin}`, octets: tampon(f.octets) }));
-      if (c.ancres) fichiers.push({ chemin: "ancres.json", octets: tampon(ancres) });
+      if (c.ancres) fichiers.push({ chemin: "ancres.json", octets: tampon(ancresDossier) });
       if (c.entetes) fichiers.push({ chemin: "entetes-bitcoin.json", octets: tampon(chaine) });
       const reponse = await t.envoyer({ type: "verifier", fichiers, repertoires: [], options: { ...c, exiger: c.exiger ?? null, detail: c.detail === true } });
       if (reponse.type !== "resultat") {
         discordances.push(`${nomConfiguration} : la page rend ${JSON.stringify(reponse)}`);
         continue;
       }
-      r.installer(d.chemin, c);
+      r.installer(d.chemin, c, d.ancres ?? undefined);
       const args = argumentsVerification(c);
       const attendues = [r.executer(args), r.executer([...args, "--json"])];
       const page = reponse.executions;

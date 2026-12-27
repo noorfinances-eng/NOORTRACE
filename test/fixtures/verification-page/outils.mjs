@@ -137,8 +137,8 @@ export class RacineNatif {
     return null;
   }
 
-  /** Installe le dossier et les fichiers d'option de la configuration. */
-  installer(dossier, { ancres, entetes }) {
+  /** Installe le dossier et les fichiers d'option de la configuration ; `fichierAncres` remplace les ancres des vecteurs. */
+  installer(dossier, { ancres, entetes }, fichierAncres = ANCRES) {
     const d = path.join(this.racine, "entrees", "dossier");
     fs.rmSync(d, { recursive: true, force: true });
     fs.mkdirSync(d);
@@ -146,7 +146,7 @@ export class RacineNatif {
       fs.mkdirSync(path.dirname(path.join(d, f.chemin)), { recursive: true });
       fs.writeFileSync(path.join(d, f.chemin), f.octets);
     }
-    this.option("ancres.json", ancres ? ANCRES : null);
+    this.option("ancres.json", ancres ? fichierAncres : null);
     this.option("entetes-bitcoin.json", entetes ? CHAINE : null);
   }
 

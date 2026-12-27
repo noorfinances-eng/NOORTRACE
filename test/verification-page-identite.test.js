@@ -69,9 +69,11 @@ describe("page de vérification : même rapport que le binaire (CT-6 EX-18.10)",
     // sans retirer les 190 de la mesure de CT-6 EX-18.4 (révision 0.7).
     expect(dossiers.length).to.be.at.least(190);
     // Décision du porteur du 2026-11-23 (CT-6 EX-6.26, EX-A.11) : aucun dossier publié ne rend plus le code 0, chacun
-    // portant une pièce d'essai ; un dossier à clés tirées au hasard, construit ici, le représente (code 0 sans ancres ni
-    // --exiger, 3 avec --exiger 4,5,8).
-    dossiers.push({ nom: "aleatoire", chemin: ecrireDossier(dossierAleatoire(), path.join(dir, "aleatoire")).dossier });
+    // portant une pièce d'essai ; un dossier à clés tirées au hasard, construit ici, le représente. Depuis le complément du
+    // 2026-12-27 d'EX-6.26, il ne rend 0 qu'avec son propre fichier d'ancres, qui porte sa clé d'enregistreur (0 avec ces
+    // ancres et sans --exiger ; 3 sans ancres, ou avec --exiger 4,5,8).
+    const alea = ecrireDossier(dossierAleatoire(), path.join(dir, "aleatoire"));
+    dossiers.push({ nom: "aleatoire", chemin: alea.dossier, ancres: alea.ancres });
     const configs = configurations();
     const n = Math.max(1, Math.min(4, os.availableParallelism ? os.availableParallelism() : os.cpus().length));
     const lots = Array.from({ length: n }, () => []);
