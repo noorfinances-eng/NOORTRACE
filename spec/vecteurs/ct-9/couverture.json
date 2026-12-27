@@ -536,7 +536,7 @@
       },
       {
         "file": "test/enregistreur-demandes-demon.test.js",
-        "sha256": "c06cdd04ab5c3c4bff7ff343dfc793b8f2c341396c8758e3180d1bf2ce4df6d3"
+        "sha256": "e632855a3d5eec18492717ab3bdea96577be406276bb9bece83e25375c7f7d37"
       },
       {
         "file": "test/enregistreur-empreinte-image.test.js",

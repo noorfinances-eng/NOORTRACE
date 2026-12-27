@@ -15683,6 +15683,19 @@
           "apres": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd"
         }
       ]
+    },
+    {
+      "id": "MC-126",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Couverture régénérée : l'essai de la rotation d'urgence sur le démon réel attend la ligne d'exploitation key_rotation_emergency avant de la lire (elle est consignée après le scellement de l'événement)",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd",
+          "apres": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9"
+        }
+      ]
     }
   ]
 }
