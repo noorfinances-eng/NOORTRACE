@@ -53,9 +53,16 @@ is tagged.
   binary's verdict is tested, pending tests are bounded by exact reasons and
   by floors, and a new job checks that every test the plan cites actually
   ran. Public pages (P-1, P-2): time-stamping, journal isolation and the SDK
-  are described as they are. Not fixed (W-4): approvers still sign a
-  hexadecimal fingerprint in their wallet; the README now says so, and the
-  fix belongs to version 1 of the format.
+  are described as they are. W-4, first part: an approval may now be signed over a readable six-line
+  text (decision, ticket, organisation, journal, request) that the wallet
+  displays, instead of the opaque 32-byte digest; both verifiers, the
+  approval service and the recorder accept either form (CT-1 §6.3 and E-9,
+  supplement of 2026-12-27). W-4, second part: the operator's console asks
+  the wallet to sign that text and shows it on the signing screen; the code
+  comparison screen, its second code and their instructions are removed
+  (CT-3 EX-9.7, EX-9.18, EX-9.20, supplements of 2026-12-27; wording of the
+  instructions to be confirmed by the owner). The wallet still does not show
+  the amount or the payee: the README says so.
 
 - Build step 8, supplement of 2026-11-25: owner's decisions on the client
   onboarding tool (étape 8, complément du 2026-11-25 : décisions du porteur,

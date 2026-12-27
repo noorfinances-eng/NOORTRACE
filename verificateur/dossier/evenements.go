@@ -500,6 +500,51 @@ func objetA(ap *jsonv.Valeur, org, journal string) *jsonv.Valeur {
 	)
 }
 
+// texteApprobation rend le texte lisible T_A de CT-1 §6.3 : six lignes ASCII
+// jointes par U+000A, sans saut de ligne final, qui portent les cinq champs
+// de A. Le second résultat est faux quand A n'a pas de forme lisible (champ
+// qui n'est pas une chaîne, ticket hors de l'ASCII imprimable, champ hors
+// grammaire) : seule la forme condensée existe alors.
+func texteApprobation(A *jsonv.Valeur) ([]byte, bool) {
+	champ := func(nom string) (string, bool) {
+		v := A.Membre(nom)
+		if !v.EstChaine() {
+			return "", false
+		}
+		return v.S(), true
+	}
+	decision, ok1 := champ("decision")
+	ticket, ok2 := champ("ticket")
+	org, ok3 := champ("org_id")
+	journal, ok4 := champ("journal_id")
+	demande, ok5 := champ("request_hash")
+	if !ok1 || !ok2 || !ok3 || !ok4 || !ok5 {
+		return nil, false
+	}
+	if len(decision) < 1 || len(decision) > 16 {
+		return nil, false
+	}
+	for i := 0; i < len(decision); i++ {
+		if decision[i] < 'a' || decision[i] > 'z' {
+			return nil, false
+		}
+	}
+	if len(ticket) < 1 || len(ticket) > 128 || ticket[0] == ' ' || ticket[len(ticket)-1] == ' ' {
+		return nil, false
+	}
+	for i := 0; i < len(ticket); i++ {
+		if ticket[i] < 0x20 || ticket[i] > 0x7e {
+			return nil, false
+		}
+	}
+	for _, x := range []string{org, journal, demande} {
+		if _, ok := cryptographie.LireHex(x, 32); !ok {
+			return nil, false
+		}
+	}
+	return []byte("noortrace/approbation/v1\nDecision: " + decision + "\nTicket: " + ticket + "\nOrganisation: " + org + "\nJournal: " + journal + "\nDemande: " + demande), true
+}
+
 func regleE9(e *Evt) resultatEvt {
 	ap := e.V.Membre("approval")
 	if ap.EstNul() {
@@ -514,10 +559,12 @@ func regleE9(e *Evt) resultatEvt {
 	if !ap.Membre("approvers").EstTableau() || !ap.Membre("signatures").EstTableau() {
 		return ko("approval.approvers ou approval.signatures n'est pas un tableau", "approval.approvers or approval.signatures is not an array")
 	}
-	d, _, err := condenseApprobation(e, ap)
+	d, objet, err := condenseApprobation(e, ap)
 	if err != nil {
 		return ko("objet signé A sans forme canonique", "signed object A without canonical form")
 	}
+	// Seconde forme admise (CT-1 §6.3) : la signature du texte lisible T_A.
+	texte, lisible := texteApprobation(objet)
 	// E-9 parcourt toutes les signatures (CT-1 §11.4, révision 0.5 ; CT-6
 	// EX-5.19) : une signature sans approvers[i] la met en échec, en plus de
 	// E-5 ; un approbateur sans signature relève de E-5 seule.
@@ -533,6 +580,11 @@ func regleE9(e *Evt) resultatEvt {
 		rec, err := cryptographie.RecouvrerEIP191(d, s)
 		if err != nil {
 			return ko(fmt.Sprintf("signatures[%d] : %v", i, err), fmt.Sprintf("signatures[%d]: %v", i, err))
+		}
+		if cryptographie.Hex(rec[:]) != adr[i].S() && lisible {
+			if recT, errT := cryptographie.RecouvrerEIP191Texte(texte, s); errT == nil && cryptographie.Hex(recT[:]) == adr[i].S() {
+				continue
+			}
 		}
 		if cryptographie.Hex(rec[:]) != adr[i].S() {
 			return ko(fmt.Sprintf("signatures[%d] recouvre %s, et non %s", i, cryptographie.Hex(rec[:]), adr[i].S()),

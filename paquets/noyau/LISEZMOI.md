@@ -175,6 +175,9 @@ Point d'entrée `@noortrace/noyau` (`src/index.mjs`) :
 - `messageEip191(condense)` — message `personal_sign` d'un condensé de 32 octets.
 - `adresseDepuisClePrivee(cle)` — adresse Ethereum d'une clé secp256k1.
 - `signerEip191(cle, condense)` — signature EIP-191 canonique, r ‖ s ‖ v.
+- `messageEip191Texte(octets)` — message `personal_sign` d'un texte de longueur quelconque.
+- `signerEip191Texte(cle, octets)` — signature EIP-191 canonique d'un texte.
+- `recouvrerAdresseEip191Texte(octets, signature)` — adresse recouvrée sur un texte, mêmes refus.
 - `recouvrerAdresseEip191(condense, signature)` — adresse recouvrée, avec les refus de §6.3.
 - `verifierEip191(condense, signature, adresse)` — signature canonique de cette adresse.
 - `formeHauteEip191(signature)` — forme « s haut » d'une signature (pour les tests de refus).
@@ -209,6 +212,12 @@ Point d'entrée `@noortrace/noyau` (`src/index.mjs`) :
 - `objetApprobation(e)` — objet signé A d'une approbation.
 - `condenseApprobation(A)` — D_A = SHA-256(P_A ‖ JCS(A)).
 - `signerApprobation(cle, A)` — signature EIP-191 d'un approbateur.
+- `LIGNE_1_TEXTE_APPROBATION` — première ligne du texte d'approbation lisible.
+- `texteApprobation(A)` — texte lisible T_A (six lignes ASCII) que le portefeuille affiche, ou `null`.
+- `signerApprobationTexte(cle, A)` — signature EIP-191 d'un approbateur sur T_A.
+- `recouvrerApprobation(A, signature, attendue)` — adresse recouvrée sous la forme lisible ou condensée.
+- `verifierApprobation(A, signatureHex, adresse)` — vrai si la signature vaut sous l'une des deux formes.
+- `formeApprobation(A, signatureHex, adresse)` — `"texte"`, `"condense"` ou `null`.
 - `creerReference(octets, options?)` — référence à une pièce stockée.
 - `creerReferenceEnLigne(value, options?)` — référence en ligne (pièce = JCS(value)).
 - `verifierReferenceEnLigne(ref)` — sha256 et length d'une référence en ligne (E-6).

@@ -1022,6 +1022,30 @@ export function condenseApprobation(A) {
   return sha256(Buffer.concat([Buffer.from(PREFIXE_APPROBATION, "utf8"), octetsJCS(A)]));
 }
 
+/** Première ligne du texte d'approbation lisible (CT-1 §6.3, forme lisible). */
+export const LIGNE_1_TEXTE_APPROBATION = "noortrace/approbation/v1";
+
+/**
+ * Texte d'approbation lisible T_A (CT-1 §6.3) : six lignes ASCII jointes par
+ * U+000A, sans saut de ligne final, qui portent les cinq champs de A. Rend
+ * null quand A n'a pas de forme lisible (ticket hors de l'ASCII imprimable,
+ * champ hors grammaire).
+ */
+export function texteApprobation(A) {
+  if (!estObjet(A)) return null;
+  const hex32 = (x) => typeof x === "string" && /^0x[0-9a-f]{64}$/.test(x);
+  if (typeof A.decision !== "string" || !/^[a-z]{1,16}$/.test(A.decision)) return null;
+  if (typeof A.ticket !== "string" || !/^[\x21-\x7e](?:[\x20-\x7e]{0,126}[\x21-\x7e])?$/.test(A.ticket)) return null;
+  if (!hex32(A.org_id) || !hex32(A.journal_id) || !hex32(A.request_hash)) return null;
+  return `${LIGNE_1_TEXTE_APPROBATION}\nDecision: ${A.decision}\nTicket: ${A.ticket}\nOrganisation: ${A.org_id}\nJournal: ${A.journal_id}\nDemande: ${A.request_hash}`;
+}
+
+/** Condensé EIP-191 que signe l'approbateur à qui son portefeuille montre T_A : hashMessage(T_A), ou null sans forme lisible. */
+export function condenseEIP191TexteApprobation(A) {
+  const t = texteApprobation(A);
+  return t === null ? null : hashMessage(t);
+}
+
 /** Condensé EIP-191 (keccak256 du message préfixé) que les approbateurs signent : hashMessage(D_A). */
 export function condenseEIP191Approbation(A) {
   return hashMessage(getBytes(condenseApprobation(A)));
@@ -1039,8 +1063,8 @@ const N_SECP256K1 = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0
 
 /**
  * Vérifie une signature d'approbateur (E-9) : forme 65 octets, s dans la moitié
- * basse, v dans {27, 28}, adresse recouvrée égale à `adresseAttendue` (minuscules).
- * Rend { ok, adresse, raison }.
+ * basse, v dans {27, 28}, adresse recouvrée égale à `adresseAttendue` (minuscules)
+ * sur le condensé D_A ou sur le texte lisible T_A. Rend { ok, adresse, raison, forme }.
  */
 export function verifierSignatureApprobation(A, signatureHex, adresseAttendue) {
   if (typeof signatureHex !== "string" || !/^0x[0-9a-f]{130}$/.test(signatureHex)) return { ok: false, adresse: null, raison: "signature EIP-191 de 65 octets en hexadécimal minuscule attendue" };
@@ -1054,8 +1078,17 @@ export function verifierSignatureApprobation(A, signatureHex, adresseAttendue) {
   } catch (err) {
     return { ok: false, adresse: null, raison: `signature non recouvrable : ${err.message}` };
   }
-  if (adresse !== adresseAttendue) return { ok: false, adresse, raison: `adresse recouvrée ${adresse} différente de l'approbateur déclaré ${adresseAttendue}` };
-  return { ok: true, adresse, raison: null };
+  if (adresse === adresseAttendue) return { ok: true, adresse, raison: null, forme: "condense" };
+  // Seconde forme admise (CT-1 §6.3) : la signature du texte lisible T_A.
+  const texte = condenseEIP191TexteApprobation(A);
+  if (texte !== null) {
+    try {
+      if (recoverAddress(texte, signatureHex).toLowerCase() === adresseAttendue) return { ok: true, adresse: adresseAttendue, raison: null, forme: "texte" };
+    } catch {
+      // Aucune clé ne se recouvre sur le texte : seule la forme condensée a parlé.
+    }
+  }
+  return { ok: false, adresse, raison: `adresse recouvrée ${adresse} différente de l'approbateur déclaré ${adresseAttendue}` };
 }
 
 // ---------------------------------------------------------------------------

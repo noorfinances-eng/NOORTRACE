@@ -10,7 +10,7 @@
     "specs": [
       {
         "file": "spec/CT-1-evenements-et-formats.md",
-        "sha256": "0c7dd0e158a0596f2ea7a24bbc3bd3d1b2ee834247160ac3341358caf38c771e"
+        "sha256": "a657d60beabd69b514e5f47be1e076c27313f839d0ba35403d883e3b0706e57a"
       },
       {
         "file": "spec/CT-2-enregistreur.md",
@@ -18,7 +18,7 @@
       },
       {
         "file": "spec/CT-3-approbations.md",
-        "sha256": "024260bb95a537efc250cbc92be12d48b327067b8943ec312258be63cf321e63"
+        "sha256": "be7bb7ad67458109ccfd98a6841d1b936319985c7bd8504d4a814062c676a963"
       },
       {
         "file": "spec/CT-4-registre.md",
@@ -43,7 +43,7 @@
     ],
     "catalogue": {
       "file": "spec/vecteurs/ct-9/catalogue.json",
-      "sha256": "17651a658948258e9026c151f7de52bb7dc12ef2395a85ba1e9ca27059ea77d3"
+      "sha256": "da888ae11200338fb0e04ed99f113d0cebdc44194c1dafe5f6c191023fd64863"
     },
     "threats": {
       "file": "spec/vecteurs/ct-7/menaces.json",
@@ -52,7 +52,7 @@
     "tests": [
       {
         "file": "test/adversarial.test.js",
-        "sha256": "2ae9873f18424598f46ec1c4bd38b317f02cafed63bc50384a31fbaaeb6860d9"
+        "sha256": "ceed05be7684dd62b530c50cf6bbeacde5eb288e9aeea90590e708c813872049"
       },
       {
         "file": "test/ancrage-cle-retenue.test.js",
@@ -305,6 +305,10 @@
       {
         "file": "test/approbation-contournement-canal-noyau.test.js",
         "sha256": "622cc25f79ba3b4be5996979b8d9bf244cd12e3f7e523739c07a17c41788ebb8"
+      },
+      {
+        "file": "test/approbation-forme-lisible.test.js",
+        "sha256": "7c3e67f385dc803879adae4992f4fabdba16c079a73ad27d25173b175633fe1b"
       },
       {
         "file": "test/approbation-notifications-vecteurs.test.js",
@@ -780,23 +784,23 @@
       },
       {
         "file": "test/exploitation-console-langage-chromium.test.js",
-        "sha256": "a5dfad11c3c131eb5bc793fb4927df9d0ccea280b3b8c51f6b75dcaa4dc971d3"
+        "sha256": "6e92c324fb52ed9ce9b7d0b6d2f59cb2d85edbb378d53f4c0f8ab4e145482674"
       },
       {
         "file": "test/exploitation-console-pages-chromium.test.js",
-        "sha256": "cd77c7a312b8080366169f3ffbf24bea45846f34cc11251a7854a11b3c40de8c"
+        "sha256": "c11ef4cd721867dad9feed0878541893efe1c5a6e050ccf490e56639013aaac9"
       },
       {
         "file": "test/exploitation-console-pages.test.js",
-        "sha256": "135109c92e7340cc262ec80da520716b4f2566c418808ba48d1d86ff7066ad50"
+        "sha256": "119cab8c82fb5219876f24ac9c586f0ebb7d7af229a7c465676ad8d4942a5be5"
       },
       {
         "file": "test/exploitation-console-parcours.test.js",
-        "sha256": "8d3cd9ad80f360fe4bb5ed997d5302fffc8e3a01ab753af03943dbba12a0d6e4"
+        "sha256": "98ab9b580ceae9de31914d0a992a36fb408a86d74e7538e5523e8c7253426101"
       },
       {
         "file": "test/exploitation-console-presentation-chromium.test.js",
-        "sha256": "35314e7eaf53e1a9a99e1927e5a07d7baada39301aca27db70ba35ae2c480458"
+        "sha256": "112ac79f0da5a445455ec10a956831e4e8ff583871fbf559ed3aa27cf0935012"
       },
       {
         "file": "test/exploitation-console-prises-unix.test.js",
@@ -804,7 +808,7 @@
       },
       {
         "file": "test/exploitation-console-revue-chromium.test.js",
-        "sha256": "41b85a39e1e2cf96ceb79430641b017bf6b5ace94ece266910d9e85285737394"
+        "sha256": "f1133b22fa240608e8b55903ae714b3b44d2ee1dc088e8d5d4959c835a6e3382"
       },
       {
         "file": "test/exploitation-console-revue.test.js",
@@ -892,7 +896,7 @@
       },
       {
         "file": "test/journal.test.js",
-        "sha256": "69c950d1aa141f70549b3d96a3212bbf13292cd4e07b0be7cc94bf83631d4243"
+        "sha256": "261dd50baa7f97e0e8e360adc5b90a191dc24a3941f7f0a03168ed3f4ddc2a42"
       },
       {
         "file": "test/lancement-direct.test.js",

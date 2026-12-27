@@ -58,6 +58,7 @@ autre partie n'en dépend sans que le contrat les nomme) :
 | `decoderInstant`, `encoderInstant`, `estInstant` | instants de CT-1 §3 ↔ millisecondes |
 | `N_SECP256K1` | ordre de secp256k1 (`BigInt`) |
 | `feuilles(valeur)`, `resoudrePointeur(valeur, pointeur)` | feuilles d'EX-9.16 ; résolution d'EX-4.4, pas 1 et 2 |
+| `texteDecision(a)` | texte lisible `T_A` de CT-1 §6.3 que la console fait signer (EX-9.7, complément du 2026-12-27), ou `null` sans forme lisible |
 
 ## Lectures du contrat et de CT-3
 

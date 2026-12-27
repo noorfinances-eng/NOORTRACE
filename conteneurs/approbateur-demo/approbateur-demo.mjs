@@ -173,12 +173,13 @@ async function voter(o, ticket) {
     if (t.votes.some((v) => v.approver === adresse && v.status === "courant")) continue;
     if (!t.eligible.includes(adresse)) continue;
     // L'approbateur recalcule ce qu'il signe (CT-3 EX-9.6) : l'empreinte de la demande est celle de l'événement retenu qu'il lit,
-    // et D_A de la décision « approuve » ; les condensés du service ne sont qu'un contrôle croisé.
+    // et D_A de la décision « approuve » ; les condensés du service ne sont qu'un contrôle croisé. Il signe le texte lisible de
+    // cette décision (CT-1 §6.3, complément du 2026-12-27), comme le fait la console de l'exploitant, et non les 32 octets de D_A.
     if (t.retained_event.hash !== t.request_hash) throw new Error(`ticket ${ticket} : l'événement retenu n'est pas la demande`);
     const A = { decision: "approuve", journal_id: t.journal_id, org_id: t.org_id, request_hash: t.request_hash, ticket };
     if (N.octetsVersHex(N.condenseApprobation(A)) !== t.digests.approuve) throw new Error(`ticket ${ticket} : condensé D_A différent de celui du service`);
     if (t.org_id !== o.orgId || t.journal_id !== o.journalId) throw new Error(`ticket ${ticket} : autre journal`);
-    const r = await appelConsole(o.prise, o.jeton, "voter", { ticket, approver: adresse, decision: "approuve", signature: N.signerApprobation(N.hexVersOctets(CLES_APPROBATEURS[i - 1], 32), A), reason: null, session_identity: SESSIONS[i] });
+    const r = await appelConsole(o.prise, o.jeton, "voter", { ticket, approver: adresse, decision: "approuve", signature: N.signerApprobationTexte(N.hexVersOctets(CLES_APPROBATEURS[i - 1], 32), A), reason: null, session_identity: SESSIONS[i] });
     if (r.statut !== 200) return void journal("vote_refuse", { ticket, approbateur: adresse, code: r.corps?.error?.code ?? null });
     journal("vote_inscrit", { ticket, outil: t.request.tool_announced, approbateur: adresse, decision: "approuve", etat: r.corps.state });
   }

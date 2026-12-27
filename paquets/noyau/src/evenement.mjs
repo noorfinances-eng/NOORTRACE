@@ -2,9 +2,9 @@
 // objet d'approbation et sa signature EIP-191 (§6.3), références de charge
 // utile et rédaction (§5.4).
 
-import { concatener, estHex, hexVersOctets, octetsVersHex } from "./conventions.mjs";
+import { concatener, estHex, hexVersOctets, octetsVersHex, utf8 } from "./conventions.mjs";
 import { jcs, jcsOctets } from "./json-strict.mjs";
-import { PREFIXES, sha256, sha256Hex, signerEd25519, signerEip191, verifierEd25519 } from "./hachage.mjs";
+import { PREFIXES, recouvrerAdresseEip191, recouvrerAdresseEip191Texte, sha256, sha256Hex, signerEd25519, signerEip191, signerEip191Texte, verifierEd25519 } from "./hachage.mjs";
 
 // Le hachage et la signature portent sur l'objet en mémoire : la borne de
 // profondeur de CT-1 §4 (règle 7) s'applique à la lecture et à E-1, non ici.
@@ -166,6 +166,100 @@ export function condenseApprobation(A) {
  */
 export function signerApprobation(clePrivee, A) {
   return octetsVersHex(signerEip191(clePrivee, condenseApprobation(A)));
+}
+
+/** Première ligne du texte d'approbation lisible (CT-1 §6.3, forme lisible). */
+export const LIGNE_1_TEXTE_APPROBATION = "noortrace/approbation/v1";
+
+const HEX32_A = /^0x[0-9a-f]{64}$/;
+const DECISION_A = /^[a-z]{1,16}$/;
+// ASCII imprimable, sans espace en tête ni en queue, 128 caractères au plus.
+const TICKET_A = /^[\x21-\x7e](?:[\x20-\x7e]{0,126}[\x21-\x7e])?$/;
+
+/**
+ * Texte d'approbation lisible T_A (CT-1 §6.3, forme lisible) : six lignes
+ * ASCII jointes par U+000A, sans saut de ligne final, que le portefeuille de
+ * l'approbateur affiche telles quelles avant de signer (`personal_sign`). Le
+ * texte porte les cinq champs de A, et rien d'autre : il lie donc la même
+ * décision que D_A. Rend `null` quand A n'a pas de forme lisible (ticket hors
+ * de l'ASCII imprimable, champ hors grammaire) : seule la forme condensée
+ * existe alors.
+ * @param {object} A objet signé { decision, journal_id, org_id, request_hash, ticket }
+ * @returns {string|null}
+ */
+export function texteApprobation(A) {
+  if (A === null || typeof A !== "object") return null;
+  const { decision, journal_id, org_id, request_hash, ticket } = A;
+  if (typeof decision !== "string" || !DECISION_A.test(decision)) return null;
+  if (typeof ticket !== "string" || !TICKET_A.test(ticket)) return null;
+  for (const x of [journal_id, org_id, request_hash]) if (typeof x !== "string" || !HEX32_A.test(x)) return null;
+  return [
+    LIGNE_1_TEXTE_APPROBATION,
+    `Decision: ${decision}`,
+    `Ticket: ${ticket}`,
+    `Organisation: ${org_id}`,
+    `Journal: ${journal_id}`,
+    `Demande: ${request_hash}`,
+  ].join("\n");
+}
+
+/**
+ * Signature EIP-191 d'un approbateur sur le texte lisible T_A (CT-1 §6.3).
+ * @param {Uint8Array} clePrivee clé secp256k1 de 32 octets
+ * @param {object} A
+ * @returns {string} 65 octets en hexadécimal préfixé
+ * @throws {TypeError} A sans forme lisible
+ */
+export function signerApprobationTexte(clePrivee, A) {
+  const t = texteApprobation(A);
+  if (t === null) throw new TypeError("objet signé A sans forme lisible");
+  return octetsVersHex(signerEip191Texte(clePrivee, utf8(t)));
+}
+
+/**
+ * Adresse que recouvre une signature d'approbation sur A, sous l'une des
+ * deux formes de CT-1 §6.3. La signature vaut pour `attendue` si elle la
+ * recouvre sur le texte lisible T_A (`forme: "texte"`) ou sur le condensé D_A
+ * (`forme: "condense"`, forme d'origine de la v0). Hors de ces deux cas, le
+ * résultat est celui de la forme condensée : l'adresse qu'elle recouvre, ou
+ * le refus de forme (65 octets, s bas, v ∈ {27, 28}), commun aux deux formes.
+ * @param {object} A
+ * @param {Uint8Array} signature 65 octets
+ * @param {string} attendue adresse attendue, minuscules
+ * @returns {{adresse: string|null, canonique: boolean, raison: string|null, forme: "texte"|"condense"}}
+ */
+export function recouvrerApprobation(A, signature, attendue) {
+  const condense = { ...recouvrerAdresseEip191(condenseApprobation(A), signature), forme: "condense" };
+  if (!condense.canonique || condense.adresse === attendue) return condense;
+  const t = texteApprobation(A);
+  if (t !== null) {
+    const texte = recouvrerAdresseEip191Texte(utf8(t), signature);
+    if (texte.adresse !== null && texte.adresse === attendue) return { ...texte, forme: "texte" };
+  }
+  return condense;
+}
+
+/**
+ * Vrai si la signature hexadécimale, canonique, recouvre l'adresse attendue
+ * sur A, sous la forme lisible ou sous la forme condensée (CT-1 §6.3).
+ * @param {object} A
+ * @param {string} signatureHex
+ * @param {string} adresse minuscules
+ * @returns {boolean}
+ */
+export function verifierApprobation(A, signatureHex, adresse) {
+  if (!estHex(signatureHex, 65) || !estHex(adresse, 20)) return false;
+  return recouvrerApprobation(A, hexVersOctets(signatureHex), adresse).adresse === adresse;
+}
+
+/**
+ * Forme sous laquelle la signature recouvre l'adresse attendue, ou `null`.
+ * @returns {"texte"|"condense"|null}
+ */
+export function formeApprobation(A, signatureHex, adresse) {
+  if (!estHex(signatureHex, 65) || !estHex(adresse, 20)) return null;
+  const r = recouvrerApprobation(A, hexVersOctets(signatureHex), adresse);
+  return r.adresse === adresse ? r.forme : null;
 }
 
 // ------------------------------------------------------------- références

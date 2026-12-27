@@ -383,7 +383,7 @@ describe("CT-1 : événements, hachage, signature, approbation, rotation", funct
     expect(J.condenseApprobation(A)).to.equal("0x59b49949b9e97d7e3fd9d46a3992476dd2cc27c48e25ef77b467816d144f37a7");
     expect(J.signerApprobation(HARDHAT[1], A)).to.equal(e3.approval.signatures[0]);
     expect(J.signerApprobation(HARDHAT[2], A)).to.equal(e3.approval.signatures[1]);
-    expect(J.verifierSignatureApprobation(A, e3.approval.signatures[1], e3.approval.approvers[1])).to.deep.equal({ ok: true, adresse: e3.approval.approvers[1], raison: null });
+    expect(J.verifierSignatureApprobation(A, e3.approval.signatures[1], e3.approval.approvers[1])).to.deep.equal({ ok: true, adresse: e3.approval.approvers[1], raison: null, forme: "condense" });
     // Compte 3 à la place du 2, s haut, v hors de {27, 28}, forme incorrecte.
     expect(J.verifierSignatureApprobation(A, J.signerApprobation(HARDHAT[3], A), e3.approval.approvers[1]).raison).to.match(/adresse recouvrée/);
     const sig = e3.approval.signatures[0];

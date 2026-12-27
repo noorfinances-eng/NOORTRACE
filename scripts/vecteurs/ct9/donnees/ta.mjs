@@ -1566,7 +1566,7 @@ export const TA = [
         {
           "file": "test/adversarial.test.js",
           "describe": "CT-9 : tests adversariaux TA- exécutables sur la page livrée de la console (mutants du paquet @noortrace/console, CT-7 EX-3.2)",
-          "it": "TA-44 (MN-44, page livrée, deux vues) : le service sert une demande bénigne à la lecture (i) et la vraie à la lecture (ii) ; la page n'offre pas l'écran de signature, affiche demande_modifiee, aucun personal_sign ni voter ; mutant de la page sans la comparaison des vues : l'écran est offert et le D_A de la seconde vue est signé (tué)"
+          "it": "TA-44 (MN-44, page livrée, deux vues) : le service sert une demande bénigne à la lecture (i) et la vraie à la lecture (ii) ; la page n'offre pas l'écran de signature, affiche demande_modifiee, aucun personal_sign ni voter ; mutant de la page sans la comparaison des vues : l'écran est offert et le texte de la décision de la seconde vue est signé (tué)"
         }
       ]
     },
