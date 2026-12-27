@@ -15741,6 +15741,19 @@
           "apres": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd"
         }
       ]
+    },
+    {
+      "id": "MC-127",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Couverture régénérée : l'essai de la ligne de commande du certificat post-quantique écrit son jeu sans clé post-quantique dans un répertoire temporaire au préfixe de la garde (noortrace-certificat-), supprimé dans tous les cas",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "ed16c40802a0481184b196215fd3999fa5831b1e48429a6558486a642c750158",
+          "apres": "3455b29dbd66810dbc7a4f8502f132bf0a5651564bdd38d38fd5f47ea0901795"
+        }
+      ]
     }
   ]
 }

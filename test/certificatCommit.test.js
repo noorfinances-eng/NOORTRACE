@@ -2027,14 +2027,16 @@ describe("Certificat de commit — jeu post-quantique (domaine « noor/v2/bft »
     let r = await lancer(path.join(dossier, "certificat-3.json"), "--validateurs", path.join(dossier, "validators.json"), "--chaine", CHAINE_PQ, "--json");
     expect(r.status, r.stderr).to.equal(0);
     expect(JSON.parse(r.stdout).signataires).to.deep.equal(["v1", "v2", "v3", "v4"]);
-    const sans = path.join(os.tmpdir(), `validators-sans-pq-${process.pid}.json`);
-    fs.writeFileSync(sans, JSON.stringify({ validators: validateurs.validators.map(({ id, pubKeyHex }) => ({ id, pubKeyHex })) }));
+    // Répertoire temporaire au préfixe de la garde (scripts/tests/temporaires.mjs), supprimé dans tous les cas : rien n'est écrit dans les fixtures.
+    const travail = fs.mkdtempSync(path.join(os.tmpdir(), "noortrace-certificat-"));
+    const sans = path.join(travail, "validators-sans-pq.json");
     try {
+      fs.writeFileSync(sans, JSON.stringify({ validators: validateurs.validators.map(({ id, pubKeyHex }) => ({ id, pubKeyHex })) }));
       r = await lancer(path.join(dossier, "certificat-3.json"), "--validateurs", sans);
       expect(r.status).to.equal(1);
       expect(r.stdout).to.match(/\[ÉCHEC\] hachage_jeu/);
     } finally {
-      fs.rmSync(sans, { force: true });
+      fs.rmSync(travail, { recursive: true, force: true });
     }
   });
 });

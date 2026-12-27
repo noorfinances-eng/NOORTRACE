@@ -396,7 +396,7 @@
       },
       {
         "file": "test/certificatCommit.test.js",
-        "sha256": "80916110e363f20f119fcdcc82403a1b00205a1235f6110a3b20c8c8079ab56f"
+        "sha256": "eab27d6467df3d660c6ac9cdff838fe5646254e87d8e763f247e3e708adf60e6"
       },
       {
         "file": "test/conformite.test.js",
