@@ -1651,7 +1651,7 @@ nominatif :
 | Preuve OpenTimestamps d'un point par période (`mi_periode`) | PEUT | réduit `W_bitcoin` pour la première moitié de l'heure (3.3) ; coût nul (section 12) |
 | Serveur RFC 3161 interne (section 7) | PEUT | points intermédiaires sans jeton payant ; jamais une preuve qualifiée (R1-F55) |
 | Fichier d'en-têtes Bitcoin joint au dossier (6.6) | DEVRAIT | CT-6 EX-13.7 ; sans lui, O-5 n'est pas exécutée tant que le réviseur ne produit pas le sien |
-| Copie WORM des points, jetons, preuves et enregistrements d'acquisition (5.5) | DOIT quand `storage.seal.worm` est configuré (CT-2 §12.6) | P-6 |
+| Copie WORM des points, jetons, preuves et enregistrements d'acquisition (5.5) | DOIT quand `storage.seal.worm` est configuré (CT-2 §12.6) | P-6 ; complément du 2026-12-27 (audit du 2026-12-01, constat E-2) : une configuration de production sans ancre au registre ni copie WORM est refusée au démarrage (CT-2 EX-15.4, pas 3), et l'absence d'un seul des deux, ou du composant d'ancrage, est un avertissement |
 
 ### 4.6 Comptages
 

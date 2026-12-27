@@ -16,11 +16,12 @@ is tagged.
   index, verification page). A dossier fabricated with random keys used to
   receive exit code 0. Recorder (E-1, E-2): a journal shorter on disk than
   what its signed manifests and checkpoints cover is refused at start-up
-  (`journal_rollback`); a production configuration without registry
-  anchor, without write-once copy or without anchoring component is no
-  longer accepted silently: each absence gives a warning at every start-up
-  and in `check-config` (a hard refusal remains to be done: the production
-  test daemons run without a chain and without an S3 store). Onboarding (W-1): the confirmation of the
+  (`journal_rollback`); a production configuration with neither a registry
+  anchor nor a write-once copy is refused at start-up and by
+  `validate-config` (pointer `/storage/seal/worm`): nothing outside the
+  daemon would witness a shortened journal; with only one of the two
+  witnesses, or without the anchoring component, the daemon starts and each
+  absence gives a warning at every start-up. Onboarding (W-1): the confirmation of the
   approvers' address sheet can carry one signature per approver, checked by
   the agent and required on a production instance; a confirmation dated in
   the future or with an all-zero fingerprint is refused (CT-4 EX-7.26,

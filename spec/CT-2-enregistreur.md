@@ -11367,7 +11367,7 @@ valeur fautive sauf pour les secrets) et un code de retour `2` :
    - cohérence `signer.class` / `signer.backend.type` (A ↔ `pkcs11` ; B ↔
      `vault-transit`, `openbao-transit`, `aws-kms`, `gcp-kms` ; C ↔
      `envelope` ; D ↔ `file`) ; `environment: "production"` refuse D
-     (EX-11.8) et le mode local du connecteur (EX-3.3) ;
+     (EX-11.8) et le mode local du connecteur (EX-3.3) ; (complément du 2026-12-27, audit du 2026-12-01, constat E-2) `environment: "production"` refuse aussi une configuration sans ancre au registre (`anchoring.registry.enabled` autre que `true`) ni copie non modifiable (`storage.seal.worm` nul), pointeur `/storage/seal/worm` : rien hors du démon ne témoignerait d'un journal raccourci sur le disque (CT-5 EX-4.10, 12.6) ; avec un seul des deux témoins, ou sans composant d'ancrage (`anchoring.ancrage` nul), le démon démarre et chaque absence est un avertissement, écrit à chaque démarrage et par `validate-config` ;
    - (complément du 2026-11-16) `mcp.socket`, `sdk.socket`,
      `model.mirror.socket` et `policy.approval.service.socket`, membre actif
      ou non, font au plus 103 octets UTF-8 (`chemin_prise_trop_long`,

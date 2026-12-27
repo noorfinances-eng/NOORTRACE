@@ -15524,6 +15524,34 @@
           "apres": "84473303c568d1057174111079c85a5d3ee9a15e281a9058895dd13b22406e1e"
         }
       ]
+    },
+    {
+      "id": "MC-118",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 2026-12-01, constat E-2 : refus d'une configuration de production sans ancre au registre ni copie non modifiable (CT-2 EX-15.4 pas 3, CT-5 EX-4.10), couverture et recomptage régénérés",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "45fecabc7c3a24498258c8918fa40b728c65192d68e4409bd74bd1a3f37c0eb5",
+          "apres": "c6fa61f92b5e6157d730da4f9ff39abb0cebe000984a886f82a5fa6a0a8faeb1"
+        },
+        {
+          "chemin": "spec/CT-5-ancrage.md",
+          "avant": "0d7f7d3deb9c5fcb1738b5e3338bbc311a6b4ba47b61766d40dc66b3f15c9229",
+          "apres": "be1be56ed1bd62c1f0bf0df853fe56019afee53fe5662399425f775333da7620"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "71a12be3a13c500ec433ad927907c8fba16a3ec9507a2f646763640173305233",
+          "apres": "98e4e23ed5c895fb94175b17ae01174e44810cf705d2972a3a58ddd336f4a127"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "84473303c568d1057174111079c85a5d3ee9a15e281a9058895dd13b22406e1e",
+          "apres": "57b7ba9e64c0269f7d8903c4a89a3a4e7c2dcd4061213cebda20a7e34204b66a"
+        }
+      ]
     }
   ]
 }

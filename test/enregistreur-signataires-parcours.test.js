@@ -47,7 +47,7 @@ import { verifierRepertoireDossier } from "@noortrace/noyau/dossier-fichiers";
 import { ServiceApprobationFactice } from "@noortrace/enregistreur/factice";
 import { Coeur, validerConfiguration, resoudreSecrets, lireEvenements, signataireDepuisConfiguration } from "@noortrace/enregistreur";
 import { RACINE, repertoireTemporaire } from "./fixtures/enregistreur-coeur/outils.mjs";
-import { certificats } from "./fixtures/enregistreur-worm/outils.mjs";
+import { certificats, demarrerS3, mandataireTls, creerBucketVerrouille, fichierSecret, identifiantsRole, arreterConteneur } from "./fixtures/enregistreur-worm/outils.mjs";
 import { REFERENCE, detruireMutants, configurationDemon, demarrer, arreter, appelerOutil, attendre, sante } from "./fixtures/enregistreur-adversarial/demon.mjs";
 import {
   IMAGES_SIGNATAIRES, dockerEtImage, softHsmDisponible, jetonSoftHsm, demarrerTransit, demarrerKmsLocalStack, tpmDisponible, demarrerSwtpm,
@@ -108,12 +108,31 @@ before(async function () {
   serveurService = await service.servir(0);
   bin = construireVerificateur(dir);
 });
-after(function () {
+after(async function () {
   serveurService?.close();
+  await supportWorm?.prox.fermer();
+  if (supportWorm) arreterConteneur(supportWorm.s3.nom);
   arreterConteneurs();
   detruireMutants();
   if (dir) fs.rmSync(dir, { recursive: true, force: true });
 });
+
+/**
+ * Copie non modifiable des démons de production du parcours (audit du 2026-12-01, constat E-2) : une configuration de
+ * production sans ancre au registre ni copie non modifiable est refusée. Ces démons n'ont pas de chaîne : ils reçoivent un
+ * support S3 à Object Lock réel (LocalStack en conteneur, l'image du parcours KMS), derrière un mandataire TLS de
+ * l'autorité de l'essai, lancé une fois pour le fichier ; chaque parcours a son bucket verrouillé (mode compliance).
+ */
+let supportWorm = null;
+async function wormDuParcours(nom) {
+  if (!supportWorm) {
+    const s3 = await demarrerS3(`noortrace-test-parcours-worm-${process.pid}`);
+    supportWorm = { s3, prox: await mandataireTls(tls, { port: s3.port }) };
+  }
+  const bucket = `noortrace-parcours-${nom.replace(/[^a-z0-9-]/g, "-")}-${process.pid}`;
+  await creerBucketVerrouille(supportWorm.prox.origine, bucket, { ca: tls.caPem });
+  return { type: "s3-object-lock", bucket, prefix: "parcours/", mode: "compliance", retain_days: 4018, endpoint: supportWorm.prox.origine, region: null, legal_hold_on_write: false, lock_audit_interval_days: 30, copy_pieces: true };
+}
 
 let n = 0;
 /**
@@ -134,6 +153,8 @@ async function configurationParcours(signer, o) {
     const t = c.config.policy.servers.demo.transport;
     t.user = "nobody";
     t.integrity = { sha256: N.sha256Hex(new Uint8Array(fs.readFileSync(t.command[0]))) };
+    c.config.storage.seal.worm = { ...(await wormDuParcours(`p${n}-${o.nom}`)), credentials: { file: fichierSecret(path.join(d, "secrets", "worm-ecrivain"), identifiantsRole("ecrivain")) } };
+    c.env.NODE_EXTRA_CA_CERTS = tls.ca;
   }
   Object.assign(c.env, o.env ?? {});
   const v = validerConfiguration(new TextEncoder().encode(JSON.stringify(c.config)));

@@ -284,19 +284,22 @@ export function reglesHorsSchema(c) {
 
   // Ancrage et copie non modifiable en production (CT-5 EX-4.10 ; CT-2 §12.6 ;
   // audit du 2026-12-01, constat E-2) : une configuration de production sans
-  // ancre au registre, sans copie non modifiable ou sans composant d'ancrage
-  // était admise sans un mot. Chaque absence est désormais dite par un
-  // avertissement, écrit à chaque démarrage et par `check-config`. Ce n'est pas
-  // un refus : un démon de production sans chaîne ni support S3 doit pouvoir
-  // démarrer (essais des signataires de production, mise en service par
-  // étapes) ; le refus pur demande que ces parcours reçoivent d'abord une
-  // chaîne ou une copie, et reste à faire.
+  // ancre au registre, sans copie non modifiable et sans composant d'ancrage
+  // était admise sans un mot. Sans registre NI copie non modifiable, rien hors
+  // du démon ne témoigne du journal : un journal raccourci sur le disque est
+  // indétectable (constat E-1). Cette configuration est refusée. Avec un seul
+  // des deux témoins, le démon démarre et l'absence de l'autre est dite par un
+  // avertissement, écrit à chaque démarrage et par `validate-config` ; l'absence
+  // du composant d'ancrage (RFC 3161, OpenTimestamps) aussi.
   if (prod) {
-    if (c.anchoring?.registry?.enabled !== true) {
-      avert("/anchoring/registry/enabled", "production sans ancre au registre : l'ancre de chaque point est un DOIT de production, sans elle l'ordre des événements n'a aucun témoin hors du démon (CT-5 EX-4.10)");
-    }
-    if (c.storage?.seal?.worm === null || c.storage?.seal?.worm === undefined) {
-      avert("/storage/seal/worm", "production sans copie non modifiable : un journal raccourci sur le disque n'a aucun témoin hors du démon (CT-2 §12.6)");
+    const sansRegistre = c.anchoring?.registry?.enabled !== true;
+    const sansWorm = c.storage?.seal?.worm === null || c.storage?.seal?.worm === undefined;
+    if (sansRegistre && sansWorm) {
+      err("/storage/seal/worm", "production sans ancre au registre ni copie non modifiable : un journal raccourci sur le disque n'aurait aucun témoin hors du démon ; activer anchoring.registry ou configurer storage.seal.worm (CT-5 EX-4.10 ; CT-2 §12.6)", null);
+    } else if (sansRegistre) {
+      avert("/anchoring/registry/enabled", "production sans ancre au registre : l'ancre de chaque point est un DOIT de production, sans elle l'ordre des événements n'a de témoin hors du démon que la copie non modifiable (CT-5 EX-4.10)");
+    } else if (sansWorm) {
+      avert("/storage/seal/worm", "production sans copie non modifiable : un journal raccourci sur le disque n'a de témoin hors du démon que les ancres du registre (CT-2 §12.6)");
     }
     if (c.anchoring?.ancrage === null || c.anchoring?.ancrage === undefined) {
       avert("/anchoring/ancrage", "production sans composant d'ancrage : ni contresignature RFC 3161 ni preuve OpenTimestamps, la fenêtre de date de CT-5 §3.3 n'est pas tenue (CT-5 EX-4.10)");

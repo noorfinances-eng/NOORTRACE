@@ -14,7 +14,7 @@
       },
       {
         "file": "spec/CT-2-enregistreur.md",
-        "sha256": "45fecabc7c3a24498258c8918fa40b728c65192d68e4409bd74bd1a3f37c0eb5"
+        "sha256": "c6fa61f92b5e6157d730da4f9ff39abb0cebe000984a886f82a5fa6a0a8faeb1"
       },
       {
         "file": "spec/CT-3-approbations.md",
@@ -26,7 +26,7 @@
       },
       {
         "file": "spec/CT-5-ancrage.md",
-        "sha256": "0d7f7d3deb9c5fcb1738b5e3338bbc311a6b4ba47b61766d40dc66b3f15c9229"
+        "sha256": "be1be56ed1bd62c1f0bf0df853fe56019afee53fe5662399425f775333da7620"
       },
       {
         "file": "spec/CT-6-verificateur.md",
@@ -508,7 +508,7 @@
       },
       {
         "file": "test/enregistreur-coeur-config.test.js",
-        "sha256": "2c216b187d25bfd1d601c4403e76473c00a7b3ff5ca7e70a421e48f2af20830c"
+        "sha256": "0898e1eccb6acfac82ada91ad42daa30f891fa726f5c1b27168f0663bd16d778"
       },
       {
         "file": "test/enregistreur-coeur-journal.test.js",
@@ -724,7 +724,7 @@
       },
       {
         "file": "test/enregistreur-signataires-parcours.test.js",
-        "sha256": "f881c6ef8e20a7e8905d39189240dcf9c60c0f4d8a79b40667ff6cd58d1e3ed3"
+        "sha256": "0df5e7bc9c22348be6dfc9a88eb6b4bc7539a8beb49c4701d792535e84616717"
       },
       {
         "file": "test/enregistreur-signataires-revue.test.js",
