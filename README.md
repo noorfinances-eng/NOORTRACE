@@ -234,6 +234,21 @@ npm install
 npm test
 ```
 
+## Known limits of version 0
+
+- **Blind signing of approvals.** When an approver decides, their wallet shows
+  only a hexadecimal fingerprint: neither the amount, nor the payee, nor the
+  decision. The console displays the same fingerprint so that they can compare
+  it, but a compromised console server could have something else signed than
+  what it displays. Version 0 does not fix this: it needs a signature format
+  that the wallet can display in clear, planned for version 1 of the format.
+  Until then, the approval console must be hosted by the client itself, on a
+  machine it controls.
+- **Verdict without the reviewer's anchors.** Verified without the reviewer's
+  anchors file, a dossier never receives the verdict "valid": it is
+  "incomplete", because its signatures are then checked only against the keys
+  that the dossier itself declares.
+
 ## What noortrace is not
 
 It is not the legal proof by itself: the presumption of date and integrity belongs to the
