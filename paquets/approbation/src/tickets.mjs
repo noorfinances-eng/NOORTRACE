@@ -816,7 +816,11 @@ export class Machine {
     const t = this.#ticketPourVote(at, d, "voter");
     const sig = normaliserSignature(d.signature);
     const champs = { decision: d.decision, ticket: t.ticket, request_hash: t.request.request_hash, org_id: this.org_id, journal_id: this.journal_id };
-    if (sig === null || formeDuVote(champs, sig, d.approver) === null) this.#refuser(t, at, "voter", d, "signature_invalide");
+    const forme = sig === null ? null : formeDuVote(champs, sig, d.approver);
+    if (forme === null) this.#refuser(t, at, "voter", d, "signature_invalide");
+    // CT-3 EX-9.7 (complément du 2026-12-27, constat W-4) : en production, seul un vote signé sur le texte lisible que
+    // le portefeuille affiche est reçu ; une signature sur les 32 octets de D_A, que l'approbateur n'a pas pu lire, est refusée.
+    if (forme !== "texte" && this.versions.get(t.request.policy_version)?.environment === "production") this.#refuser(t, at, "voter", d, "signature_invalide");
     if (!t.approver_set.members.includes(d.approver)) this.#refuser(t, at, "voter", d, "hors_jeu");
     if (t.self_approval === "interdite" && t.requester_addresses.includes(d.approver)) this.#refuser(t, at, "voter", d, "auto_approbation");
     if (t.recused.includes(d.approver)) this.#refuser(t, at, "voter", d, "recuse");

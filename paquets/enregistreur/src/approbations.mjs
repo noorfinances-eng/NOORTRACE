@@ -11,7 +11,7 @@ import path from "node:path";
 import fs from "node:fs/promises";
 import { createHmac } from "node:crypto";
 import {
-  decoderHorodatage, egaliteJson, objetApprobation, octetsVersHex, verifierApprobation, utf8,
+  decoderHorodatage, egaliteJson, formeApprobation, objetApprobation, octetsVersHex, verifierApprobation, utf8,
   concatener, ErreurJson, sha256Hex,
 } from "@noortrace/noyau";
 import { jcsIntegralOctets, analyserJsonIntegral } from "./jcs-integral.mjs";
@@ -263,9 +263,10 @@ export function validerReponseEvaluer(r, ctx) {
  * Vérifications SG-1 à SG-7 d'une remise (EX-7.5), dans l'ordre.
  * @param {unknown} remise
  * @param {{index: import("./index-chaine.mjs").IndexChaine, org_id: string, journal_id: string, instant: number,
- *   politique: (version: string) => object|null}} ctx
+ *   politique: (version: string) => object|null, texte_exige?: boolean}} ctx
  *   `instant` : instant d'écriture prévu de la décision (SG-4, revérifié à `ts`) ;
  *   `politique` : document d'ensemble de politique d'une version
+ *   `texte_exige` (optionnel) : vrai en production, où SG-5 n'admet que la forme lisible de la signature
  * @returns {{ok: true, retenue: object}|{ok: false, verification: string, raison: string, decision?: object}}
  */
 export function verifierRemise(remise, ctx) {
@@ -299,6 +300,9 @@ export function verifierRemise(remise, ctx) {
   // Deux formes signées valent (CT-1 §6.3) : le texte lisible T_A, ou le condensé D_A.
   for (let k = 0; k < a.signatures.length; k++) {
     if (!verifierApprobation(A, a.signatures[k], a.approvers[k])) return non("SG-5", "signature_invalide");
+    // CT-3 EX-9.7 (complément du 2026-12-27, constat W-4) : en production, la décision n'est scellée que si chaque
+    // signature porte sur le texte lisible ; les 32 octets de D_A, que l'approbateur n'a pas pu lire, sont refusés.
+    if (ctx.texte_exige === true && formeApprobation(A, a.signatures[k], a.approvers[k]) !== "texte") return non("SG-5", "signature_invalide");
   }
   // SG-6 (A-3)
   const jeu = remise.approver_set;

@@ -1743,7 +1743,9 @@ export class ServiceApprobation {
     if (!raison) {
       const n = normaliserSignature(data.signature);
       const champs = { decision: data.decision, journal_id: this.journal_id, org_id: this.org_id, request_hash: tk.request.request_hash, ticket: tk.ticket };
-      if (n.signature === null || !RE_ADRESSE.test(data.approver) || !J.verifierSignatureApprobation(objetA(champs), n.signature, data.approver).ok) raison = "signature_invalide";
+      const lu = n.signature === null || !RE_ADRESSE.test(data.approver) ? { ok: false } : J.verifierSignatureApprobation(objetA(champs), n.signature, data.approver);
+      // EX-9.7 (complément du 2026-12-27) : en production, seule la signature du texte lisible est reçue.
+      if (!lu.ok || (this.environment === "production" && lu.forme !== "texte")) raison = "signature_invalide";
       else signature = n.signature;
     }
     if (!raison) raison = this.refusEligibilite(tk, data.approver);

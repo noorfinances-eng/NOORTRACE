@@ -18,7 +18,7 @@
       },
       {
         "file": "spec/CT-3-approbations.md",
-        "sha256": "be7bb7ad67458109ccfd98a6841d1b936319985c7bd8504d4a814062c676a963"
+        "sha256": "944970427cd55f6233b90e0d3599fe810ddb34579507b86b22f760f73eb879af"
       },
       {
         "file": "spec/CT-4-registre.md",
@@ -308,7 +308,7 @@
       },
       {
         "file": "test/approbation-forme-lisible.test.js",
-        "sha256": "7c3e67f385dc803879adae4992f4fabdba16c079a73ad27d25173b175633fe1b"
+        "sha256": "96c6acc0e2d8b9d3457ecac67fcba0a5206e97456bd777ff55f1d3c7e36f7c40"
       },
       {
         "file": "test/approbation-notifications-vecteurs.test.js",
@@ -344,7 +344,7 @@
       },
       {
         "file": "test/approbation-service-exigences.test.js",
-        "sha256": "9f43c2bacd800813d716e5615443d51a8c8346f22a2aa1d6a36f2504cd7f2fe3"
+        "sha256": "ecab504f42926c8291d370809247bb3f2564dc5e2624d3bdf031041432c59a6b"
       },
       {
         "file": "test/approbation-service-hostile.test.js",
@@ -368,7 +368,7 @@
       },
       {
         "file": "test/approbation.test.js",
-        "sha256": "13d79b4cfd339b235288ee4c2056b137a9582b516f10f0fdb4c11f7276995e54"
+        "sha256": "7c6397250eecfaef9a9dde983185aac4fd61c4a360b4d30eac7de5c6d03ca801"
       },
       {
         "file": "test/attentes-ci.test.js",
