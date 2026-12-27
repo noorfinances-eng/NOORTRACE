@@ -15675,6 +15675,19 @@
       "id": "MC-125",
       "date": "2026-12-27",
       "etape": 8,
+      "motif": "Couverture régénérée : l'essai TM-34 admet les deux relevés nominaux de la règle de latence (une transition, ou déjà déclenchée à l'ouverture de la fenêtre) et compare la phrase du rapport au relevé brut",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "fc156d82b1b4aba60c161455db16d6cc77f246d94d1a3150e28c4b23f319a3c1",
+          "apres": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd"
+        }
+      ]
+    },
+    {
+      "id": "MC-126",
+      "date": "2026-12-27",
+      "etape": 8,
       "motif": "Jeux de validateurs post-quantiques (noorchain 2.1), étapes 1 et 2 : double signature secp256k1 et ML-DSA-65 des certificats de commit dans les deux vérificateurs et le composant d'ancrage ; compléments de CT-6 EX-11.7 et EX-11.8 et de CT-8 EX-13.20 et EX-13.21 ; pqPubKeyHex dans les schémas validateurs, ancres-confiance et instance-registre",
       "fichiers": [
         {
@@ -15709,8 +15722,8 @@
         },
         {
           "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "fc156d82b1b4aba60c161455db16d6cc77f246d94d1a3150e28c4b23f319a3c1",
-          "apres": "d75d575bcbc604dd41469ec11fa8faa4012e8a021e0ad5bb77e2957b9cc07795"
+          "avant": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd",
+          "apres": "ed16c40802a0481184b196215fd3999fa5831b1e48429a6558486a642c750158"
         },
         {
           "chemin": "spec/vecteurs/ct-9/extraits/CT-8-13.md",

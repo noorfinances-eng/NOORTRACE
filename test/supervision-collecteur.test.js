@@ -802,7 +802,12 @@ describe("CT-9 TM-34 et TM-35 : outil des campagnes de mesure de la supervision 
     const declenchees = brut.nominal.faux_positifs.map((x) => x.regle);
     expect(declenchees.filter((x) => x !== "noortrace_latence"), r.err).to.deep.equal([]);
     expect(parNom.get("supervision_faux_positifs")).to.include({ value: declenchees.length, target: 0, n: REGLES.length, connections: 4 });
-    expect(parNom.get("supervision_faux_positifs").conditions.at(-1)).to.equal(declenchees.length ? "règles déclenchées en nominal : noortrace_latence (1 transition(s))" : "règles déclenchées en nominal : aucune");
+    // Sous charge, la règle de latence peut être déjà déclenchée quand la fenêtre s'ouvre : le relevé compte alors zéro transition et le dit.
+    // Les deux cas sont le même résultat nominal ; la phrase du rapport doit égaler celle que donne le relevé brut.
+    const latence = brut.nominal.faux_positifs.find((x) => x.regle === "noortrace_latence");
+    if (latence) expect([[1, false], [0, true]].some(([t, d]) => latence.transitions === t && Boolean(latence.declenchee_au_debut) === d), JSON.stringify(latence)).to.equal(true);
+    const phraseLatence = latence ? `règles déclenchées en nominal : noortrace_latence (${latence.transitions} transition(s)${latence.declenchee_au_debut ? ", déclenchée au début" : ""})` : "règles déclenchées en nominal : aucune";
+    expect(parNom.get("supervision_faux_positifs").conditions.at(-1)).to.equal(phraseLatence);
     expect(parNom.get("supervision_faux_negatifs")).to.include({ value: null, target: 0 });
     expect(lu.results.filter((l) => l.name.startsWith("supervision_nominal_")).map((l) => `noortrace_${l.name.slice("supervision_nominal_".length)}`)).to.deep.equal(REGLES.map((x) => x.alert));
     // Règles régénérées depuis la configuration du montage (pending_max_ms 400 000 ms : seuil 200 000 ms).
