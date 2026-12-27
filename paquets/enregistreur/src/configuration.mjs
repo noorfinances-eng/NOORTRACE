@@ -282,6 +282,28 @@ export function reglesHorsSchema(c) {
     if (worm.legal_hold_on_write === true && prod) err("/storage/seal/worm/legal_hold_on_write", "refusé en production (EX-12.31)", true);
   }
 
+  // Ancrage et copie non modifiable en production (CT-5 EX-4.10 ; CT-2 §12.6 ;
+  // audit du 2026-12-01, constat E-2). L'ancre au registre est un « DOIT » de
+  // production et la copie WORM est le seul témoin, hors du disque du démon,
+  // d'un journal raccourci : une configuration de production qui se passe de
+  // l'une ou de l'autre est refusée, le démon ne démarre pas. Le composant
+  // d'ancrage (`anchoring.ancrage`, document ancrage-v0 validé par AN-1) porte
+  // la contresignature RFC 3161 et la preuve OpenTimestamps ; CT-2 0.4 l'admet
+  // `null` tant qu'il n'est pas déployé : la validation le dit alors par un
+  // avertissement, parce que la fenêtre de date de CT-5 §3.3 n'est tenue par
+  // rien.
+  if (prod) {
+    if (c.anchoring?.registry?.enabled !== true) {
+      err("/anchoring/registry/enabled", "ancre au registre obligatoire en production (CT-5 EX-4.10)", c.anchoring?.registry?.enabled ?? null);
+    }
+    if (c.storage?.seal?.worm === null || c.storage?.seal?.worm === undefined) {
+      err("/storage/seal/worm", "copie non modifiable obligatoire en production (CT-2 §12.6)", null);
+    }
+    if (c.anchoring?.ancrage === null || c.anchoring?.ancrage === undefined) {
+      avert("/anchoring/ancrage", "production sans composant d'ancrage : ni contresignature RFC 3161 ni preuve OpenTimestamps, la fenêtre de date de CT-5 §3.3 n'est pas tenue (CT-5 EX-4.10)");
+    }
+  }
+
   // Chaîne de clé du registre en production (EX-11.19).
   if (prod && c.anchoring?.registry?.chain_key?.class === "D") err("/anchoring/registry/chain_key/class", "classe D refusée en production (EX-11.19)", "D");
 

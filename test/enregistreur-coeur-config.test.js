@@ -509,3 +509,50 @@ describe("enregistreur, cœur : non-régression de la relecture adversariale du 
     });
   });
 });
+
+describe("enregistreur, cœur : production sans ancrage ni copie non modifiable (audit du 2026-12-01, constat E-2)", function () {
+  const regles = (v) => v.erreurs.map((e) => `${e.pointeur} ${e.regle}`);
+
+  it("l'exemple de 15.3 (registre actif, copie WORM) reste valide ; sans composant d'ancrage, la validation le dit par un avertissement", function () {
+    const c = configurationExemple();
+    expect(c.recorder.environment).to.equal("production");
+    const v = validerConfiguration(enc(c));
+    expect(v.erreurs).to.deep.equal([]);
+    expect(v.avertissements.map((a) => a.pointeur)).to.include("/anchoring/ancrage");
+    const avec = configurationExemple();
+    avec.anchoring.ancrage = "/etc/noortrace/ancrage.json";
+    expect(validerConfiguration(enc(avec)).avertissements.map((a) => a.pointeur)).to.not.include("/anchoring/ancrage");
+  });
+
+  it("production sans ancre au registre : refusée", function () {
+    const c = configurationExemple();
+    c.anchoring.registry = { enabled: false, rpc_url: null, chain_key: null, next_chain_key: null };
+    expect(regles(validerConfiguration(enc(c)))).to.include("/anchoring/registry/enabled ancre au registre obligatoire en production (CT-5 EX-4.10)");
+  });
+
+  it("production sans copie non modifiable : refusée", function () {
+    const c = configurationExemple();
+    c.storage.seal.worm = null;
+    expect(regles(validerConfiguration(enc(c)))).to.include("/storage/seal/worm copie non modifiable obligatoire en production (CT-2 §12.6)");
+  });
+
+  it("le cas de l'audit (ni registre, ni RFC 3161, ni OpenTimestamps, ni copie WORM) : deux refus et l'avertissement", function () {
+    const c = configurationExemple();
+    c.anchoring = { registry: { enabled: false, rpc_url: null, chain_key: null, next_chain_key: null }, rfc3161: { enabled: false, url: null }, opentimestamps: { enabled: false, calendars: [] } };
+    c.storage.seal.worm = null;
+    const v = validerConfiguration(enc(c));
+    expect(regles(v)).to.include.members([
+      "/anchoring/registry/enabled ancre au registre obligatoire en production (CT-5 EX-4.10)",
+      "/storage/seal/worm copie non modifiable obligatoire en production (CT-2 §12.6)",
+    ]);
+  });
+
+  it("hors production, les mêmes absences restent admises", function () {
+    const c = configurationExemple();
+    c.recorder.environment = "developpement";
+    c.anchoring.registry = { enabled: false, rpc_url: null, chain_key: null, next_chain_key: null };
+    c.storage.seal.worm = null;
+    const r = regles(validerConfiguration(enc(c)));
+    expect(r.filter((x) => x.startsWith("/anchoring/registry/enabled") || x.startsWith("/storage/seal/worm "))).to.deep.equal([]);
+  });
+});
