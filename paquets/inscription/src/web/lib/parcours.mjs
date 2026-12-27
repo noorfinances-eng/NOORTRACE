@@ -996,6 +996,7 @@ const SAISIES = Object.freeze({
   document: "Ce document est illisible. Collez-le en entier, de la première accolade « { » à la dernière « } », sans rien y changer.",
   liste_documents: "Ces fiches sont illisibles. Collez chaque fiche dans sa propre zone, en entier, sans rien y changer.",
   horodatage: "La date et l'heure n'ont pas la forme attendue. Servez-vous du champ « Date et heure » ou du bouton « Maintenant », qui l'écrivent pour vous.",
+  signatures_fiche: "Les signatures des approbateurs ne se lisent pas. Collez la liste telle que le client vous l'a remise : pour chaque approbateur, son adresse et sa signature de la fiche. En cas de doute, demandez à l'équipe technique.",
   version_fiche: "Aucune version choisie. Choisissez, dans la liste, la version dont l'empreinte est écrite au bas de la fiche que le client vous a renvoyée, après l'avoir comparée au document.",
 });
 

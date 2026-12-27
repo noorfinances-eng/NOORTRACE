@@ -7,7 +7,8 @@
 // `fees` du manifeste et compare `funder` à la trésorerie).
 
 import fs from "node:fs";
-import { keccak256, octetsVersHex, utf8 } from "@noortrace/noyau";
+import { keccak256, octetsVersHex, utf8, verifierEip191 } from "@noortrace/noyau";
+import { condensePreuveFiche } from "../../commun/fiche-controle.mjs";
 import * as R from "@noortrace/ancrage/registre";
 import { op1, op2, lecture } from "../reseau.mjs";
 import { signataire, ErreurReference, MESSAGE_REFERENCE_NON_RESOLUE, referenceDeTravail } from "../cles.mjs";
@@ -208,11 +209,38 @@ export const etat = {
  * fiche (`ficheSha256`), et n'autorise que le déploiement du jeu de cette
  * fiche.
  */
-export function confirmationsPour(ctx, { operations, orgId, cleChaine = null, digest = null, ficheSha256 = null }) {
+export function confirmationsPour(ctx, { operations, orgId, cleChaine = null, digest = null, ficheSha256 = null, membresFiche = null }) {
   const lignes = lireLignes(ctx.donnees.confirmations);
   const consommees = new Set(lignes.filter((l) => typeof l.consommation === "string").map((l) => l.consommation));
   const objet = (o) => (ficheSha256 !== null ? o?.fiche_sha256 === ficheSha256 : digest !== null ? o?.digest === digest : o?.cle_chaine === cleChaine);
-  return lignes.filter((c) => typeof c.id === "string" && !consommees.has(c.id) && operations.includes(c.operation) && c.objet?.org_id === orgId && objet(c.objet));
+  // Audit du 2026-12-01, constat W-1 : quand `membresFiche` est donné (instance de production), seule compte une
+  // confirmation de la fiche qui porte la signature de chaque approbateur, revérifiée ici à chaque lecture.
+  const prouvee = (c) => membresFiche === null || ecartPreuveFiche(c, membresFiche) === null;
+  return lignes.filter((c) => typeof c.id === "string" && !consommees.has(c.id) && operations.includes(c.operation) && c.objet?.org_id === orgId && objet(c.objet) && prouvee(c));
+}
+
+/**
+ * Preuve venue du client sur la fiche de contrôle (audit du 2026-12-01, constat W-1) : la confirmation porte une
+ * signature EIP-191 par approbateur sur `condensePreuveFiche(objet)`, chacune canonique et recouvrant son adresse, et
+ * les adresses signataires sont exactement celles du jeu (`membres`). Rend null si la preuve tient, sinon ce qui manque.
+ * Une signature ne se fabrique pas sans la clé de l'approbateur : l'exploitant seul ne peut pas produire cette preuve.
+ */
+export function ecartPreuveFiche(confirmation, membres) {
+  const s = confirmation?.signatures;
+  if (!Array.isArray(s) || s.length === 0) return "la confirmation ne porte aucune signature d'approbateur";
+  const attendues = [...new Set((Array.isArray(membres) ? membres : []).map((a) => String(a).toLowerCase()))].sort();
+  if (attendues.length === 0) return "le dossier ne porte aucun approbateur";
+  const signataires = s.map((x) => (typeof x?.adresse === "string" ? x.adresse.toLowerCase() : "")).sort();
+  if (new Set(signataires).size !== signataires.length) return "une adresse signe plus d'une fois";
+  if (JSON.stringify(signataires) !== JSON.stringify(attendues)) return "les adresses signataires ne sont pas exactement celles des approbateurs de la fiche";
+  let condense;
+  try {
+    condense = condensePreuveFiche(confirmation.objet);
+  } catch {
+    return "objet de la confirmation illisible";
+  }
+  for (const x of s) if (typeof x.signature !== "string" || !verifierEip191(condense, x.signature.toLowerCase(), x.adresse.toLowerCase())) return `la signature de ${String(x.adresse).toLowerCase()} ne recouvre pas cette adresse sur cette fiche`;
+  return null;
 }
 
 /** Aucune confirmation non consommée au moment d'un versement : le travail est refusé, sans sortie (EX-7.26). */
@@ -234,14 +262,16 @@ export class ConfirmationAbsente extends Error {
  * y compris quand rien n'est versé (`deja_fait`) ; l'agent le rend de
  * même (EX-7.24).
  */
-export function confirmationRequise(ctx, { operations, orgId, cleChaine = null, digest = null, ficheSha256 = null }) {
-  const c = confirmationsPour(ctx, { operations, orgId, cleChaine, digest, ficheSha256 })[0];
-  if (!c) throw new ConfirmationAbsente(messageConfirmationAbsente({ orgId, cleChaine, digest, ficheSha256 }));
+export function confirmationRequise(ctx, { operations, orgId, cleChaine = null, digest = null, ficheSha256 = null, membresFiche = null }) {
+  const c = confirmationsPour(ctx, { operations, orgId, cleChaine, digest, ficheSha256, membresFiche })[0];
+  if (!c) throw new ConfirmationAbsente(messageConfirmationAbsente({ orgId, cleChaine, digest, ficheSha256, membresFiche }));
   return c;
 }
 
 /** La mention fixée par EX-7.26 (« confirmation hors bande absente »), suivie de l'opération et de son objet. */
-export function messageConfirmationAbsente({ orgId, cleChaine = null, digest = null, ficheSha256 = null }) {
+export function messageConfirmationAbsente({ orgId, cleChaine = null, digest = null, ficheSha256 = null, membresFiche = null }) {
+  // En production (constat W-1) : la mention fixée, puis ce que la confirmation doit porter.
+  if (ficheSha256 !== null && membresFiche !== null) return `confirmation hors bande absente pour le jeu d'approbateurs de ${orgId} (fiche de contrôle ${ficheSha256}) (EX-7.26) : en production, elle doit porter la signature de chaque approbateur sur cette fiche`;
   if (ficheSha256 !== null) return `confirmation hors bande absente pour le jeu d'approbateurs de ${orgId} (fiche de contrôle ${ficheSha256}) (EX-7.26)`;
   if (digest !== null) return `confirmation hors bande absente pour la demande d'administration du jeu ${digest} (EX-7.26)`;
   return `confirmation hors bande absente pour l'approvisionnement de ${cleChaine} (EX-7.26)`;
@@ -252,8 +282,8 @@ export function messageConfirmationAbsente({ orgId, cleChaine = null, digest = n
  * confirmation non consommée qui l'autorise (`confirmationRequise`) ; rend la
  * confirmation consommée.
  */
-export function consommerConfirmation(ctx, { operations, orgId, cleChaine = null, digest = null, ficheSha256 = null }) {
-  const c = confirmationRequise(ctx, { operations, orgId, cleChaine, digest, ficheSha256 });
+export function consommerConfirmation(ctx, { operations, orgId, cleChaine = null, digest = null, ficheSha256 = null, membresFiche = null }) {
+  const c = confirmationRequise(ctx, { operations, orgId, cleChaine, digest, ficheSha256, membresFiche });
   const objet = ficheSha256 !== null ? { fiche_sha256: ficheSha256 } : digest !== null ? { digest } : { cle_chaine: cleChaine };
   ajouterLigne(ctx.donnees.confirmations, { consommation: c.id, travail: ctx.travailId, org_id: orgId, ...objet, instant: ecrireHorodatage(ctx.horloge.murale()) });
   return c;

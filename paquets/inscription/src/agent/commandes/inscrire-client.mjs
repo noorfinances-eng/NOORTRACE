@@ -190,7 +190,8 @@ export async function inscrireClient(ctx) {
       const n = await nonceASigner(ctx, sortie, deployeur.adresse());
       set = R.adresseCreation(deployeur.adresse(), n);
       // La fiche de contrôle confirmée par le client, pour ce dossier tel qu'il est (complément du 2026-11-25).
-      consommerConfirmation(ctx, { operations: ["jeu_approbateurs"], orgId, ficheSha256: empreinteFiche(d, etatNotes(lireLignes(ctx.donnees.notes), orgId).nomsApprobateurs) });
+      // En production (audit du 2026-12-01, constat W-1), elle doit porter la signature de chaque approbateur.
+      consommerConfirmation(ctx, { operations: ["jeu_approbateurs"], orgId, ficheSha256: empreinteFiche(d, etatNotes(lireLignes(ctx.donnees.notes), orgId).nomsApprobateurs), membresFiche: ctx.instance.nature === "production" ? d.approvers.members : null });
       await envoyer(ctx, sortie, {
         tenue, etape: eJeu, cle: deployeur, objet: "deploiement", to: null, donnees: J.donneesDeploiement(code, setAdmin, membres, seuil), nonce: n,
         role: "jeu_approbateurs", contrat: set, contratCree: set, op11: op11Jeu(set), op12: op12Jeu(set),

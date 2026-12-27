@@ -1111,6 +1111,24 @@ sans confirmation inscrite et non consommée pour la fiche, pour chaque clé
 de chaîne ou pour la demande visée ; aucune sortie n'est produite et rien
 n'est envoyé ; l'interface affiche « confirmation hors bande absente ».
 
+Complément du 2026-12-27 (audit du 2026-12-01, constat W-1). La confirmation
+`jeu_approbateurs` peut porter `signatures` : `[{ "adresse", "signature" }]`,
+de 1 à 32 entrées, une adresse au plus une fois. Chaque approbateur signe,
+avec son portefeuille et hors de l'application (EIP-191 sur 32 octets, comme
+un vote), le condensé `condensePreuveFiche({ org_id, fiche_sha256 })` de
+`src/commun/fiche-controle.mjs` : SHA-256 de `noortrace/fiche-controle/v0`,
+d'un saut de ligne, de `org_id` puis de `fiche_sha256`. À la remise, l'agent
+vérifie que chaque signature recouvre son adresse et que les signataires sont
+exactement les approbateurs du dossier (`ecartPreuveFiche`,
+`src/agent/commandes/base.mjs`) ; sinon il refuse la confirmation
+(`requete_invalide`). Sur une instance de production, seule une confirmation
+qui porte ces signatures autorise l'étape `jeu_approbateurs` : la déclaration
+de l'exploitant ne suffit plus. L'agent refuse aussi un `instant` en avance
+de plus de cinq minutes sur son horloge, et une empreinte faite de zéros.
+Le formulaire de 2.2 offre un champ facultatif où coller cette liste.
+Reste à faire : un écran qui fasse signer la fiche dans le portefeuille de
+l'approbateur ; d'ici là, la signature se produit avec l'outil d'EX-7.10.
+
 Une confirmation n'autorise qu'un approvisionnement ou qu'un relais (choix
 de l'assemblage de l'étape 6, lecture stricte d'EX-7.26 et d'EX-8.21 : « avant
 *tout* approvisionnement ») : juste avant l'envoi qui s'en sert, l'agent la

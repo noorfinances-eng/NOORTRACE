@@ -23,7 +23,7 @@
 // Module pur : l'interface (page, route de téléchargement, formulaire de confirmation, consigne de la fiche du
 // client) et l'agent (admission et exécution du travail `inscrire-client`) calculent la même fiche.
 
-import { sha256Hex, utf8 } from "@noortrace/noyau";
+import { concatener, hexVersOctets, sha256, sha256Hex, utf8 } from "@noortrace/noyau";
 
 /** Opération de la confirmation hors bande qui porte la fiche renvoyée (EX-7.26) : le nom de l'étape qu'elle débloque. */
 export const OPERATION_FICHE = "jeu_approbateurs";
@@ -37,6 +37,21 @@ export const nomFichierFiche = (slug) => `fiche-controle-${slug}.txt`;
 export const FICHIER_FICHES = "fiches-controle.ndjson";
 /** Ce que porte la ligne d'un approbateur dont le nom manque. */
 export const NOM_A_COMPLETER = "— (le client complète le nom)";
+
+/**
+ * Domaine du condensé que chaque approbateur signe pour confirmer la fiche (audit du 2026-12-01, constat W-1) : il
+ * sépare cette signature de toute autre signature du même portefeuille (vote d'approbation, transaction).
+ */
+export const DOMAINE_PREUVE_FICHE = "noortrace/fiche-controle/v0\n";
+
+/**
+ * Condensé de 32 octets que chaque approbateur signe avec son portefeuille (EIP-191) pour confirmer la fiche :
+ * SHA-256(UTF-8(DOMAINE_PREUVE_FICHE) || org_id || fiche_sha256). La signature prouve que la personne qui tient
+ * l'adresse l'a confirmée elle-même sur cette version de la fiche : l'exploitant ne peut pas la produire.
+ */
+export function condensePreuveFiche({ org_id, fiche_sha256 }) {
+  return sha256(concatener(utf8(DOMAINE_PREUVE_FICHE), hexVersOctets(org_id, 32), hexVersOctets(fiche_sha256, 32)));
+}
 
 /** Un entier en chiffres, sans espace (la fiche ne groupe rien : elle se compare caractère à caractère). */
 const entier = (n) => String(n);
