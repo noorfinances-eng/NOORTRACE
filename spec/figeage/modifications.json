@@ -15688,6 +15688,19 @@
       "id": "MC-126",
       "date": "2026-12-27",
       "etape": 8,
+      "motif": "Couverture régénérée : l'essai de la rotation d'urgence sur le démon réel attend la ligne d'exploitation key_rotation_emergency avant de la lire (elle est consignée après le scellement de l'événement)",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd",
+          "apres": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9"
+        }
+      ]
+    },
+    {
+      "id": "MC-127",
+      "date": "2026-12-27",
+      "etape": 8,
       "motif": "Jeux de validateurs post-quantiques (noorchain 2.1), étapes 1 et 2 : double signature secp256k1 et ML-DSA-65 des certificats de commit dans les deux vérificateurs et le composant d'ancrage ; compléments de CT-6 EX-11.7 et EX-11.8 et de CT-8 EX-13.20 et EX-13.21 ; pqPubKeyHex dans les schémas validateurs, ancres-confiance et instance-registre",
       "fichiers": [
         {
@@ -15722,8 +15735,8 @@
         },
         {
           "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd",
-          "apres": "ed16c40802a0481184b196215fd3999fa5831b1e48429a6558486a642c750158"
+          "avant": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9",
+          "apres": "828248ef87a470b98ef5cadcc427dc3cbd4f20370f9bcd884be28f46faf2b755"
         },
         {
           "chemin": "spec/vecteurs/ct-9/extraits/CT-8-13.md",
@@ -15739,19 +15752,6 @@
           "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
           "avant": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f",
           "apres": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd"
-        }
-      ]
-    },
-    {
-      "id": "MC-127",
-      "date": "2026-12-27",
-      "etape": 8,
-      "motif": "Couverture régénérée : l'essai de la ligne de commande du certificat post-quantique écrit son jeu sans clé post-quantique dans un répertoire temporaire au préfixe de la garde (noortrace-certificat-), supprimé dans tous les cas",
-      "fichiers": [
-        {
-          "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "ed16c40802a0481184b196215fd3999fa5831b1e48429a6558486a642c750158",
-          "apres": "3455b29dbd66810dbc7a4f8502f132bf0a5651564bdd38d38fd5f47ea0901795"
         }
       ]
     }
