@@ -296,9 +296,9 @@ export function verifierRemise(remise, ctx) {
   // SG-5 (E-5, E-9)
   if (a.approvers.length !== a.signatures.length) return non("SG-5", "signature_invalide");
   const A = objetApprobation({ approval: a, org_id: ctx.org_id, journal_id: ctx.journal_id });
-  const D = condenseApprobation(A);
+  // Deux formes signées valent (CT-1 §6.3) : le texte lisible T_A, ou le condensé D_A.
   for (let k = 0; k < a.signatures.length; k++) {
-    if (!verifierEip191(D, a.signatures[k], a.approvers[k])) return non("SG-5", "signature_invalide");
+    if (!verifierApprobation(A, a.signatures[k], a.approvers[k])) return non("SG-5", "signature_invalide");
   }
   // SG-6 (A-3)
   const jeu = remise.approver_set;

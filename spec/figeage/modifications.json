@@ -15596,6 +15596,29 @@
           "apres": "222cfb033f779d5f7a00a46731bec0879c4344248f6e3a7d101618f87caeebaf"
         }
       ]
+    },
+    {
+      "id": "MC-122",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Constat W-4, première partie : forme lisible de la signature d'approbation (texte T_A signé par personal_sign), admise à égalité du condensé D_A ; CT-1 §6.3 et règle E-9 complétées en place ; couverture régénérée",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-1-evenements-et-formats.md",
+          "avant": "0c7dd0e158a0596f2ea7a24bbc3bd3d1b2ee834247160ac3341358caf38c771e",
+          "apres": "a657d60beabd69b514e5f47be1e076c27313f839d0ba35403d883e3b0706e57a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "98e4e23ed5c895fb94175b17ae01174e44810cf705d2972a3a58ddd336f4a127",
+          "apres": "93b89b2fe4f4e65f44f73f6f9ff2e1149501b5f110c1a6cd3543ac82909a9c65"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "222cfb033f779d5f7a00a46731bec0879c4344248f6e3a7d101618f87caeebaf",
+          "apres": "4659add32b31fd94c0088b4764cd6632ffc80cfba7398179dfbedd1639f37cd0"
+        }
+      ]
     }
   ]
 }

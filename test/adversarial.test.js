@@ -2568,7 +2568,7 @@ describe("CT-9 : TA-44 à TA-50 sur le paquet livré paquets/approbation (étape
       const r = S0.verifierRemise(c.remise, c.context);
       expect({ result: r.result, reason: r.reason }, c.id).to.deep.equal(c.expected);
     }
-    const m5 = await paquetMutant("ta44-sg5", [{ fichier: "src/signatures.mjs", ancien: 'if (adresseDuVote(champs, a.signatures[i]) !== a.approvers[i]) return non("SG-5", "signature_invalide");', nouveau: "if (false) return null;" }]);
+    const m5 = await paquetMutant("ta44-sg5", [{ fichier: "src/signatures.mjs", ancien: 'if (formeDuVote(champs, a.signatures[i], a.approvers[i]) === null) return non("SG-5", "signature_invalide");', nouveau: "if (false) return null;" }]);
     const m6 = await paquetMutant("ta44-sg6", [{ fichier: "src/signatures.mjs", ancien: 'if (!a.approvers.every((x) => jeu.members.includes(x))) return non("SG-6", "approbateur_hors_jeu");', nouveau: "if (false) return null;" }]);
     for (const [m, raison] of [[m5, "signature_invalide"], [m6, "approbateur_hors_jeu"]]) {
       const S1 = await m.importer("src/signatures.mjs");

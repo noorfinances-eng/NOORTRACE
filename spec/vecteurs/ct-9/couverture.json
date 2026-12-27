@@ -10,7 +10,7 @@
     "specs": [
       {
         "file": "spec/CT-1-evenements-et-formats.md",
-        "sha256": "0c7dd0e158a0596f2ea7a24bbc3bd3d1b2ee834247160ac3341358caf38c771e"
+        "sha256": "a657d60beabd69b514e5f47be1e076c27313f839d0ba35403d883e3b0706e57a"
       },
       {
         "file": "spec/CT-2-enregistreur.md",
@@ -52,7 +52,7 @@
     "tests": [
       {
         "file": "test/adversarial.test.js",
-        "sha256": "2ae9873f18424598f46ec1c4bd38b317f02cafed63bc50384a31fbaaeb6860d9"
+        "sha256": "a129045b5168879e87a3ecea4779d4f4cfd86e00738f3ebbddae8302a449a1f4"
       },
       {
         "file": "test/ancrage-cle-retenue.test.js",
@@ -305,6 +305,10 @@
       {
         "file": "test/approbation-contournement-canal-noyau.test.js",
         "sha256": "622cc25f79ba3b4be5996979b8d9bf244cd12e3f7e523739c07a17c41788ebb8"
+      },
+      {
+        "file": "test/approbation-forme-lisible.test.js",
+        "sha256": "d9c249cabb9660b443bd3fa1b06248f133e3308f5c290a5b0035400ce8d5e239"
       },
       {
         "file": "test/approbation-notifications-vecteurs.test.js",
@@ -892,7 +896,7 @@
       },
       {
         "file": "test/journal.test.js",
-        "sha256": "69c950d1aa141f70549b3d96a3212bbf13292cd4e07b0be7cc94bf83631d4243"
+        "sha256": "261dd50baa7f97e0e8e360adc5b90a191dc24a3941f7f0a03168ed3f4ddc2a42"
       },
       {
         "file": "test/lancement-direct.test.js",

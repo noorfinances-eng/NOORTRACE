@@ -12,6 +12,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"math/big"
+	"strconv"
 	"strings"
 
 	"github.com/decred/dcrd/dcrec/secp256k1/v4"
@@ -150,6 +151,24 @@ func MessageEIP191(d [32]byte) [32]byte {
 // octets) en EIP-191 (`personal_sign`), à partir d'une signature `r ‖ s ‖
 // v` de 65 octets, `v` dans {27, 28} et `s` bas (CT-1 §6.3, CT-6 EX-14.2).
 func RecouvrerEIP191(d [32]byte, sig []byte) ([20]byte, error) {
+	return recouvrerMessage(MessageEIP191(d), sig)
+}
+
+// MessageEIP191Texte rend keccak256("\x19Ethereum Signed Message:\n" ‖
+// longueur décimale ‖ texte) : ce que signe un portefeuille à qui l'on passe
+// un texte par `personal_sign`, et qu'il affiche tel quel (CT-1 §6.3, forme
+// lisible).
+func MessageEIP191Texte(texte []byte) [32]byte {
+	return Keccak256([]byte("\x19Ethereum Signed Message:\n"+strconv.Itoa(len(texte))), texte)
+}
+
+// RecouvrerEIP191Texte recouvre l'adresse qui a signé `texte` en EIP-191,
+// avec les mêmes refus que RecouvrerEIP191.
+func RecouvrerEIP191Texte(texte []byte, sig []byte) ([20]byte, error) {
+	return recouvrerMessage(MessageEIP191Texte(texte), sig)
+}
+
+func recouvrerMessage(m [32]byte, sig []byte) ([20]byte, error) {
 	var adresse [20]byte
 	if len(sig) != 65 {
 		return adresse, errors.New("signature EIP-191 de longueur différente de 65 octets")
@@ -162,7 +181,6 @@ func RecouvrerEIP191(d [32]byte, sig []byte) ([20]byte, error) {
 	if s.Cmp(demiOrdreSecp256k1) > 0 {
 		return adresse, ErrSignatureNonCanonique
 	}
-	m := MessageEIP191(d)
 	compacte := make([]byte, 65)
 	compacte[0] = 27 + (v - 27)
 	copy(compacte[1:], sig[:64])

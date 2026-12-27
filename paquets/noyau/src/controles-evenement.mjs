@@ -3,11 +3,12 @@
 
 import { ZERO32, chaineNonVide, decoderHorodatage, estEntierSur, estHex, hexVersOctets, montrer } from "./conventions.mjs";
 import { PROFONDEUR_V0, depasseProfondeur, egaliteJson, formeCanoniqueAbsente, jcs, jcsOctets } from "./json-strict.mjs";
-import { recouvrerAdresseEip191, sha256Hex } from "./hachage.mjs";
+import { sha256Hex } from "./hachage.mjs";
 import {
   condenseApprobation,
   hacherEvenement,
   objetApprobation,
+  recouvrerApprobation,
   referencesEvenement,
   sorteEvenement,
   verifierSignatureEvenement,
@@ -260,8 +261,10 @@ export function controlerEvenement(e, contexte = {}) {
   if (estObjet(e.approval) && Array.isArray(e.approval.signatures) && Array.isArray(e.approval.approvers)) {
     const ecarts9 = [];
     let DA;
+    let objetA;
     try {
-      DA = condenseApprobation(objetApprobation(e));
+      objetA = objetApprobation(e);
+      DA = condenseApprobation(objetA);
     } catch (err) {
       ecarts9.push(`objet signé A incalculable (${err.message})`);
     }
@@ -275,7 +278,8 @@ export function controlerEvenement(e, contexte = {}) {
           ecarts9.push(`signatures[${i}] : 65 octets en hexadécimal minuscule attendus`);
           continue;
         }
-        const { adresse, canonique: canon, raison } = recouvrerAdresseEip191(DA, hexVersOctets(sig));
+        // Deux formes signées valent (CT-1 §6.3) : le texte lisible T_A, ou le condensé D_A.
+        const { adresse, canonique: canon, raison } = recouvrerApprobation(objetA, hexVersOctets(sig), e.approval.approvers[i]);
         if (!canon) ecarts9.push(`signatures[${i}] non canonique : ${raison}`);
         else if (i >= e.approval.approvers.length) ecarts9.push(`signatures[${i}] recouvre ${adresse}, sans approvers[${i}]`);
         else if (adresse !== e.approval.approvers[i]) ecarts9.push(`signatures[${i}] recouvre ${adresse}, approvers[${i}] vaut ${montrer(e.approval.approvers[i])}`);
