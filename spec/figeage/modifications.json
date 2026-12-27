@@ -15412,6 +15412,19 @@
           "apres": "6ad5bedb6cc7177578f20ec901a3ce5797a66b6e32e48756dc42ae283d470b41"
         }
       ]
+    },
+    {
+      "id": "MC-114",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 1er décembre 2026 (constats E-1, E-2, T-1 à T-4) : couverture.json régénéré, les condensés de test/*.test.js changent avec les essais ajoutés ; aucune exigence ne change.",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "ade80b3fabd2ca4aa7fa1ca8c9bf8170f272f5f311363437393e396801c44d56",
+          "apres": "a23635b03ae3fef4164e1016e0227988d0d45ce4d212a5055704d80941cfe7b5"
+        }
+      ]
     }
   ]
 }

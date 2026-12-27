@@ -368,7 +368,7 @@
       },
       {
         "file": "test/attentes-ci.test.js",
-        "sha256": "bfb8b55594a0c905ad8e6846d2cdd1c7be2cf750d0328cdab23c915cfaac1f2d"
+        "sha256": "46f0fab9b4b6ccc41326da236a1d54e460566f5f548bde52ef5be3adf6f61b39"
       },
       {
         "file": "test/banc-client-fictif.test.js",
@@ -508,7 +508,7 @@
       },
       {
         "file": "test/enregistreur-coeur-config.test.js",
-        "sha256": "20e1cdade93d730aca7f4d60546cbdcaf61d266b7c52a1a69cdc9fd5a6cfd5a9"
+        "sha256": "3cf7d9befa0085b08b64e8c8be083f97352a9c6a555b31e014b085ebef7cf1b7"
       },
       {
         "file": "test/enregistreur-coeur-journal.test.js",
@@ -520,7 +520,7 @@
       },
       {
         "file": "test/enregistreur-coeur-reprise.test.js",
-        "sha256": "c7d5ccee5eb31d604c6ff125b73d0f1850b0ddde214789c9051a2e109be32f21"
+        "sha256": "6c4d81f47f5c1e7901f43cb9f527bb2cd04a1e57106e4b4f519df82184ea237e"
       },
       {
         "file": "test/enregistreur-coeur-vecteurs.test.js",
@@ -765,6 +765,10 @@
       {
         "file": "test/enregistreur.test.js",
         "sha256": "e56a16afb728c5cda029c779992f0d44261e8eb453a8ec99dcb806f8203f346c"
+      },
+      {
+        "file": "test/execution-ci.test.js",
+        "sha256": "c5f8d5e2e79ee7bd3dfef82f9f81cda4d640958985aca7f0db65af73a065e154"
       },
       {
         "file": "test/exploitation-console-bibliotheque-chromium.test.js",
