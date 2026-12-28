@@ -15699,10 +15699,38 @@
     },
     {
       "id": "MC-127",
-      "date": "2026-12-27",
+      "date": "2026-12-28",
       "etape": 8,
-      "motif": "Jeux de validateurs post-quantiques (noorchain 2.1), étapes 1 et 2 : double signature secp256k1 et ML-DSA-65 des certificats de commit dans les deux vérificateurs et le composant d'ancrage ; compléments de CT-6 EX-11.7 et EX-11.8 et de CT-8 EX-13.20 et EX-13.21 ; pqPubKeyHex dans les schémas validateurs, ancres-confiance et instance-registre",
+      "motif": "Essais des cas TE-1 et TE-2, de la démonstration lancée et de l'étape 7 corrigés après exécution réelle : signature du texte lisible de la décision (W-4), ligne attendue de la sortie, verdict avec un fichier d'ancres",
       "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9",
+          "apres": "e705d120be9bb188fff6b84419604bf1b5049becb60dd29e550f0fc4798b6d17"
+        }
+      ]
+    },
+    {
+      "id": "MC-128",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique (étapes 1 à 4 b) : double signature du consensus et des transactions de l'enregistreur, image du nœud 7761ee0, membre pq_seed, CP-4 comparé à la transaction intérieure ; spécifications complétées en place",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "c6fa61f92b5e6157d730da4f9ff39abb0cebe000984a886f82a5fa6a0a8faeb1",
+          "apres": "96998fa27891059d804ed320b579c42192eb549d67bf987fc7a249274aa536e6"
+        },
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8",
+          "apres": "7a505ee9608c146dbdac87628b09212f1b2add2f0b877630e68aa9c28115e825"
+        },
+        {
+          "chemin": "spec/CT-5-ancrage.md",
+          "avant": "be1be56ed1bd62c1f0bf0df853fe56019afee53fe5662399425f775333da7620",
+          "apres": "22bb04081c0539f85d0df61623ad7c35f0b66cc9968b73123542aa597dd255fa"
+        },
         {
           "chemin": "spec/CT-6-verificateur.md",
           "avant": "40a924a57cc2ed1d8da0e481afa9c374ef53190067ebfb55f23d1e7e97f596ad",
@@ -15711,12 +15739,17 @@
         {
           "chemin": "spec/CT-8-deploiement-et-exploitation.md",
           "avant": "d25747abb2ad1b88d6eee8a288d32025c67a4685140e222e88f2817432331063",
-          "apres": "ac37492e966aacb0c8ee1a8e9228e70f7d6d865da15a1cd330b9f37c3a734868"
+          "apres": "34d4d6d5f1d0ee11285d0102df158f62fca169a4a3aa10fb93bdd0013daa2c56"
         },
         {
           "chemin": "spec/schemas/ancres-confiance-v0.schema.json",
           "avant": "1ab686a61d7dad8ea8e1d26b69e750e414b19e819f9a3516cb1d7c737c807d04",
           "apres": "10c26cbb9b99d191f51f9668bdd89f16dc035e7d938798f203850c50fc025831"
+        },
+        {
+          "chemin": "spec/schemas/configuration-enregistreur-v0.schema.json",
+          "avant": "e8e1d5fb7eeb8460170fdb1a19fcea9cb172a80ad4d7819347470c9f3ab786d0",
+          "apres": "44680ed301be952f7b13e4107e83addb16ba9112592ae3180a5bc3b701a69c24"
         },
         {
           "chemin": "spec/schemas/instance-registre-v0.schema.json",
@@ -15727,49 +15760,6 @@
           "chemin": "spec/schemas/validateurs-v0.schema.json",
           "avant": "233e7ee41d597119c9319382eacc673f316fe891f8e271cc1032a183972825fd",
           "apres": "aab2d7fccaf9279c7ba82e48a7211f45ac69193708877dcfd96e83e7c6623aa9"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
-          "avant": "59b50f7b26b530e19de72611d4497eba7d42d6d03991ce0a8fbdf04567243da1",
-          "apres": "7d3096a904a1dae47fec1cc9491f862b81f0f3e9f3b42fb1229ddbb401718f04"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9",
-          "apres": "828248ef87a470b98ef5cadcc427dc3cbd4f20370f9bcd884be28f46faf2b755"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-13.md",
-          "avant": "2bf3a09ad278919ce5c074d68f8458714abd5aef5190f51b252458127e625b1a",
-          "apres": "090b8da87b79d80237a4afbd13e5deda6874d0b98cdbb74d8eaba0393f0615a7"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
-          "avant": "ffc9b8ccbcfc114c9884c759035587af6e47fbf70017994ee24abb7a4b8075ac",
-          "apres": "a1cd021923d0dad64ee4dade42b6b8763ef051f56f3067b23d318da75c18ae9f"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
-          "avant": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f",
-          "apres": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd"
-        }
-      ]
-    },
-    {
-      "id": "MC-128",
-      "date": "2026-12-28",
-      "etape": 8,
-      "motif": "Chaîne post-quantique (noorchain 2.1), étape 3 : image du nœud noortrace/noorcore:7761ee0-noortrace (commit 7761ee0 de noorchain-core, Go 1.26.12, correctif 6c3886d0) épinglée dans CT-8 4.3 et dans les vecteurs de conteneurs ; CT-4 section 4 et 10.1 complétées en place (commit et Go construits depuis le 2026-12-28) ; essais de la démonstration et des cas adaptés au jeu de validateurs à double clé et à la signature du texte lisible",
-      "fichiers": [
-        {
-          "chemin": "spec/CT-4-registre.md",
-          "avant": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8",
-          "apres": "00fd30cf6de0e0a3e20a7e2aae11c904c594b06ecdeb1b51e16eedd9130b6da2"
-        },
-        {
-          "chemin": "spec/CT-8-deploiement-et-exploitation.md",
-          "avant": "ac37492e966aacb0c8ee1a8e9228e70f7d6d865da15a1cd330b9f37c3a734868",
-          "apres": "34d4d6d5f1d0ee11285d0102df158f62fca169a4a3aa10fb93bdd0013daa2c56"
         },
         {
           "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.attendu.json",
@@ -15828,79 +15818,28 @@
         },
         {
           "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
-          "avant": "7d3096a904a1dae47fec1cc9491f862b81f0f3e9f3b42fb1229ddbb401718f04",
-          "apres": "61c2c84d02ae4000dc1ce1fc8ff7ae730f335466f06ba469b7c9c27ad1837dd5"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "828248ef87a470b98ef5cadcc427dc3cbd4f20370f9bcd884be28f46faf2b755",
-          "apres": "94d9985c2dc96930a6b046eee5e884db242fb58f4fd2062deb3f1ee0fcdce3c3"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
-          "avant": "a1cd021923d0dad64ee4dade42b6b8763ef051f56f3067b23d318da75c18ae9f",
-          "apres": "126923e0dae6c1be1ddd4a2732ff30f2863a2a2a23ad2e923a1362493d135443"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
-          "avant": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd",
-          "apres": "c5ba2d146013ec27dd83c8ca601d0748335c6d30ebe256c2e547ed6c9ef7f1e9"
-        }
-      ]
-    },
-    {
-      "id": "MC-129",
-      "date": "2026-12-28",
-      "etape": 8,
-      "motif": "Chaîne post-quantique, étape 4 a : essai du module d'enveloppe des transactions (0x4E, registre NOORPQREG) du composant d'ancrage",
-      "fichiers": [
-        {
-          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
-          "avant": "61c2c84d02ae4000dc1ce1fc8ff7ae730f335466f06ba469b7c9c27ad1837dd5",
-          "apres": "5c14f8d8560941972f2647cd54470c80f2d5e6a47d5c28d0d1902c529501670d"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "94d9985c2dc96930a6b046eee5e884db242fb58f4fd2062deb3f1ee0fcdce3c3",
-          "apres": "1e985e7021a54f520ed7d097ddc436b1a5b3e5a1d483c26970976dd8dcc70023"
-        }
-      ]
-    },
-    {
-      "id": "MC-130",
-      "date": "2026-12-28",
-      "etape": 8,
-      "motif": "Chaîne post-quantique, étape 4 (première partie) : seconde signature des transactions de l'enregistreur (enveloppe 0x4E, liaison au registre natif), membre facultatif pq_seed de la clé de chaîne, CP-4 comparé à la transaction intérieure ; CT-2 EX-11.19, CT-4 CP-4 et EX-8.15, CT-5 §9 complétées en place",
-      "fichiers": [
-        {
-          "chemin": "spec/CT-2-enregistreur.md",
-          "avant": "c6fa61f92b5e6157d730da4f9ff39abb0cebe000984a886f82a5fa6a0a8faeb1",
-          "apres": "96998fa27891059d804ed320b579c42192eb549d67bf987fc7a249274aa536e6"
-        },
-        {
-          "chemin": "spec/CT-4-registre.md",
-          "avant": "00fd30cf6de0e0a3e20a7e2aae11c904c594b06ecdeb1b51e16eedd9130b6da2",
-          "apres": "7a505ee9608c146dbdac87628b09212f1b2add2f0b877630e68aa9c28115e825"
-        },
-        {
-          "chemin": "spec/CT-5-ancrage.md",
-          "avant": "be1be56ed1bd62c1f0bf0df853fe56019afee53fe5662399425f775333da7620",
-          "apres": "22bb04081c0539f85d0df61623ad7c35f0b66cc9968b73123542aa597dd255fa"
-        },
-        {
-          "chemin": "spec/schemas/configuration-enregistreur-v0.schema.json",
-          "avant": "e8e1d5fb7eeb8460170fdb1a19fcea9cb172a80ad4d7819347470c9f3ab786d0",
-          "apres": "44680ed301be952f7b13e4107e83addb16ba9112592ae3180a5bc3b701a69c24"
-        },
-        {
-          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
-          "avant": "5c14f8d8560941972f2647cd54470c80f2d5e6a47d5c28d0d1902c529501670d",
+          "avant": "59b50f7b26b530e19de72611d4497eba7d42d6d03991ce0a8fbdf04567243da1",
           "apres": "330d67cb2ace6329422002d22b345416baec1f0a1facc21f1043d9b31b4c3e50"
         },
         {
           "chemin": "spec/vecteurs/ct-9/couverture.json",
-          "avant": "1e985e7021a54f520ed7d097ddc436b1a5b3e5a1d483c26970976dd8dcc70023",
+          "avant": "e705d120be9bb188fff6b84419604bf1b5049becb60dd29e550f0fc4798b6d17",
           "apres": "aee992892fea9536384fef0d42cee3a7f38f56967a846e255e801ae5b2daa2bc"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-13.md",
+          "avant": "2bf3a09ad278919ce5c074d68f8458714abd5aef5190f51b252458127e625b1a",
+          "apres": "090b8da87b79d80237a4afbd13e5deda6874d0b98cdbb74d8eaba0393f0615a7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
+          "avant": "ffc9b8ccbcfc114c9884c759035587af6e47fbf70017994ee24abb7a4b8075ac",
+          "apres": "126923e0dae6c1be1ddd4a2732ff30f2863a2a2a23ad2e923a1362493d135443"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
+          "avant": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f",
+          "apres": "c5ba2d146013ec27dd83c8ca601d0748335c6d30ebe256c2e547ed6c9ef7f1e9"
         }
       ]
     }
