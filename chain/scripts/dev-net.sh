@@ -48,7 +48,10 @@ chain_dir="$(cd -- "$script_dir/.." >/dev/null 2>&1 && pwd)"
 RUNTIME_DIR="${NOORTRACE_RUNTIME_DIR:-$chain_dir/runtime}"
 case "$RUNTIME_DIR" in /*) ;; *) RUNTIME_DIR="$PWD/$RUNTIME_DIR" ;; esac
 BIN="$RUNTIME_DIR/bin/noorcore"
-ALLOC_FILE="$chain_dir/config/alloc-dev.json"
+# NOORTRACE_ALLOC_FILE : autre genèse, pour un réseau jetable à part (avec NOORTRACE_RUNTIME_DIR), par exemple celle
+# où la double signature des transactions est exigée (pqTxRequired, avec NOOR_PQ_TX_REQUIRED=1 dans l'environnement).
+ALLOC_FILE="${NOORTRACE_ALLOC_FILE:-$chain_dir/config/alloc-dev.json}"
+case "$ALLOC_FILE" in /*) ;; *) ALLOC_FILE="$PWD/$ALLOC_FILE" ;; esac
 KEYS_DIR="$RUNTIME_DIR/keys"
 VALIDATORS_FILE="$RUNTIME_DIR/validators.json"
 DATA_DIR="$RUNTIME_DIR/data"

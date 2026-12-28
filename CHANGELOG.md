@@ -21,14 +21,35 @@ is tagged.
   component and reference verifier) now compares the inner transaction.
   Real capture kept as a test fixture
   (`test/fixtures/ancrage-registre/ancre-enveloppee/`). The demonstration
-  recorder uses a public test seed. Open decision for the project owner:
-  the seed is read from a secret reference whatever the custody class of
-  the secp256k1 key (no served custody service signs ML-DSA-65). Not done
-  yet: the onboarding agent, the registry tool, the demonstration actors
-  and contract deployment still send single-signature transactions, so a
-  chain whose policy REQUIRES the envelope is not supported end to end; the
-  envelope signature is not re-verified offline (the sender key lives in
-  chain state).
+  recorder uses a public test seed. Custody of the ML-DSA-65 key: in
+  production it lives in AWS KMS (new member `pq_key`, the ARN of an
+  `ML_DSA_65` key; classes B and C), which signs the FIPS 204 message
+  representative the recorder computes (`EXTERNAL_MU`,
+  `ML_DSA_SHAKE_256`), so the private key never leaves the service; a seed
+  read from a secret (`pq_seed`) is accepted with class D only, which
+  production refuses. An earlier text of this entry said that no custody
+  service signs ML-DSA-65: that was wrong. Known limit: the KMS path is
+  tested against a local service speaking the AWS KMS protocol, not
+  against AWS itself. Second part, same day: every sender now carries the
+  second signature. The onboarding agent and the reference registry tool
+  bind their accounts and envelope their transactions for the senders
+  listed in the file named by `NOORTRACE_GRAINES_PQ` (independent
+  implementations, `scripts/lib/enveloppe-pq.mjs` for the tool; their
+  keys, secp256k1 and ML-DSA-65 alike, are read from files, not from a
+  custody service: known limit). The demonstration actors envelope too,
+  and the demonstration chain now REQUIRES the envelope (genesis
+  `pqTxRequired`, test seeds bound at genesis). Hardhat scripts reach such
+  a chain through `scripts/deploy/pont-enveloppe-pq.mjs` (`NOOR_RPC_URL`);
+  `chain/scripts/dev-net.sh` accepts another genesis
+  (`NOORTRACE_ALLOC_FILE`). Proved on real chains that refuse any
+  single-signature transaction: contract deployment, the TE-4 registry
+  journey with both verifiers, and the whole reference demonstration (12
+  transactions, none bare). Validation now also refuses a class D
+  `next_chain_key` in production, as the specification already said. Not
+  done: `rotate` of a bound post-quantum key is not sent; the envelope
+  signature is not re-verified offline (the sender key lives in chain
+  state); the CT-4, CT-6 and CT-8 reference vectors still come from the
+  October instance.
 - Post-quantum chain, 2026-12-28, third step: the node image and the reference
   demonstration now run on noorchain 2.1. `chain/` builds noorchain-core
   7761ee0 (Go 1.26.12) with the refreshed `noor_getCommitCertificate` patch

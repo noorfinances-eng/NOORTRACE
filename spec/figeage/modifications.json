@@ -15842,6 +15842,39 @@
           "apres": "c5ba2d146013ec27dd83c8ca601d0748335c6d30ebe256c2e547ed6c9ef7f1e9"
         }
       ]
+    },
+    {
+      "id": "MC-129",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique, étape 4 c : clé ML-DSA-65 de la clé de chaîne gardée par AWS KMS (pq_key), graine pq_seed réservée à la classe D hors production ; double signature de l'agent d'inscription, de l'outil de référence et de la démonstration, genèse où elle est exigée ; CT-2 EX-11.19 et CT-4 EX-8.15 complétées en place",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "96998fa27891059d804ed320b579c42192eb549d67bf987fc7a249274aa536e6",
+          "apres": "859866f07bbd2a62ff2c271e3827eb8bc70dc8cce526bee8af7cc1f236b7342e"
+        },
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "7a505ee9608c146dbdac87628b09212f1b2add2f0b877630e68aa9c28115e825",
+          "apres": "9b5e5fd6c57499f6f227c20417a0632260c2c0f99dc701e544959737d0bb9385"
+        },
+        {
+          "chemin": "spec/schemas/configuration-enregistreur-v0.schema.json",
+          "avant": "44680ed301be952f7b13e4107e83addb16ba9112592ae3180a5bc3b701a69c24",
+          "apres": "8b079f14cdc412b481a1a5f6261396251a9d293c0d912dd571e3c88daf09e05c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "330d67cb2ace6329422002d22b345416baec1f0a1facc21f1043d9b31b4c3e50",
+          "apres": "340d0ba3981e53a169741f61d7b64d6ba9697ac2224149c5efeb0fd47959ba99"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "aee992892fea9536384fef0d42cee3a7f38f56967a846e255e801ae5b2daa2bc",
+          "apres": "84ddeb123485a53c1c81e4710c304655c06d801a9add455fd79efeb6cf3383dd"
+        }
+      ]
     }
   ]
 }

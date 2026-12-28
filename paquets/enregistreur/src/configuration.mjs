@@ -308,6 +308,23 @@ export function reglesHorsSchema(c) {
 
   // Chaîne de clé du registre en production (EX-11.19).
   if (prod && c.anchoring?.registry?.chain_key?.class === "D") err("/anchoring/registry/chain_key/class", "classe D refusée en production (EX-11.19)", "D");
+  if (prod && c.anchoring?.registry?.next_chain_key?.class === "D") err("/anchoring/registry/next_chain_key/class", "classe D refusée en production (EX-11.19)", "D");
+
+  // Clé ML-DSA-65 de la seconde signature des transactions (EX-11.19,
+  // complément du 2026-12-28) : gardée par le service (`pq_key`, classes B et
+  // C) ; une graine lue d'un secret (`pq_seed`) n'est admise qu'avec la classe
+  // D et jamais en production, quelle que soit la classe.
+  for (const membre of ["chain_key", "next_chain_key"]) {
+    const ck = c.anchoring?.registry?.[membre];
+    if (!ck || typeof ck !== "object") continue;
+    const ici = `/anchoring/registry/${membre}`;
+    const graine = ck.pq_seed !== null && ck.pq_seed !== undefined;
+    const garde = ck.pq_key !== null && ck.pq_key !== undefined;
+    if (graine && garde) err(`${ici}/pq_seed`, "pq_seed et pq_key sont exclusifs (EX-11.19)", null);
+    if (graine && prod) err(`${ici}/pq_seed`, "graine ML-DSA-65 lue d'un secret refusée en production : la clé se garde dans le service (pq_key, EX-11.19)", null);
+    else if (graine && ck.class !== "D") err(`${ici}/pq_seed`, "graine ML-DSA-65 lue d'un secret : admise avec la classe D seulement ; avec les classes B et C la clé se garde dans le service (pq_key, EX-11.19)", ck.class);
+    if (garde && ck.class !== "B" && ck.class !== "C") err(`${ici}/pq_key`, "clé ML-DSA-65 d'un service de garde : admise avec les classes B et C (EX-11.19)", ck.class);
+  }
 
   // Serveurs stdio en production (EX-3.5, EX-15.4 pas 3) : « un serveur stdio
   // sans user, ou dont user est celui du démon » et « une commande qui n'est

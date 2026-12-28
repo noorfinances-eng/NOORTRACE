@@ -6,8 +6,17 @@
 // `approbateur-demo` (inscription de la clé de l'enregistreur). Aucune clé
 // n'est écrite ici : chaque service passe le signataire qu'il détient.
 
-import { keccak256, utf8, octetsVersHex, hexVersOctets } from "@noortrace/noyau";
-import { ClientRpc, appelLecture, construireTransaction, signerTransaction, decoderUint, decoderBool, FRAIS_NOMINAUX } from "@noortrace/ancrage/registre";
+import { keccak256, sha256, utf8, octetsVersHex, hexVersOctets } from "@noortrace/noyau";
+import { ClientRpc, appelLecture, construireTransaction, signerTransaction, decoderUint, decoderBool, envelopperTransactionPq, FRAIS_NOMINAUX } from "@noortrace/ancrage/registre";
+
+/**
+ * Graine ML-DSA-65 de TEST d'un compte de la démonstration (seconde signature des transactions, noorchain 2.1) :
+ * SHA-256 du libellé public `noortrace/demo/graine-pq/<adresse en minuscules>`. Valeur publique, jamais hors démonstration.
+ * La genèse de `registre-dev` lie à cette graine chaque compte doté ; un service signe avec la même.
+ */
+export function graineDemo(adresse) {
+  return sha256(utf8(`noortrace/demo/graine-pq/${adresse.toLowerCase()}`));
+}
 
 export const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -74,7 +83,8 @@ export async function attendreChaine(client, evmChainId, { delaiMs = 120000, pas
 
 /**
  * Signe et soumet une transaction de type 2 aux frais nominaux (CT-4 EX-4.15) ; rend `{ hash, nonce }` sans attendre
- * le reçu. `nonce` absent : le nonce `pending` de l'expéditeur.
+ * le reçu. `nonce` absent : le nonce `pending` de l'expéditeur. La transaction part sous l'enveloppe `0x4E` à double
+ * signature, la seconde étant celle de `graine` (défaut : `graineDemo` de l'expéditeur) ; `graine: null` l'envoie nue.
  * @param {{client: object, evmChainId: number, signataire: object, to: string|null, data?: Uint8Array, value?: bigint, gasLimit?: bigint, nonce?: bigint}} o
  */
 export async function soumettre(o) {
@@ -84,7 +94,9 @@ export async function soumettre(o) {
     gas_limit: o.gasLimit ?? 3000000n, to: o.to, value: o.value ?? 0n, data: o.data ?? new Uint8Array(0),
   });
   const signee = await signerTransaction(tx, o.signataire);
-  return { hash: await rpc(o.client, "eth_sendRawTransaction", [signee.raw_transaction]), nonce };
+  const graine = o.graine === undefined ? graineDemo(o.signataire.adresse()) : o.graine;
+  const octets = graine === null ? signee.raw_transaction : octetsVersHex(envelopperTransactionPq(hexVersOctets(signee.raw_transaction), graine));
+  return { hash: await rpc(o.client, "eth_sendRawTransaction", [octets]), nonce };
 }
 
 /** Attend le reçu d'une transaction ; lève si le reçu dit un échec (`status` 0x0) ou n'arrive pas dans le délai. */

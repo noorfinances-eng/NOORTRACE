@@ -1423,6 +1423,17 @@
                       "$ref": "#/$defs/secret_reference",
                       "description": "Matière de la clé (classes C et D) ou accès au service qui la détient (classes A et B)."
                     },
+                    "pq_key": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "$ref": "#/$defs/secret_reference"
+                        }
+                      ],
+                      "description": "Membre facultatif, exclusif de pq_seed. Référence de secret qui résout l'ARN d'une clé ML_DSA_65 d'AWS KMS (FIPS 204), au service de service_url : la clé de la seconde signature des transactions de cette clé de chaîne sur une chaîne noorchain 2.1 (enveloppe 0x4E et liaison au registre natif NOORPQREG) est créée dans le service et n'en sort jamais. Admise avec les classes B et C."
+                    },
                     "pq_seed": {
                       "oneOf": [
                         {
@@ -1432,7 +1443,7 @@
                           "$ref": "#/$defs/secret_reference"
                         }
                       ],
-                      "description": "Membre facultatif. Graine ML-DSA-65 (FIPS 204, 32 octets) de la seconde signature des transactions de cette clé sur une chaîne noorchain 2.1 : enveloppe 0x4E et liaison au registre natif NOORPQREG. Absente ou null : transactions à signature simple. Quelle que soit la classe de garde de la clé, cette graine est lue d'une référence de secret : aucun des services de garde des classes A à C servis ne signe en ML-DSA-65."
+                      "description": "Membre facultatif, exclusif de pq_key. Graine ML-DSA-65 (FIPS 204, 32 octets) de la seconde signature des transactions de cette clé sur une chaîne noorchain 2.1, tenue en mémoire par le démon : admise avec la classe D seulement, donc jamais en production. Absente ou null, et sans pq_key : transactions à signature simple."
                     },
                     "service_url": {
                       "oneOf": [
@@ -1483,6 +1494,17 @@
                       "$ref": "#/$defs/secret_reference",
                       "description": "Matière de la clé (classes C et D) ou accès au service qui la détient (classes A et B)."
                     },
+                    "pq_key": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "$ref": "#/$defs/secret_reference"
+                        }
+                      ],
+                      "description": "Membre facultatif, exclusif de pq_seed. Référence de secret qui résout l'ARN d'une clé ML_DSA_65 d'AWS KMS (FIPS 204), au service de service_url : la clé de la seconde signature des transactions de cette clé de chaîne sur une chaîne noorchain 2.1 (enveloppe 0x4E et liaison au registre natif NOORPQREG) est créée dans le service et n'en sort jamais. Admise avec les classes B et C."
+                    },
                     "pq_seed": {
                       "oneOf": [
                         {
@@ -1492,7 +1514,7 @@
                           "$ref": "#/$defs/secret_reference"
                         }
                       ],
-                      "description": "Membre facultatif. Graine ML-DSA-65 (FIPS 204, 32 octets) de la seconde signature des transactions de cette clé sur une chaîne noorchain 2.1 : enveloppe 0x4E et liaison au registre natif NOORPQREG. Absente ou null : transactions à signature simple. Quelle que soit la classe de garde de la clé, cette graine est lue d'une référence de secret : aucun des services de garde des classes A à C servis ne signe en ML-DSA-65."
+                      "description": "Membre facultatif, exclusif de pq_key. Graine ML-DSA-65 (FIPS 204, 32 octets) de la seconde signature des transactions de cette clé sur une chaîne noorchain 2.1, tenue en mémoire par le démon : admise avec la classe D seulement, donc jamais en production. Absente ou null, et sans pq_key : transactions à signature simple."
                     },
                     "service_url": {
                       "oneOf": [

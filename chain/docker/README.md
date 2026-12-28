@@ -145,6 +145,19 @@ l'authentification GitHub).
   `scripts/verify/certificat-commit.mjs --en-ligne` déclare valides les certificats
   des blocs 36, 40 et 67 (trois signataires sur quatre, deux signatures par ligne).
   Les transactions de cet essai portent la seule signature secp256k1 (profil `dev`).
+- Essai réel du même jour, double signature des transactions **exigée** : même
+  binaire, réseau jetable à part (`NOORTRACE_RUNTIME_DIR`), genèse
+  `NOORTRACE_ALLOC_FILE` où chaque compte doté porte `pqPubKey` (graines de test
+  publiques) et `pqTxRequired: true`, nœuds lancés avec `NOOR_PQ_TX_REQUIRED=1`
+  (`noor_pqTxPolicy` rend `required: true`). Sans seconde signature, `npm run
+  deploy:noorcore` est refusé par le nœud (« post-quantum envelope required »).
+  À travers `scripts/deploy/pont-enveloppe-pq.mjs` (`NOOR_RPC_URL`, graines de
+  `NOORTRACE_GRAINES_PQ`), le déploiement et `npm run e2e:noorcore` réussissent,
+  et la transaction du bloc 48 est sous l'enveloppe `0x4E` dans la proposition.
+  Le parcours TE-4 (`scripts/e2e/parcours-registre.mjs`, outil de référence, les
+  deux vérificateurs) réussit sur ce réseau, ses comptes neufs se liant d'abord
+  au registre natif ; la démonstration de référence (`demo/compose.yaml`, genèse
+  exigée de `registre-dev`) aussi : 12 transactions, toutes sous enveloppe.
 
 Les sections datées qui suivent décrivent l'image **précédente**,
 `noortrace/noorcore:618fcef-noortrace` (commit `618fcef…`, Go 1.26.9), telle que

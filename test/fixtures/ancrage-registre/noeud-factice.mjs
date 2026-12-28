@@ -33,7 +33,7 @@ const SELECTEUR_BIND_PQ = octetsVersHex(keccak256(utf8Octets("bind(address,bytes
 const SELECTEUR_KEY_HASH_OF_PQ = octetsVersHex(keccak256(utf8Octets("keyHashOf(address)")).subarray(0, 4));
 
 /** Arguments de `bind(address,bytes,bytes,bytes)` : `{ who, pqPub, secpSig, pqSig }`, ou null si illisibles. */
-function lireLiaisonPq(data) {
+export function lireLiaisonPq(data) {
   try {
     if (octetsVersHex(data.subarray(0, 4)) !== SELECTEUR_BIND_PQ) return null;
     const corps = data.subarray(4);

@@ -15,7 +15,7 @@ import * as R from "@noortrace/ancrage/registre";
 import { LecteurJeu } from "@noortrace/approbation";
 import { Sortie } from "../sortie.mjs";
 import { TenueDossier, etape, referenceTransaction } from "../dossier.mjs";
-import { attendreHauteur, attendreRecu, capturerEtRelire, conclure, envoyer, nonceASigner } from "../envoi.mjs";
+import { attendreHauteur, attendreRecu, capturerEtRelire, conclure, envoyer, nonceASigner, preparerExpediteur } from "../envoi.mjs";
 import * as J from "../jeu.mjs";
 import { lecture, solde } from "../reseau.mjs";
 import { ecrireAtomique, serialiser } from "../donnees.mjs";
@@ -187,6 +187,7 @@ export async function inscrireClient(ctx) {
       }
       // L'adresse CREATE dépend du nonce : il est retenu une fois (recoupement des points et plancher d'EX-8.14 de CT-4),
       // puis imposé à l'envoi, comme le fait l'outil de référence pour le déploiement du jeu.
+      await preparerExpediteur(ctx, sortie, deployeur);
       const n = await nonceASigner(ctx, sortie, deployeur.adresse());
       set = R.adresseCreation(deployeur.adresse(), n);
       // La fiche de contrôle confirmée par le client, pour ce dossier tel qu'il est (complément du 2026-11-25).

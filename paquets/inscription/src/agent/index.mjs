@@ -40,7 +40,7 @@ import { ajouterLigne, chemins, creerRepertoire, ecrireAtomique, JOURNAL_MAX_OCT
 import { clientRpc } from "./reseau.mjs";
 import { lireDossier } from "./dossier.mjs";
 import { FinCommande, Sortie } from "./sortie.mjs";
-import { ErreurReference, referenceDeTravail } from "./cles.mjs";
+import { ErreurReference, grainesPq, referenceDeTravail } from "./cles.mjs";
 import { ConfirmationAbsente, confirmationsPour, ecartPreuveFiche, messageConfirmationAbsente } from "./commandes/base.mjs";
 import { empreinteFiche, nouvelleVersion } from "../commun/fiche-controle.mjs";
 import { fraisInstance } from "../commun/frais.mjs";
@@ -450,6 +450,9 @@ export async function demarrerAgent(source, options = {}) {
         delaiMs: config.delai_s * 1000,
         donnees: D, slug: commande.slug, client: D.client(commande.slug), captures: D.client(commande.slug).captures,
         exploitant: t.exploitant, travailId: t.id,
+        // Seconde signature des transactions (noorchain 2.1) : null sans fichier de graines (`NOORTRACE_GRAINES_PQ`).
+        // Le fichier est lu au premier envoi du travail : un fichier refusé arrête ce travail (`inutilisable`), pas l'agent.
+        grainePq: options.grainePq ?? ((adresse) => ((ctx.sourceGrainesPq ??= grainesPq({ nature: instance.nature }) ?? (() => null))(adresse))),
       };
       try {
         t.sortie = await COMMANDES[commande.commande](ctx, commande);

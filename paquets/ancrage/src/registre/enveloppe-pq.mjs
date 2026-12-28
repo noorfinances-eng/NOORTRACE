@@ -24,8 +24,9 @@
 // `ML-DSA.KeyGen_internal`) ; la clé publique fait 1952 octets, une signature
 // 3309.
 
-import { keccak256 } from "@noortrace/noyau";
+import { keccak256, sha256 } from "@noortrace/noyau";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
+import { shake256 } from "@noble/hashes/sha3.js";
 import { concatener, entierVersOctets, estOctets, hexVersOctets, octetsVersHex, rlpListe, rlpOctets, utf8Octets, ErreurRlp, decoderRlp } from "./octets.mjs";
 import { hachageSigne } from "./encodage.mjs";
 import { TAILLE_CLE_PQ, TAILLE_SIGNATURE_PQ } from "./certificat.mjs";
@@ -57,6 +58,91 @@ function octetsDe(v, quoi) {
 /** Clé publique ML-DSA-65 (1952 octets) de la graine. */
 export function clePubliquePq(graine) {
   return ml_dsa65.keygen(graineDe(graine)).publicKey;
+}
+
+/**
+ * Représentant µ de 64 octets d'un message (FIPS 204, algorithme 2 et §6.2) :
+ * `SHAKE256(tr ‖ 0x00 ‖ |contexte| ‖ contexte ‖ message, 64)`, avec
+ * `tr = SHAKE256(clé publique, 64)`. Un service de garde qui signe « µ
+ * externe » (AWS KMS, `MessageType: EXTERNAL_MU`) reçoit ce représentant : la
+ * signature rendue est celle de ML-DSA.Sign(message, contexte).
+ */
+export function representantMuPq(clePublique, message, contexte = new Uint8Array(0)) {
+  const cle = octetsDe(clePublique, "clé publique");
+  if (cle.length !== TAILLE_CLE_PQ) throw new TypeError(`clé publique post-quantique : ${TAILLE_CLE_PQ} octets attendus`);
+  if (!estOctets(contexte) || contexte.length > 255) throw new TypeError("contexte FIPS 204 : au plus 255 octets");
+  const tr = shake256(cle, { dkLen: 64 });
+  return shake256(concatener(tr, Uint8Array.of(0, contexte.length), contexte, octetsDe(message, "message")), { dkLen: 64 });
+}
+
+/**
+ * Détenteur d'une clé ML-DSA-65 : `clePublique()` (1 952 octets) et
+ * `signer(message, contexte)` (3 309 octets, FIPS 204), qui peut être
+ * asynchrone. La clé privée ne sort pas de l'objet : un coffre la garde
+ * (`SignatairePqKms` de l'enregistreur), ou, hors production, une graine en
+ * mémoire (`SignatairePqGraine`).
+ */
+export class SignatairePq {
+  clePublique() {
+    throw new Error("SignatairePq.clePublique non mise en œuvre");
+  }
+
+  signer(message, contexte) {
+    void message;
+    void contexte;
+    throw new Error("SignatairePq.signer non mise en œuvre");
+  }
+
+  effacer() {}
+}
+
+/** Clé ML-DSA-65 d'une graine de 32 octets tenue en mémoire : développement, démonstration et essais. */
+export class SignatairePqGraine extends SignatairePq {
+  #graine;
+  #publique;
+
+  constructor(graine) {
+    super();
+    this.#graine = Uint8Array.from(graineDe(graine));
+    this.#publique = ml_dsa65.keygen(this.#graine).publicKey;
+  }
+
+  get garde() {
+    return "graine";
+  }
+
+  clePublique() {
+    return this.#publique;
+  }
+
+  signer(message, contexte = new Uint8Array(0)) {
+    if (this.#graine === null) throw new Error("graine post-quantique effacée");
+    return ml_dsa65.sign(octetsDe(message, "message"), ml_dsa65.keygen(this.#graine).secretKey, contexte.length ? { context: contexte } : {});
+  }
+
+  effacer() {
+    this.#graine?.fill(0);
+    this.#graine = null;
+  }
+
+  toJSON() {
+    return { garde: "graine" };
+  }
+}
+
+/** Rend un `SignatairePq` : l'objet lui-même, ou celui d'une graine (octets ou hexadécimal). */
+export function versSignatairePq(x) {
+  return x instanceof SignatairePq ? x : new SignatairePqGraine(x);
+}
+
+/** Enveloppe `0x4E` d'une transaction signée, la seconde signature étant demandée au détenteur de la clé. */
+export async function envelopperTransactionAvecPq(transactionSignee, pq) {
+  const brute = octetsDe(transactionSignee, "transaction signée");
+  if (brute.length < 2) throw new TypeError("transaction signée vide");
+  if (brute[0] === TYPE_ENVELOPPE_PQ) throw new Error("transaction déjà enveloppée");
+  const signature = await versSignatairePq(pq).signer(keccak256(brute), CONTEXTE_ENVELOPPE_PQ);
+  if (!estOctets(signature) || signature.length !== TAILLE_SIGNATURE_PQ) throw new Error(`signature post-quantique : ${TAILLE_SIGNATURE_PQ} octets attendus`);
+  return concatener(Uint8Array.of(TYPE_ENVELOPPE_PQ), rlpListe([rlpOctets(brute), rlpOctets(signature)]));
 }
 
 /** Signature d'enveloppe : ML-DSA-65 du keccak256 de la transaction signée, contexte « noor/v1/pqtx ». */
@@ -114,6 +200,18 @@ export function transactionsInterieuresPq(txsRaw) {
   return { interieures, signatures };
 }
 
+/** Vrai quand `signature` est ML-DSA-65 de `message` sous `contexte` par `clePublique` (FIPS 204). Jamais d'exception. */
+export function verifierSignaturePq(clePublique, message, signature, contexte = new Uint8Array(0)) {
+  try {
+    const cle = octetsDe(clePublique, "clé publique");
+    const sig = octetsDe(signature, "signature");
+    if (cle.length !== TAILLE_CLE_PQ || sig.length !== TAILLE_SIGNATURE_PQ) return false;
+    return ml_dsa65.verify(sig, octetsDe(message, "message"), cle, contexte.length ? { context: contexte } : {}) === true;
+  } catch {
+    return false;
+  }
+}
+
 /** Vrai quand `signature` est celle de la transaction intérieure par `clePublique`. Jamais d'exception. */
 export function verifierEnveloppePq(clePublique, transactionSignee, signature) {
   try {
@@ -141,18 +239,83 @@ const queue = (b) => concatener(mot(b.length), b, new Uint8Array((32 - (b.length
  * clé de chaîne (`adresse()`, `signerCondense(hash32)`) et la graine signent
  * le condensé de liaison. Rend `{ to, data, condense, cle_publique }`.
  */
-export async function appelLiaisonPq({ evmChainId, signataire, graine }) {
+export async function appelLiaisonPq({ evmChainId, signataire, graine = null, pq = null }) {
+  const detenteur = versSignatairePq(pq ?? graine);
   const adresse = signataire.adresse();
-  const cle = clePubliquePq(graine);
+  const cle = detenteur.clePublique();
   const condense = condenseLiaisonPq(evmChainId, adresse, cle);
   const s = await signataire.signerCondense(hachageSigne(condense));
   const secp = concatener(hexVersOctets(s.r, 32), hexVersOctets(s.s, 32), Uint8Array.of(Number(s.v)));
-  const pq = ml_dsa65.sign(condense, ml_dsa65.keygen(graineDe(graine)).secretKey);
-  const q = [queue(cle), queue(secp), queue(pq)];
+  const sigPq = await detenteur.signer(condense, new Uint8Array(0));
+  if (!estOctets(sigPq) || sigPq.length !== TAILLE_SIGNATURE_PQ) throw new Error(`signature post-quantique : ${TAILLE_SIGNATURE_PQ} octets attendus`);
+  const q = [queue(cle), queue(secp), queue(sigPq)];
   const tete = 4 * 32;
   const data = concatener(
     SELECTEUR_BIND, concatener(new Uint8Array(12), hexVersOctets(adresse, 20)),
     mot(tete), mot(tete + q[0].length), mot(tete + q[0].length + q[1].length), ...q,
   );
   return { to: REGISTRE_PQ, data, condense: octetsVersHex(condense), cle_publique: octetsVersHex(cle) };
+}
+
+const SELECTEUR_KEY_HASH_OF = keccak256(utf8Octets("keyHashOf(address)")).subarray(0, 4);
+
+/**
+ * Appel de lecture `keyHashOf(adresse)` au registre natif : `{ to, data }`
+ * pour `eth_call`. Le retour est le keccak256 de la clé liée, ou 32 octets
+ * nuls. `noor_pqKeyOf` n'est pas employé : le nœud y répond sans membre
+ * `result` pour un compte non lié.
+ */
+export function appelCleLieePq(adresse) {
+  return { to: REGISTRE_PQ, data: octetsVersHex(concatener(SELECTEUR_KEY_HASH_OF, new Uint8Array(12), hexVersOctets(adresse, 20))) };
+}
+
+/** Lit le retour de `keyHashOf` : hex32 en minuscules, null sans liaison ; lève si le retour n'a pas 32 octets. */
+export function lireCleLieePq(retour) {
+  if (typeof retour !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(retour)) throw new TypeError("keyHashOf : 32 octets attendus");
+  return /^0x0+$/.test(retour) ? null : retour.toLowerCase();
+}
+
+/** Ce que `keyHashOf` rend pour un compte lié à la clé de cette graine. */
+export function condenseClePq(graine) {
+  return octetsVersHex(keccak256(versSignatairePq(graine).clePublique()));
+}
+
+/**
+ * État de la liaison d'un compte d'après le retour de `keyHashOf` :
+ * `liee` (à la clé de cette graine), `absente`, ou `autre` (une autre clé :
+ * seule `rotate`, sous l'ancienne clé, la change).
+ */
+export function etatLiaisonPq(retour, graine) {
+  const lue = lireCleLieePq(retour);
+  return lue === null ? "absente" : lue === condenseClePq(graine) ? "liee" : "autre";
+}
+
+/**
+ * Source de graines lue d'un document `{ "version": 0, "seeds": { "<adresse>":
+ * "<64 hexadécimaux>" }, "development_label": "<libellé>" | null }` : rend
+ * `(adresse) → Uint8Array(32) | null`. `development_label`, admis seulement
+ * quand `developpement` est vrai, donne à toute adresse absente de `seeds` la
+ * graine de TEST SHA-256(libellé ‖ adresse en minuscules) : valeur publique,
+ * pour la démonstration et les bancs d'essai.
+ */
+export function sourceGrainesPq(document, { developpement = false } = {}) {
+  const d = document;
+  if (d === null || typeof d !== "object" || Array.isArray(d) || d.version !== 0) throw new TypeError("graines post-quantiques : document { version: 0, seeds } attendu");
+  const inconnus = Object.keys(d).filter((k) => !["version", "seeds", "development_label"].includes(k));
+  if (inconnus.length) throw new TypeError(`graines post-quantiques : membre inconnu ${inconnus[0]}`);
+  const seeds = d.seeds ?? {};
+  if (seeds === null || typeof seeds !== "object" || Array.isArray(seeds)) throw new TypeError("graines post-quantiques : seeds doit être un objet");
+  const table = new Map();
+  for (const [adresse, graine] of Object.entries(seeds)) {
+    if (!/^0x[0-9a-f]{40}$/.test(adresse)) throw new TypeError("graines post-quantiques : adresse de 20 octets en hexadécimal minuscule attendue");
+    if (typeof graine !== "string" || !/^[0-9a-f]{64}$/.test(graine)) throw new TypeError(`graines post-quantiques : graine de ${adresse} : 64 hexadécimaux minuscules attendus`);
+    table.set(adresse, hexVersOctets(`0x${graine}`, TAILLE_GRAINE_PQ));
+  }
+  const libelle = d.development_label ?? null;
+  if (libelle !== null && (typeof libelle !== "string" || libelle.length === 0)) throw new TypeError("graines post-quantiques : development_label doit être une chaîne non vide ou null");
+  if (libelle !== null && !developpement) throw new TypeError("graines post-quantiques : development_label n'est admis que sur une instance de développement");
+  return (adresse) => {
+    const a = String(adresse).toLowerCase();
+    return table.get(a) ?? (libelle !== null && /^0x[0-9a-f]{40}$/.test(a) ? sha256(utf8Octets(`${libelle}${a}`)) : null);
+  };
 }

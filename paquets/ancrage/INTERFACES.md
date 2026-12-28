@@ -988,7 +988,15 @@ de l'enregistreur). Ce que l'enregistreur fournit au composant, exactement :
   `anchoring.registry.chain_key` selon sa classe (B : AWS KMS
   `ECC_SECG_P256K1` ; C : enveloppe AWS KMS déchiffrée en mémoire ; D :
   `SignataireChaineFichier` ; étape 7, `INTERFACES.md` de l'enregistreur),
-  adresse confrontée à `chain_key.address` ; `null` sans registre ;
+  adresse confrontée à `chain_key.address` ; `null` sans registre ; son
+  membre `signatairePq` (complément du 2026-12-28, chaîne noorchain 2.1) est
+  le détenteur de la clé ML-DSA-65 de la seconde signature des transactions,
+  ou `null` : `SignatairePqKms` quand `chain_key.pq_key` désigne une clé
+  `ML_DSA_65` d'AWS KMS (classes B et C ; la clé privée ne quitte pas le
+  service, qui signe le représentant µ de FIPS 204 calculé par le démon),
+  `SignatairePqGraine` quand `chain_key.pq_seed` donne une graine (classe D,
+  hors production) ; l'`Envoyeur` le reçoit par son option `signatairePq`
+  (adresse → détenteur), lie la clé au registre natif puis enveloppe ;
   accesseur relu à chaque envoi ; **`contexte.cleChainePour(keyId)`** et
   **`contexte.clesChaine()`** après une rotation (étape 7). **`contexte.instance`** :
   `instanceDepuisManifeste` du fichier `instance-registre.json` lu à côté du

@@ -12,7 +12,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ecrireHorodatage } from "@noortrace/noyau";
+import { ecrireHorodatage, hexVersOctets, octetsVersHex } from "@noortrace/noyau";
 import * as R from "@noortrace/ancrage/registre";
 import { nonce as lireNonce, reessayer, tete } from "./reseau.mjs";
 
@@ -92,6 +92,55 @@ export async function nonceASigner(ctx, sortie, from) {
 }
 
 /**
+ * Seconde signature des transactions (noorchain 2.1 ; CT-4 EX-8.15) : quand
+ * `ctx.grainePq` donne une graine à l'expéditeur, sa liaison au registre natif
+ * est lue (`keyHashOf`) ; absente, l'appel `bind` part sous enveloppe et la
+ * liaison est relue avant de rendre la graine ; une autre clé liée arrête la
+ * commande (`cle_invalide`). Rend la graine, ou null (signature simple).
+ */
+async function grainePourEnvoi(ctx, sortie, cle) {
+  const from = cle.adresse();
+  const graine = typeof ctx.grainePq === "function" ? ctx.grainePq(from) : null;
+  if (graine === null || graine === undefined) return null;
+  const etat = async () => {
+    const r = await ctx.rpc.appelerPremier("eth_call", [R.appelCleLieePq(from), "latest"]);
+    if (r.erreur) sortie.arreter("inutilisable", "noeud_injoignable", null, `lecture du registre post-quantique refusée : ${String(r.erreur.message).slice(0, 512)}`);
+    return R.etatLiaisonPq(r.resultat, graine);
+  };
+  const avant = await etat();
+  if (avant === "liee") return graine;
+  if (avant === "autre") sortie.arreter("refuse", "cle_invalide", null, `${from} est lié au registre post-quantique sous une autre clé ML-DSA-65 que celle de sa graine (CT-4 EX-8.15)`);
+  const liaison = await R.appelLiaisonPq({ evmChainId: ctx.instance.evmChainId, signataire: cle, graine });
+  const n = await nonceASigner(ctx, sortie, from);
+  const signee = await R.signerTransaction(R.construireTransaction({
+    chain_id: ctx.instance.evmChainId, nonce: n, max_priority_fee_per_gas: 1n, max_fee_per_gas: 1n,
+    gas_limit: ctx.instance.fees.gas_limit, to: liaison.to, value: 0n, data: liaison.data,
+  }), cle);
+  const reponses = await ctx.rpc.appelerTous("eth_sendRawTransaction", [octetsSoumis(signee.raw_transaction, graine)]);
+  if (!reponses.some((r) => !r.panne && !r.erreur)) {
+    const refus = reponses.find((r) => r.erreur);
+    if (refus) sortie.arreter("refuse", "transaction_refusee", null, `liaison post-quantique de ${from} : ${refus.point} : ${refus.erreur.code} ${refus.erreur.message}`.slice(0, 1024));
+    sortie.arreter("inutilisable", "noeud_injoignable", null, `liaison post-quantique de ${from} : aucun point n'a reçu la transaction`);
+  }
+  const recu = await attendreRecu(ctx, signee.transaction_hash);
+  if (!recu) sortie.arreter("incertain", "recu_absent", null, `liaison post-quantique de ${from} : aucun reçu pour ${signee.transaction_hash} ; relancer la commande`);
+  if (recu.resultat.status !== "0x1") sortie.arreter("refuse", "transaction_annulee", null, `liaison post-quantique de ${from} : transaction ${signee.transaction_hash} annulée`);
+  // Le reçu peut venir d'un point en avance sur celui qui sert la lecture.
+  const debut = ctx.horloge.monotone();
+  while ((await etat()) !== "liee") {
+    if (ctx.horloge.monotone() - debut >= ctx.delaiMs) sortie.arreter("incertain", "recu_absent", null, `liaison post-quantique de ${from} incluse (${signee.transaction_hash}) mais non relue au registre ; relancer la commande`);
+    await ctx.attendre(100);
+  }
+  ctx.consigner("liaison_post_quantique", { address: from, transaction_hash: signee.transaction_hash });
+  return graine;
+}
+
+/** Octets soumis au nœud : la transaction signée, sous l'enveloppe 0x4E quand l'expéditeur a une graine. */
+function octetsSoumis(rawTransaction, graine) {
+  return graine ? octetsVersHex(R.envelopperTransactionPq(hexVersOctets(rawTransaction), graine)) : rawTransaction;
+}
+
+/**
  * Envoie une transaction et la conduit jusqu'à sa capture. Paramètres :
  * `sortie` ; `tenue` et `etape` (le dossier et l'étape suivie, ou null) ;
  * `cle` (signataire) ; `objet` (`appel`, `deploiement`,
@@ -106,6 +155,9 @@ export async function nonceASigner(ctx, sortie, from) {
 export async function envoyer(ctx, sortie, p) {
   const { instance, rpc } = ctx;
   const from = p.cle.adresse();
+  // Liaison post-quantique d'abord : elle consomme un nonce quand elle est envoyée. Un nonce déjà retenu (`p.nonce`,
+  // déploiement) suppose l'expéditeur déjà lié : `preparerExpediteur` s'appelle avant `nonceASigner`.
+  const graine = await grainePourEnvoi(ctx, sortie, p.cle);
   // `p.nonce` : nonce déjà retenu par `nonceASigner` (déploiement : l'adresse CREATE en dépend) ; sinon retenu ici.
   const n = p.nonce ?? (await nonceASigner(ctx, sortie, from));
   const value = p.value ?? 0n;
@@ -134,7 +186,7 @@ export async function envoyer(ctx, sortie, p) {
   if (p.tenue && p.etape) {
     await p.tenue.passer(p.etape, { state: "envoyee", transaction_hash: envoi.transaction_hash, block_number: null, block_hash: null, capture: null, error: null, ...(p.contratCree ? { contract: p.contratCree } : {}) });
   }
-  const reponses = await rpc.appelerTous("eth_sendRawTransaction", [envoi.raw_transaction]);
+  const reponses = await rpc.appelerTous("eth_sendRawTransaction", [octetsSoumis(envoi.raw_transaction, graine)]);
   const acceptes = reponses.filter((r) => !r.panne && !r.erreur);
   if (acceptes.length === 0) {
     ecrireIssue(ctx.captures, { version: 0, transaction_hash: envoi.transaction_hash, state: "ecartee", recorded_at: ecrireHorodatage(ctx.horloge.murale()) });
@@ -234,4 +286,13 @@ export async function capturerEtRelire(ctx, sortie, p) {
     index: c.index,
     retention: await retention(ctx, ctx.captures, c.index),
   };
+}
+
+/**
+ * À appeler avant `nonceASigner` quand le nonce est retenu hors d'`envoyer`
+ * (déploiement, dont l'adresse créée dépend du nonce) : lie l'expéditeur au
+ * registre post-quantique s'il a une graine et ne l'est pas encore.
+ */
+export async function preparerExpediteur(ctx, sortie, cle) {
+  await grainePourEnvoi(ctx, sortie, cle);
 }

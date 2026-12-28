@@ -28,8 +28,9 @@ import { spawn } from "node:child_process";
 import { createECDH, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
-import { SignataireChaineFichier, adresseCreation } from "@noortrace/ancrage/registre";
-import { attendreChaine, clientRpc, rpc, soumettre, attendreRecu, aDuCode, jeuDe, seuilDe, estMembre, selecteur, motAdresse, motEntier, concatener, hexVersOctets } from "../demo-commun/chaine.mjs";
+import { octetsVersHex } from "@noortrace/noyau";
+import { SignataireChaineFichier, adresseCreation, clePubliquePq } from "@noortrace/ancrage/registre";
+import { attendreChaine, clientRpc, rpc, soumettre, attendreRecu, aDuCode, jeuDe, seuilDe, estMembre, selecteur, motAdresse, motEntier, concatener, hexVersOctets, graineDemo } from "../demo-commun/chaine.mjs";
 
 /** Identité de l'instance de développement (CT-4 §10 : 2124 est réservé au développement). */
 export const BFT_CHAIN_ID = "noortrace-2124-dev";
@@ -104,8 +105,18 @@ function journal(evenement, donnees = {}) {
   process.stdout.write(`${JSON.stringify({ ts: new Date().toISOString(), service: "registre-dev", event: evenement, ...donnees })}\n`);
 }
 
-function lancerValidateurs({ binaire, donnees, genese, ecoute }) {
+/**
+ * Genèse de la démonstration : celle de `chain/config/alloc-dev.json`, où chaque compte doté reçoit la clé ML-DSA-65
+ * de sa graine de test (`graineDemo`) et où la politique EXIGE l'enveloppe à double signature (`pqTxRequired`).
+ */
+export function geneseDemo(base) {
+  return { ...base, alloc: base.alloc.map((e) => ({ ...e, pqPubKey: octetsVersHex(clePubliquePq(graineDemo(e.address))) })), pqTxRequired: true };
+}
+
+function lancerValidateurs({ binaire, donnees, genese: geneseBase, ecoute }) {
   fs.mkdirSync(path.join(donnees, "cles"), { recursive: true, mode: 0o700 });
+  const genese = path.join(donnees, "genese-demo.json");
+  fs.writeFileSync(genese, `${JSON.stringify(geneseDemo(JSON.parse(fs.readFileSync(geneseBase, "utf8"))), null, 2)}\n`);
   fs.writeFileSync(path.join(donnees, "validators.json"), `${JSON.stringify({ validators: jeuValidateurs() }, null, 2)}\n`);
   const p2p = (i) => `127.0.0.1:${30302 + i}`;
   const enfants = [];
@@ -134,7 +145,8 @@ function lancerValidateurs({ binaire, donnees, genese, ecoute }) {
     fs.mkdirSync(path.join(donnees, `node${i}`), { recursive: true });
     const sortie = fs.openSync(path.join(donnees, `node${i}.log`), "a");
     // Aucune règle d'émission ne vient de l'environnement : la genèse déclare une chaîne sans émission.
-    const p = spawn(binaire, args, { stdio: ["ignore", sortie, sortie], env: { PATH: process.env.PATH ?? "" } });
+    // Seule la politique d'enveloppe est donnée : elle doit égaler celle que la genèse déclare (`pqTxRequired`).
+    const p = spawn(binaire, args, { stdio: ["ignore", sortie, sortie], env: { PATH: process.env.PATH ?? "", NOOR_PQ_TX_REQUIRED: "1" } });
     p.on("exit", (code, signal) => {
       journal("validateur_arrete", { validateur: `v${i}`, code, signal });
       if (!arret) terminer(1);

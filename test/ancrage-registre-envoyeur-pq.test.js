@@ -44,7 +44,7 @@ const hex = (o) => "0x" + Buffer.from(o).toString("hex");
 
 const REPERTOIRES = [];
 
-function contexte({ grainePq = () => null, repertoire = null, noeud = null } = {}) {
+function contexte({ signatairePq = () => null, repertoire = null, noeud = null } = {}) {
   const n = noeud ?? new NoeudFactice({ validateurs: validateursEssai(CONSTANTES), points: POINTS, contrats: CONTRATS });
   const rpc = new R.ClientRpc({ points: POINTS, transport: n.transport(), identifiants: Object.fromEntries(POINTS.map((p, k) => [p, `v${k + 1}`])) });
   const rep = repertoire ?? fs.mkdtempSync(path.join(os.tmpdir(), "ancrage-registre-envoyeur-"));
@@ -55,7 +55,7 @@ function contexte({ grainePq = () => null, repertoire = null, noeud = null } = {
   const jeux = { validators: validateursEssai(CONSTANTES).validators, source: "jeu d'essai de CT-4 annexe A.2" };
   const instance = { evmChainId: 2124, bftChainId: "noortrace-2124-dev", contrats: CONTRATS, fees: { gas_limit: 3000000, gas_limit_max: 16777216 }, jeux };
   const journal = [];
-  const envoyeur = new R.Envoyeur({ rpc, repertoireEnvois: rep, instance, horloge, attendre, delais: { recuMs: 2000, sondageMs: 500 }, journal: (niveau, evenement, champs) => journal.push({ niveau, evenement, champs }), grainePq });
+  const envoyeur = new R.Envoyeur({ rpc, repertoireEnvois: rep, instance, horloge, attendre, delais: { recuMs: 2000, sondageMs: 500 }, journal: (niveau, evenement, champs) => journal.push({ niveau, evenement, champs }), signatairePq });
   if (!noeud) {
     n.approvisionner(CLE_CHAINE.adresse(), 4719000000n);
     n.inscrire({ orgId: ORG, chainKey: CLE_CHAINE.adresse(), ed25519PubKey: ED25519_01, journalId: JOURNAL });
@@ -79,12 +79,12 @@ describe("ancrage, registre : Envoyeur sur une chaîne à double signature des t
     const r = await ancrer(c);
     expect(r.type, JSON.stringify(r)).to.equal("inclusion_registre");
     expect(types(c)).to.deep.equal(["0x02"]);
-    expect(c.envoyeur.aGrainePq(ADRESSE)).to.equal(false);
+    expect(c.envoyeur.aSignatairePq(ADRESSE)).to.equal(false);
     expect(c.noeud.clesPq.size).to.equal(0);
   });
 
   it("avec une graine, clé non liée : l'appel bind part d'abord sous enveloppe, la clé est relue au registre, puis l'ancre part sous enveloppe ; le fichier d'envoi et le hachage restent ceux de la transaction intérieure ; la capture réussit", async function () {
-    const c = contexte({ grainePq: graineDeLaCle });
+    const c = contexte({ signatairePq: graineDeLaCle });
     const r = await ancrer(c);
     expect(r.type, JSON.stringify(r)).to.equal("inclusion_registre");
     expect(types(c)).to.deep.equal(["0x4e", "0x4e"]);
@@ -109,18 +109,18 @@ describe("ancrage, registre : Envoyeur sur une chaîne à double signature des t
   });
 
   it("clé déjà liée à cette graine : aucune liaison envoyée ; après un redémarrage (nouvelle instance, même répertoire) les envois partent encore sous enveloppe", async function () {
-    const c = contexte({ grainePq: graineDeLaCle });
+    const c = contexte({ signatairePq: graineDeLaCle });
     c.noeud.clesPq.set(ADRESSE, R.clePubliquePq(GRAINE));
     expect((await ancrer(c)).type).to.equal("inclusion_registre");
     expect(types(c)).to.deep.equal(["0x4e"]);
     expect(c.journal.some((l) => l.evenement === "registry_pq_bound")).to.equal(false);
-    const c2 = contexte({ grainePq: graineDeLaCle, repertoire: c.repertoire, noeud: c.noeud });
+    const c2 = contexte({ signatairePq: graineDeLaCle, repertoire: c.repertoire, noeud: c.noeud });
     expect((await ancrer(c2, K3)).type).to.equal("inclusion_registre");
     expect(types(c)).to.deep.equal(["0x4e", "0x4e"]);
   });
 
   it("clé liée à une AUTRE clé post-quantique : cle_invalide avant tout envoi (défaut de configuration, CT-5 §9), rien n'est soumis ni écrit", async function () {
-    const c = contexte({ grainePq: graineDeLaCle });
+    const c = contexte({ signatairePq: graineDeLaCle });
     c.noeud.clesPq.set(ADRESSE, R.clePubliquePq(AUTRE_GRAINE));
     const r = await ancrer(c);
     expect(r.type).to.equal("echec_registre");
@@ -137,7 +137,7 @@ describe("ancrage, registre : Envoyeur sur une chaîne à double signature des t
     const r = await ancrer(nue);
     expect(r.type).to.equal("echec_registre");
     expect(r.data.code).to.equal("transaction_refusee");
-    const c = contexte({ grainePq: graineDeLaCle });
+    const c = contexte({ signatairePq: graineDeLaCle });
     c.noeud.pqExige = true;
     expect((await ancrer(c)).type).to.equal("inclusion_registre");
     expect(types(c)).to.deep.equal(["0x4e", "0x4e"]);
@@ -155,11 +155,11 @@ describe("ancrage, registre : Envoyeur sur une chaîne à double signature des t
     expect(envoyer(R.envelopperTransactionPq(brute, GRAINE)).result).to.equal(tx.transaction_hash);
   });
 
-  it("declarerGrainePq et le constructeur refusent une graine ou une source mal formée", function () {
+  it("declarerSignatairePq et le constructeur refusent une graine ou une source mal formée", function () {
     const c = contexte();
-    expect(() => c.envoyeur.declarerGrainePq(ADRESSE, new Uint8Array(31))).to.throw(TypeError);
-    expect(() => c.envoyeur.declarerGrainePq("0x1234", GRAINE)).to.throw(TypeError);
-    expect(() => new R.Envoyeur({ rpc: {}, repertoireEnvois: c.repertoire, instance: {}, horloge: {}, attendre: () => {}, grainePq: "graine" })).to.throw(TypeError);
+    expect(() => c.envoyeur.declarerSignatairePq(ADRESSE, new Uint8Array(31))).to.throw(TypeError);
+    expect(() => c.envoyeur.declarerSignatairePq("0x1234", GRAINE)).to.throw(TypeError);
+    expect(() => new R.Envoyeur({ rpc: {}, repertoireEnvois: c.repertoire, instance: {}, horloge: {}, attendre: () => {}, signatairePq: "graine" })).to.throw(TypeError);
   });
 });
 

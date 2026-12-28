@@ -77,6 +77,7 @@ import { chargerJeuValidateurs, hachageJeuValidateurs } from "../lib/certificat-
 import { cleEd25519DepuisGraine, construireManifeste, egalJSON, hachageManifeste, sha256, signerManifeste, validerSchema } from "../lib/journal.mjs";
 import { verifierControle8 } from "../lib/registre.mjs";
 import { lireJeu } from "../lib/approbation.mjs";
+import * as PQ from "../lib/enveloppe-pq.mjs";
 
 const RACINE = fileURLToPath(new URL("../../", import.meta.url));
 const MNEMONIQUE_TEST = "test test test test test test test test test test test junk";
@@ -1088,6 +1089,91 @@ async function nonceASigner(client, from, repertoire) {
   return plancher;
 }
 
+let sourceGrainesPq; // undefined : pas encore lue ; null : aucune (signature simple)
+
+/**
+ * Graine ML-DSA-65 de la seconde signature des transactions d'un expéditeur
+ * (noorchain 2.1 ; CT-4 EX-8.15), ou null : lue du fichier que désigne la
+ * variable NOORTRACE_GRAINES_PQ, lisible de son seul propriétaire, de forme
+ * `{ "version": 0, "seeds": { "<adresse>": "<64 hexadécimaux>" },
+ * "development_label": … }` (scripts/lib/enveloppe-pq.mjs). Variable
+ * absente : les transactions partent à signature simple.
+ */
+function grainePq(instance, adresse) {
+  if (sourceGrainesPq === undefined) {
+    const f = process.env.NOORTRACE_GRAINES_PQ;
+    if (typeof f !== "string" || f.length === 0) sourceGrainesPq = null;
+    else {
+      const st = fs.statSync(f, { throwIfNoEntry: false });
+      if (!st || !st.isFile()) throw new Arret("entree_illisible", null, `NOORTRACE_GRAINES_PQ : ${f} absent`);
+      if (process.platform !== "win32" && (st.mode & 0o077) !== 0) throw new Arret("entree_illisible", null, `NOORTRACE_GRAINES_PQ : ${f} lisible par d'autres que son propriétaire ; chmod 600`);
+      try {
+        sourceGrainesPq = PQ.lireGraines(JSON.parse(fs.readFileSync(f, "utf8")), { developpement: instance.manifeste.nature === "developpement" });
+      } catch (err) {
+        throw new Arret("entree_illisible", null, `NOORTRACE_GRAINES_PQ : ${err instanceof SyntaxError ? "JSON illisible" : err.message}`);
+      }
+    }
+  }
+  return sourceGrainesPq === null ? null : sourceGrainesPq(adresse);
+}
+
+/** Octets soumis au nœud : la transaction signée, sous l'enveloppe 0x4E quand l'expéditeur a une graine. */
+function octetsSoumis(instance, envoi) {
+  const graine = grainePq(instance, envoi.from);
+  return graine ? PQ.envelopperTransaction(envoi.raw_transaction, graine) : envoi.raw_transaction;
+}
+
+/**
+ * Liaison de l'expéditeur au registre natif post-quantique, avant son premier
+ * envoi (et avant tout calcul de nonce : la liaison en consomme un). Sans
+ * graine : rien. Liaison présente sous la clé de la graine : rien. Sous une
+ * autre clé : arrêt `cle_invalide`. Absente : l'appel `bind` part sous
+ * enveloppe, son reçu est attendu et la liaison relue.
+ */
+async function assurerLiaisonPq(ctx, { instance, client, cle, delai }) {
+  const from = adresseCle(cle);
+  const graine = grainePq(instance, from);
+  if (graine === null) return;
+  const etat = async () => PQ.etatLiaison(await client.appel("eth_call", [PQ.appelCleLiee(from), "latest"]), graine);
+  const avant = await etat();
+  if (avant === "liee") return;
+  if (avant === "autre") throw new Arret("cle_invalide", null, `${from} est lié au registre post-quantique sous une autre clé ML-DSA-65 que celle de sa graine (CT-4 EX-8.15)`);
+  const m = instance.manifeste;
+  const liaison = PQ.appelLiaison({ evmChainId: m.evm_chain_id, adresse: from, clePrivee: cle.privateKey, graine });
+  const prix = BigInt(m.fees.max_fee_per_gas_wei);
+  const signee = C.signerTransaction({ chain_id: m.evm_chain_id, nonce: await nonceDesPoints(client, from), max_priority_fee_per_gas: prix, max_fee_per_gas: prix, gas_limit: m.fees.gas_limit, to: liaison.to, value: 0n, data: liaison.data }, cle.privateKey);
+  const erreurs = [];
+  let acceptee = 0;
+  for (const url of client.urls) {
+    try {
+      await client.appel("eth_sendRawTransaction", [PQ.envelopperTransaction(signee.raw_transaction, graine)], { url });
+      acceptee++;
+    } catch (err) {
+      if (err instanceof ErreurRPC && /already known|known transaction/i.test(err.message)) acceptee++;
+      else erreurs.push(err.message);
+    }
+  }
+  if (acceptee === 0) throw new Arret("transaction_refusee", null, `liaison post-quantique de ${from} refusée par tous les points : ${erreurs.join(" ; ")}`, { result: "refuse" });
+  const limite = Date.now() + delai * 1000;
+  let recu = null;
+  while (Date.now() < limite && !recu) {
+    try {
+      recu = await client.appel("eth_getTransactionReceipt", [signee.transaction_hash]);
+    } catch (err) {
+      if (!(err instanceof ErreurRPC)) throw err;
+    }
+    if (!recu) await new Promise((r) => setTimeout(r, 100));
+  }
+  if (!recu) throw new Arret("recu_absent", null, `liaison post-quantique de ${from} : aucun reçu pour ${signee.transaction_hash} en ${delai} s ; relancer la commande`, { result: "incertain" });
+  if (recu.status !== "0x1") throw new Arret("transaction_annulee", null, `liaison post-quantique de ${from} : transaction ${signee.transaction_hash} annulée`);
+  // Le reçu peut venir d'un point en avance sur celui qui sert la lecture.
+  while ((await etat()) !== "liee") {
+    if (Date.now() >= limite) throw new Arret("recu_absent", null, `liaison post-quantique de ${from} incluse (${signee.transaction_hash}) mais non relue au registre ; relancer la commande`, { result: "incertain" });
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  ctx.log(`liaison post-quantique de ${from} incluse (${signee.transaction_hash})`);
+}
+
 /** Écrit issue-<hachage>.json (#/$defs/issue) ; un fichier présent n'est réécrit qu'avec `remplacer`. */
 function ecrireIssue(repertoire, transactionHash, issue, { remplacer = false } = {}) {
   const f = path.join(repertoire, `issue-${transactionHash}.json`);
@@ -1125,6 +1211,8 @@ async function verifierExpediteur(ctx, { client, instance, from, value = 0n, rep
 async function envoyer(ctx, { instance, client, cle, appel, repertoire, sansCapture, delai, remplace = null, nonceImpose = null }) {
   const m = instance.manifeste;
   const from = adresseCle(cle);
+  // Liaison post-quantique d'abord : elle consomme un nonce. Un nonce imposé suppose l'expéditeur déjà lié.
+  await assurerLiaisonPq(ctx, { instance, client, cle, delai });
   const nonce = nonceImpose ?? (await nonceASigner(client, from, repertoire));
   const prix = remplace !== null ? C.fraisRemplacement(remplace.prix) : BigInt(m.fees.max_fee_per_gas_wei);
   const champs = { chain_id: m.evm_chain_id, nonce, max_priority_fee_per_gas: prix, max_fee_per_gas: prix, gas_limit: m.fees.gas_limit, to: appel.objet === "deploiement" ? null : appel.to, value: appel.value ?? 0n, data: appel.data };
@@ -1165,9 +1253,10 @@ async function attendreEtCapturer(ctx, { instance, client, envoi, fEnvoi, appel,
   if (soumettre) {
     const erreurs = [];
     let acceptee = 0;
+    const soumis = octetsSoumis(instance, envoi);
     for (const url of client.urls) {
       try {
-        await client.appel("eth_sendRawTransaction", [envoi.raw_transaction], { url });
+        await client.appel("eth_sendRawTransaction", [soumis], { url });
         acceptee++;
       } catch (err) {
         // « already known » : la copie y est déjà ; « nonce too low » : le nonce est consommé, l'issue se lit dans les reçus (EX-8.16).
@@ -1768,6 +1857,7 @@ async function inscrireClientDossier(ctx) {
   if (setAdresse === null) {
     await verifierExpediteur(ctx, { client, instance, from: adresseCle(dep), repertoire: rep });
     // L'adresse CREATE dépend du nonce : il est retenu une fois, plancher compris (EX-8.14), et imposé à l'envoi.
+    await assurerLiaisonPq(ctx, { instance, client, cle: dep, delai });
     const nonce = await nonceASigner(client, adresseCle(dep), rep);
     const attendue = C.adresseCreation(adresseCle(dep), nonce);
     const r = await envoyer(ctx, {

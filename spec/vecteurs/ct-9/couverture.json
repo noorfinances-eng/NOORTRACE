@@ -14,7 +14,7 @@
       },
       {
         "file": "spec/CT-2-enregistreur.md",
-        "sha256": "96998fa27891059d804ed320b579c42192eb549d67bf987fc7a249274aa536e6"
+        "sha256": "859866f07bbd2a62ff2c271e3827eb8bc70dc8cce526bee8af7cc1f236b7342e"
       },
       {
         "file": "spec/CT-3-approbations.md",
@@ -22,7 +22,7 @@
       },
       {
         "file": "spec/CT-4-registre.md",
-        "sha256": "7a505ee9608c146dbdac87628b09212f1b2add2f0b877630e68aa9c28115e825"
+        "sha256": "9b5e5fd6c57499f6f227c20417a0632260c2c0f99dc701e544959737d0bb9385"
       },
       {
         "file": "spec/CT-5-ancrage.md",
@@ -188,7 +188,7 @@
       },
       {
         "file": "test/ancrage-registre-envoyeur-pq.test.js",
-        "sha256": "571918135cede505a6da27468d54e128a15257376295c72d41f6436855a7e3f5"
+        "sha256": "98b5360c67d2762a6d72cca10df44f32c1c99f7208afa23f66e6d700d14df871"
       },
       {
         "file": "test/ancrage-registre-envoyeur.test.js",
@@ -504,7 +504,11 @@
       },
       {
         "file": "test/enregistreur-cle-chaine-etape7.test.js",
-        "sha256": "dacd50224447506ce2e93745f4d990a6e7934d2b7bd425ff11307b31171c6ad2"
+        "sha256": "aa97dc32cf04c59b7e6507d9acc5df18a0d7a66ead7814cb2e1f4ef535716dde"
+      },
+      {
+        "file": "test/enregistreur-cle-chaine-pq-kms.test.js",
+        "sha256": "78aefe85a6e82a0f1df43c5d5169a4bd55ea5d62d177d6190b8b0c586490ad4b"
       },
       {
         "file": "test/enregistreur-coeur-annexe-a.test.js",
@@ -861,6 +865,10 @@
       {
         "file": "test/inscription-agent-nonce-plancher.test.js",
         "sha256": "e316a808fe454ad1cbb8187a899ffe893b4cf44fb8f6630d8d29e899b7969913"
+      },
+      {
+        "file": "test/inscription-agent-pq.test.js",
+        "sha256": "205e188e82e0a9188880afc46a37c0fa6cd0770c7381679a619975fd171bbcbe"
       },
       {
         "file": "test/inscription-agent.test.js",

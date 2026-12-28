@@ -383,9 +383,9 @@ export class ComposantAncrage {
       this.envoyeur = new Envoyeur({
         rpc, repertoireEnvois: r.repertoireEnvois, instance, horloge: this.horloge, attendre: (ms) => this.#attendre(ms), delais: r.delais ?? {},
         journal: (niveau, evenement, champs) => this.#consignerRegistre(niveau, evenement, champs),
-        // Seconde signature des transactions (noorchain 2.1) : la graine est celle que porte la clé de chaîne du contexte
-        // (`grainePq`, 32 octets), relue à chaque demande parce que le démon bascule ses clés ; aucune graine, signature simple.
-        grainePq: r.grainePq ?? ((adresse) => this.#clesChaineDuContexte().find((c) => c.adresse().toLowerCase() === adresse)?.grainePq ?? null),
+        // Seconde signature des transactions (noorchain 2.1) : le détenteur de la clé ML-DSA-65 est celui que porte la clé de
+        // chaîne du contexte (`signatairePq`), relu à chaque demande parce que le démon bascule ses clés ; aucun, signature simple.
+        signatairePq: r.signatairePq ?? ((adresse) => this.#clesChaineDuContexte().find((c) => c.adresse().toLowerCase() === adresse)?.signatairePq ?? null),
       });
     }
     if (this.envoyeur && !this.contexte.cleChaine) throw new TypeError("contexte.cleChaine (SignataireChaine) attendu avec un registre");
