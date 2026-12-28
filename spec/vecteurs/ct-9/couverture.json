@@ -384,7 +384,7 @@
       },
       {
         "file": "test/cas-demonstration-composition.test.js",
-        "sha256": "22782f2e8e69ca5acae580c753277d2cde8908d17b7d69c65cc067dcbbdc5523"
+        "sha256": "c28e604372543613e965e60c2081fd92ea77a4806d167f72e9627dc8a3c9f4b9"
       },
       {
         "file": "test/cas-demonstration.test.js",
@@ -428,7 +428,7 @@
       },
       {
         "file": "test/demonstration-composition.test.js",
-        "sha256": "86b392f74542d920fcd4808722a2ace2ead66b9333f1a2debc874e16070705ee"
+        "sha256": "c1ab0b880b77416623fb2a5d51338f1ed9dd4ac83c71d4352a138bac241ce3f8"
       },
       {
         "file": "test/demonstration.test.js",
@@ -492,7 +492,7 @@
       },
       {
         "file": "test/enregistreur-cle-chaine-etape7-reseau.test.js",
-        "sha256": "4c2e9c83ba5e2bf13c6f1df1b644968bf71e490aed5fc351d705790176ac76d3"
+        "sha256": "4ff3bcea508e8130dcdffb8ed6a238b2472cc6ad8203be8f4e5734623b27f674"
       },
       {
         "file": "test/enregistreur-cle-chaine-etape7.test.js",

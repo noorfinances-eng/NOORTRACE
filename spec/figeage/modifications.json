@@ -15696,6 +15696,19 @@
           "apres": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9"
         }
       ]
+    },
+    {
+      "id": "MC-127",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Essais des cas TE-1 et TE-2, de la démonstration lancée et de l'étape 7 corrigés après exécution réelle : signature du texte lisible de la décision (W-4), ligne attendue de la sortie, verdict avec un fichier d'ancres",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9",
+          "apres": "e705d120be9bb188fff6b84419604bf1b5049becb60dd29e550f0fc4798b6d17"
+        }
+      ]
     }
   ]
 }
