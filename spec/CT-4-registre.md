@@ -899,8 +899,8 @@ proposition (section 14).
 | Élément | Valeur | Source |
 |---|---|---|
 | Dépôt | `https://github.com/noorfinances-eng/noorchain-core` (privé) | `chain/README.md:23`, `chain/docker/README.md:70-73` |
-| Commit | `618fcef8805ef5b4cb9291a3dd97be710e489297` | `chain/scripts/build-noorcore.sh:32` |
-| Go | 1.26.9, imposé par le `go.mod` de noorchain-core | `chain/README.md:51-53` ; R1-F65 |
+| Commit | `618fcef8805ef5b4cb9291a3dd97be710e489297` pour l'instance capturée de ce document ; depuis le 2026-12-28, `chain/scripts/build-noorcore.sh` et `chain/docker/Dockerfile` construisent `7761ee0b6022e407663907eb58d29779e2c23d47` (noorchain 2.1, CT-6 EX-11.7), correctif `0x6c3886d0798733c5bf4efc6f36a30c7a6e725fca898514774aeb7a429f9d7bd8` | `chain/scripts/build-noorcore.sh:32` (alors) ; `chain/docker/README.md`, construction du 28 décembre 2026 |
+| Go | 1.26.9, imposé par le `go.mod` de noorchain-core à ce commit (1.26.12 au commit `7761ee0…`) | `chain/README.md:51-53` ; R1-F65 |
 | go-ethereum | module v1.17.0, que le `go.mod` de noorchain-core épingle | R1 ; CT-6 EX-11.5 |
 | Binaire du réseau de développement | SHA-256 `0xb02a011a2fddd77b7ca6a00b8f376320dc7a419c6a5f47dcaca2a35a56ef33c6`, construit par `go build ./core` sans `-trimpath` | `chain/scripts/build-noorcore.sh:100-104` ; R1-F69 ; `spec/vecteurs/ct-6/registre/capture/CAPTURE.md` |
 | Binaire de retour arrière, sans correctif | SHA-256 `0x2fd970dcd82ca5c8190cfeba9a33a046c9f05eb7ffadf27af17cb8277726448b` | fichier local `chain/runtime/bin/noorcore.618fcef`, nommé par `chain/README.md:26`, `sha256sum`, non versionné (comme la dernière ligne de B.4) |
@@ -4347,7 +4347,7 @@ la nouvelle instance a son propre manifeste.
 ### 10.1 Image du nœud
 
 `chain/docker/Dockerfile` construit l'image du binaire de l'instance : Go
-1.26.9 épinglé, clone du commit de noorchain-core épinglé et vérification de
+1.26.12 épinglé, clone du commit de noorchain-core épinglé et vérification de
 sa tête, correctifs de `chain/patches/` appliqués après `git apply --check`,
 `go build -trimpath`, image finale distroless sans shell, utilisateur
 `65532:65532`, volume `/var/lib/noorcore`, `ENTRYPOINT` sans `CMD` (R1-F65,

@@ -181,7 +181,7 @@ node demo/construire-images.mjs
 ```
 
 `noortrace/registre-dev` exige en plus l'image locale du nœud,
-`noortrace/noorcore:618fcef-noortrace`, construite par `chain/docker/Dockerfile`
+`noortrace/noorcore:7761ee0-noortrace`, construite par `chain/docker/Dockerfile`
 avec le correctif de `chain/patches/`, qui n'est pas dans le dépôt : sans elle,
 cette image ne se construit pas, et la démonstration ne se lance pas.
 

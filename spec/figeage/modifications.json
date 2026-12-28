@@ -15754,6 +15754,99 @@
           "apres": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd"
         }
       ]
+    },
+    {
+      "id": "MC-128",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique (noorchain 2.1), étape 3 : image du nœud noortrace/noorcore:7761ee0-noortrace (commit 7761ee0 de noorchain-core, Go 1.26.12, correctif 6c3886d0) épinglée dans CT-8 4.3 et dans les vecteurs de conteneurs ; CT-4 section 4 et 10.1 complétées en place (commit et Go construits depuis le 2026-12-28) ; essais de la démonstration et des cas adaptés au jeu de validateurs à double clé et à la signature du texte lisible",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8",
+          "apres": "00fd30cf6de0e0a3e20a7e2aae11c904c594b06ecdeb1b51e16eedd9130b6da2"
+        },
+        {
+          "chemin": "spec/CT-8-deploiement-et-exploitation.md",
+          "avant": "ac37492e966aacb0c8ee1a8e9228e70f7d6d865da15a1cd330b9f37c3a734868",
+          "apres": "34d4d6d5f1d0ee11285d0102df158f62fca169a4a3aa10fb93bdd0013daa2c56"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.attendu.json",
+          "avant": "b0ca4243e59351b9e74c6ab2ce5275064a5d26c7cb303ba3f4a51dd9fb0b6975",
+          "apres": "afb9287acb229fd01d3530204fd6995106ac2f5d9312e1b74ff07536353c92e4"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.yaml",
+          "avant": "6b7e49639b613fae9f1dc4fa837e11d297a357a879e7a33ae445a3ad328e8689",
+          "apres": "87b02671174d08158909d6e5960aea153bc856fc05d9b7c1d95eeeeb7bd9831f"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/images.json",
+          "avant": "46961ed68968db701d7f1133ef59acc94eeb46b4a00d9425fb67d3562e01356d",
+          "apres": "2740cbc32f0e17a8126adcc738081d2c08665bedc04b7953e0b5960062f4ee1e"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/reseau-outils-non-interne.attendu.json",
+          "avant": "e893d0c6d0a980ad3912768d2915889ba5e7a96587dbb96c4c6df2af3b1a1481",
+          "apres": "c0a27582be77cd1fdd76065c67429729a9894233a1934d70666e1df8e888738a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/reseau-outils-non-interne.yaml",
+          "avant": "bdf8a337f3689781312e75d93d5c5c8e4ce76d6f56243725f457a4277dbe435e",
+          "apres": "9b09070329e86428bbc7b5b0b73acd689123fbb650d64f477d776f1276252edf"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/secret-partage-entre-comptes.attendu.json",
+          "avant": "02055868da02d97ad53ee4cf1f579260bf63828b3d89073aea70f6af937bc62d",
+          "apres": "eb3f522d094c70b380a46296d7a957d6e4924f2f0992ed89c9c4920217fb3991"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/secret-partage-entre-comptes.yaml",
+          "avant": "ab8b75707c02bf29ac4c7cdf81ddaa8a04c3b7089d030bdc4567f45b6fa4f295",
+          "apres": "3a292996b92eee6232fdfbd79a7ac6eab6f235709a2bb6f2505a6e8a5a5133c7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production-condenses.attendu.json",
+          "avant": "30e7ec3676fc78b29dad0cf728f53f3df9c5d5e9bd343710fceaf57718220c4b",
+          "apres": "ea4f516b5a0a855e947e19fae486be5d2cff43abccd958764397754820836832"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production-condenses.yaml",
+          "avant": "122d5ad98be030f5728c9417ed5e62d8be14318ad07bbf4aa5b2a440d32fac60",
+          "apres": "98e37b4eccf5656b7cc37483248f63cae1492d77d73421c6eef4100cd4d35965"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production.attendu.json",
+          "avant": "989b331ab9a77badf3bcf64d85c131459a7cb3fc05b3563ad5a6a4f264ccaec7",
+          "apres": "d65db0311f7791030288d307847f96d8024d9734997ba4d31255e186c7a4eb83"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production.yaml",
+          "avant": "b41fdb782af59b7f19adc6169d825b5ce5796cb4e612446bf7ca9088059a879b",
+          "apres": "e23f69db24a9655b4e26adc9253775a48020899780fb1e592d42ed03c1fafdf2"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "7d3096a904a1dae47fec1cc9491f862b81f0f3e9f3b42fb1229ddbb401718f04",
+          "apres": "61c2c84d02ae4000dc1ce1fc8ff7ae730f335466f06ba469b7c9c27ad1837dd5"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "828248ef87a470b98ef5cadcc427dc3cbd4f20370f9bcd884be28f46faf2b755",
+          "apres": "94d9985c2dc96930a6b046eee5e884db242fb58f4fd2062deb3f1ee0fcdce3c3"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
+          "avant": "a1cd021923d0dad64ee4dade42b6b8763ef051f56f3067b23d318da75c18ae9f",
+          "apres": "126923e0dae6c1be1ddd4a2732ff30f2863a2a2a23ad2e923a1362493d135443"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
+          "avant": "0de7cd112fccf700eda77881ab5f8beffb4fd34651ae6734201f00eb8a98a4bd",
+          "apres": "c5ba2d146013ec27dd83c8ca601d0748335c6d30ebe256c2e547ed6c9ef7f1e9"
+        }
+      ]
     }
   ]
 }

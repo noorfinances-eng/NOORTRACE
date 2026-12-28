@@ -22,15 +22,15 @@ est un emballage du même binaire, pas une autre chaîne.
 ## Construction
 
 ```bash
-# depuis la racine du dépôt ; commit par défaut : 618fcef8805ef5b4cb9291a3dd97be710e489297,
+# depuis la racine du dépôt ; commit par défaut : 7761ee0b6022e407663907eb58d29779e2c23d47,
 # plus les correctifs déposés dans chain/patches/ (fournis hors dépôt, voir son LISEZMOI) ; le contexte
 # de construction est chain/ pour que l'image les voie
-docker build -f chain/docker/Dockerfile -t noortrace/noorcore:618fcef-noortrace chain
+docker build -f chain/docker/Dockerfile -t noortrace/noorcore:7761ee0-noortrace chain
 
-# construction reproductible (celle de l'image livrée, voir « Construction vérifiée le 2 novembre 2026 ») :
+# construction reproductible (celle de l'image livrée, voir « Construction vérifiée le 28 décembre 2026 ») :
 # horodatages ramenés à la date du commit épinglé, sans attestation de provenance
-docker build --provenance=false --build-arg SOURCE_DATE_EPOCH=1792404337 \
-  --output type=image,name=noortrace/noorcore:618fcef-noortrace,rewrite-timestamp=true,unpack=false \
+docker build --provenance=false --build-arg SOURCE_DATE_EPOCH=1798326652 \
+  --output type=image,name=noortrace/noorcore:7761ee0-noortrace,rewrite-timestamp=true,unpack=false \
   -f chain/docker/Dockerfile chain
 
 # un autre commit de noorchain-core
@@ -50,10 +50,10 @@ lors de la construction du 2 novembre : 122 Ko).
 
 Ce que fait le `Dockerfile` :
 
-1. **Étape `build`**, depuis `golang:1.26.9-bookworm`, **épinglée par condensé**
-   (`@sha256:d9c68c2c51161e12fd77e4c6320687c9cd86e1af1e3ad6e6cd63ff970641453c`,
+1. **Étape `build`**, depuis `golang:1.26.12-bookworm`, **épinglée par condensé**
+   (`@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0`,
    index multi-plateforme) : la version de Go est celle qu'impose le `go.mod` de
-   noorchain-core (`go 1.26.9`) ; `GOTOOLCHAIN=local` interdit tout téléchargement
+   noorchain-core (`go 1.26.12`) ; `GOTOOLCHAIN=local` interdit tout téléchargement
    d'une autre chaîne de compilation, un `go.mod` qui demanderait plus récent fait
    échouer la construction. Clone à profondeur 1 du commit `NOORCORE_COMMIT` (un
    commit, pas une branche), vérification que la tête est bien ce commit, application
@@ -74,9 +74,9 @@ Ce que fait le `Dockerfile` :
    `65532:65532` (`nonroot`), `ENTRYPOINT ["/usr/local/bin/noorcore"]`, **pas de
    `CMD`**.
 
-Les deux condensés sont ceux que les registres servaient le 21 octobre 2026 pour ces
-étiquettes (relevés alors, section « 21 octobre ») ; celui de l'image Go a de nouveau
-été servi le 2 novembre. Changer de version
+Le condensé de l'image Go est celui que Docker Hub servait le 28 décembre 2026 pour
+cette étiquette (image créée le 19 décembre 2026) ; celui de distroless est celui du
+21 octobre 2026, servi de nouveau le 28 décembre. Changer de version
 de Go, c'est changer la ligne `FROM` entière, étiquette **et** condensé ; l'étiquette
 seule n'est plus qu'une indication lisible.
 
@@ -91,8 +91,8 @@ Arguments de construction :
 | Argument | Défaut | Rôle |
 |---|---|---|
 | `NOORCORE_REPO` | `https://github.com/noorfinances-eng/noorchain-core.git` | dépôt cloné |
-| `NOORCORE_COMMIT` | `618fcef8805ef5b4cb9291a3dd97be710e489297` | commit de noorchain-core construit, après application des correctifs de `chain/patches/` |
-| `SOURCE_DATE_EPOCH` | — (argument reconnu par BuildKit) | horodatages de l'image ; `1792404337`, date du commit épinglé, pour la construction reproductible |
+| `NOORCORE_COMMIT` | `7761ee0b6022e407663907eb58d29779e2c23d47` | commit de noorchain-core construit, après application des correctifs de `chain/patches/` |
+| `SOURCE_DATE_EPOCH` | — (argument reconnu par BuildKit) | horodatages de l'image ; `1798326652`, date du commit épinglé, pour la construction reproductible |
 
 Secrets BuildKit facultatifs, jamais écrits dans une couche :
 
@@ -105,6 +105,50 @@ Secrets BuildKit facultatifs, jamais écrits dans une couche :
   vérification : `--secret id=ca_bundle,src=/chemin/ca.pem`. Avec un tel
   mandataire, passer aussi `--build-arg HTTPS_PROXY=… --build-arg NO_PROXY=…` et,
   s'il écoute sur la boucle locale de l'hôte, `--network host`.
+
+### Construction vérifiée le 28 décembre 2026 (chaîne post-quantique, avec le correctif)
+
+Docker 29.10.2 (BuildKit v0.35.2, magasin d'images containerd), derrière le mandataire
+de l'environnement (`--network host --build-arg HTTPS_PROXY=… --secret
+id=ca_bundle,src=…`, dépôt privé cloné sans jeton, le mandataire portant
+l'authentification GitHub).
+
+- Commit construit : `7761ee0b6022e407663907eb58d29779e2c23d47` de noorchain-core
+  (noorchain 2.1 : consensus à double signature secp256k1 et ML-DSA-65, FIPS 204).
+- Correctif appliqué : `0001-noor_getCommitCertificate.patch`, SHA-256
+  `6c3886d0798733c5bf4efc6f36a30c7a6e725fca898514774aeb7a429f9d7bd8` (nom et
+  empreinte seulement, CT-4 EX-10.1 c ; le fichier vient de hors du dépôt public).
+  Il remplace celui de l'image précédente : il rend aussi les certificats du format
+  « noor/v2/bft » (`sigPq`, `pqPubKeyHex`).
+- Images de base : `golang:1.26.12-bookworm@sha256:d82c8c8d…744adeb0` (créée le
+  19 décembre 2026, Go 1.26.12 qu'impose le `go.mod` de ce commit) ; distroless
+  `sha256:7f0c72cd…061567e5`, inchangée.
+- Journal de construction : `noorchain-core au commit 7761ee0b6022e407663907eb58d29779e2c23d47, go 1.26.12`,
+  `correctif appliqué : 0001-noor_getCommitCertificate.patch`, `go version go1.26.12
+  linux/amd64`, `go build` en 30,3 s sans cache.
+- Binaire de l'image : `/usr/local/bin/noorcore`, 22 844 384 octets, SHA-256
+  `31c1105cd48f27a6afd0bd669f94ef76381934883cbd6e5e73df567e2d888096`, porte
+  `noor_getCommitCertificate`, `keygen` et `-validator-pq-key-file`.
+- **Image livrée** : `noortrace/noorcore:7761ee0-noortrace`, condensé
+  **`sha256:54319c0a31ffeb4bb814d536c57e0118ee34b7ec38b3fd94d07d0fe9b232f601`**
+  (manifeste d'image linux/amd64, sans attestation), 68 272 615 octets sur disque
+  (20 521 984 octets en `docker save`), 17 couches, `User=65532:65532`,
+  `Entrypoint=["/usr/local/bin/noorcore"]`, `Cmd=null`, volume `/var/lib/noorcore`,
+  `Created=2026-12-26T23:10:52Z` (date du commit épinglé, `SOURCE_DATE_EPOCH`).
+- **Reconstruction à l'identique** (CT-4 EX-10.1 b) : la commande reproductible
+  ci-dessus, une fois avec le cache et une fois avec `--no-cache` (clone, correctif et
+  `go build` refaits), rend le **même condensé** `sha256:54319c0a…b232f601`.
+- Essai réel, le même jour : le binaire extrait de l'image (`docker cp`) lance par
+  `chain/scripts/dev-net.sh` quatre validateurs à double clé (chaîne
+  `noortrace-2124-dev`, 2124) ; les contrats y sont déployés (`npm run
+  deploy:noorcore`), l'aller-retour `npm run e2e:noorcore` réussit, et
+  `scripts/verify/certificat-commit.mjs --en-ligne` déclare valides les certificats
+  des blocs 36, 40 et 67 (trois signataires sur quatre, deux signatures par ligne).
+  Les transactions de cet essai portent la seule signature secp256k1 (profil `dev`).
+
+Les sections datées qui suivent décrivent l'image **précédente**,
+`noortrace/noorcore:618fcef-noortrace` (commit `618fcef…`, Go 1.26.9), telle que
+construite et mesurée alors ; elles sont conservées comme relevés.
 
 ### Construction vérifiée le 2 novembre 2026 (avec le correctif)
 
@@ -228,7 +272,7 @@ docker run -d --name noorcore-v1 --network host \
   -v "$PWD/chain/runtime/validators.json:/etc/noorcore/validators.json:ro" \
   -v "$PWD/chain/runtime/keys/node1.key:/etc/noorcore/validator.key:ro" \
   -v "$PWD/chain/config/alloc-dev.json:/etc/noorcore/alloc.json:ro" \
-  noortrace/noorcore:618fcef-noortrace \
+  noortrace/noorcore:7761ee0-noortrace \
     -chain-id noortrace-2124-dev -evm-chain-id 2124 \
     -data-dir /var/lib/noorcore \
     -role leader -consensus bft \
@@ -263,7 +307,7 @@ docker run -d --name noorcore-v1 --network host \
 # contre le réseau de développement (validateurs sur 127.0.0.1 de l'hôte)
 docker run -d --name noorcore-suiveur --network host --read-only \
   -v noorcore-suiveur:/var/lib/noorcore \
-  noortrace/noorcore:618fcef-noortrace \
+  noortrace/noorcore:7761ee0-noortrace \
     -chain-id noortrace-2124-dev -evm-chain-id 2124 \
     -data-dir /var/lib/noorcore \
     -role follower -follow-rpc http://127.0.0.1:8645 \

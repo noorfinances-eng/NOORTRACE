@@ -22,7 +22,7 @@
       },
       {
         "file": "spec/CT-4-registre.md",
-        "sha256": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8"
+        "sha256": "00fd30cf6de0e0a3e20a7e2aae11c904c594b06ecdeb1b51e16eedd9130b6da2"
       },
       {
         "file": "spec/CT-5-ancrage.md",
@@ -38,7 +38,7 @@
       },
       {
         "file": "spec/CT-8-deploiement-et-exploitation.md",
-        "sha256": "ac37492e966aacb0c8ee1a8e9228e70f7d6d865da15a1cd330b9f37c3a734868"
+        "sha256": "34d4d6d5f1d0ee11285d0102df158f62fca169a4a3aa10fb93bdd0013daa2c56"
       }
     ],
     "catalogue": {
@@ -172,7 +172,7 @@
       },
       {
         "file": "test/ancrage-registre-capture.test.js",
-        "sha256": "298f26a87428426ddf691a2f6a636e22fe23381224d336b0b7fb5c1e280e8501"
+        "sha256": "b2e59d729d5460577ac21859016994bdf073bf6be04597d639e6eeb3f7e76508"
       },
       {
         "file": "test/ancrage-registre-cle-manifeste.test.js",
@@ -384,7 +384,7 @@
       },
       {
         "file": "test/cas-demonstration-composition.test.js",
-        "sha256": "22782f2e8e69ca5acae580c753277d2cde8908d17b7d69c65cc067dcbbdc5523"
+        "sha256": "c28e604372543613e965e60c2081fd92ea77a4806d167f72e9627dc8a3c9f4b9"
       },
       {
         "file": "test/cas-demonstration.test.js",
@@ -428,11 +428,11 @@
       },
       {
         "file": "test/demonstration-composition.test.js",
-        "sha256": "86b392f74542d920fcd4808722a2ace2ead66b9333f1a2debc874e16070705ee"
+        "sha256": "c1ab0b880b77416623fb2a5d51338f1ed9dd4ac83c71d4352a138bac241ce3f8"
       },
       {
         "file": "test/demonstration.test.js",
-        "sha256": "4d7b66fa1d62830f196e51f08a957ec2392032252c2c462342edd77b3b85930e"
+        "sha256": "0791fc554c4704f88887a5ffc4fdb00241d347a0bac495e0fa4eb41f27c54137"
       },
       {
         "file": "test/deploiement-images.test.js",
@@ -492,7 +492,7 @@
       },
       {
         "file": "test/enregistreur-cle-chaine-etape7-reseau.test.js",
-        "sha256": "4c2e9c83ba5e2bf13c6f1df1b644968bf71e490aed5fc351d705790176ac76d3"
+        "sha256": "4ff3bcea508e8130dcdffb8ed6a238b2472cc6ad8203be8f4e5734623b27f674"
       },
       {
         "file": "test/enregistreur-cle-chaine-etape7.test.js",
@@ -988,7 +988,7 @@
       },
       {
         "file": "test/registre-chaine-revue.test.js",
-        "sha256": "4997436b551ff633c8e9727e17eb172e59ce01a421fb5bc0493c42d6094cbc43"
+        "sha256": "8a87952094d04a5b1248387b24ea20349dd6ce50be7fa76fb7eee032972b04eb"
       },
       {
         "file": "test/registre-dev.test.js",

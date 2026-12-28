@@ -27,6 +27,7 @@ import path from "node:path";
 import { spawn } from "node:child_process";
 import { createECDH, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { SignataireChaineFichier, adresseCreation } from "@noortrace/ancrage/registre";
 import { attendreChaine, clientRpc, rpc, soumettre, attendreRecu, aDuCode, jeuDe, seuilDe, estMembre, selecteur, motAdresse, motEntier, concatener, hexVersOctets } from "../demo-commun/chaine.mjs";
 
@@ -60,8 +61,21 @@ export function cleValidateur(i) {
   return { privee: privee.toString("hex"), publique: `0x${ecdh.getPublicKey("hex", "uncompressed")}` };
 }
 
-/** Jeu de validateurs de l'instance (`validators.json` de noorcore). */
-export const jeuValidateurs = () => [1, 2, 3, 4].map((i) => ({ id: `v${i}`, pubKeyHex: cleValidateur(i).publique }));
+/**
+ * Clé post-quantique du validateur i (ML-DSA-65, FIPS 204) : graine de 32 octets, SHA-256 du libellé
+ * public `noortrace/demo/registre-dev/validateur-pq/v<i>` ; clé publique de 1952 octets. Clé de TEST,
+ * comme la clé secp256k1 : le libellé est publié, la graine n'a rien de secret.
+ */
+export function cleValidateurPq(i) {
+  const graine = createHash("sha256").update(`noortrace/demo/registre-dev/validateur-pq/v${i}`).digest();
+  return { graine: graine.toString("hex"), publique: `0x${Buffer.from(ml_dsa65.keygen(new Uint8Array(graine)).publicKey).toString("hex")}` };
+}
+
+/**
+ * Jeu de validateurs de l'instance (`validators.json` de noorcore) : chaque validateur porte ses deux
+ * clés publiques, le consensus signe donc sous « noor/v2/bft » (secp256k1 et ML-DSA-65 par ligne).
+ */
+export const jeuValidateurs = () => [1, 2, 3, 4].map((i) => ({ id: `v${i}`, pubKeyHex: cleValidateur(i).publique, pqPubKeyHex: cleValidateurPq(i).publique }));
 
 /** Adresses des contrats : `CREATE(déployeur, nonce)` pour les nonces 0 à 3, puis le jeu de l'organisation au nonce 4. */
 export function adressesAttendues() {
@@ -97,7 +111,9 @@ function lancerValidateurs({ binaire, donnees, genese, ecoute }) {
   const enfants = [];
   for (const i of [1, 2, 3, 4]) {
     const cle = path.join(donnees, "cles", `node${i}.key`);
+    const clePq = path.join(donnees, "cles", `node${i}.pq.key`);
     fs.writeFileSync(cle, `${cleValidateur(i).privee}\n`, { mode: 0o600 });
+    fs.writeFileSync(clePq, `${cleValidateurPq(i).graine}\n`, { mode: 0o600 });
     const args = [
       "-chain-id", BFT_CHAIN_ID, "-evm-chain-id", String(EVM_CHAIN_ID),
       "-data-dir", path.join(donnees, `node${i}`),
@@ -109,6 +125,7 @@ function lancerValidateurs({ binaire, donnees, genese, ecoute }) {
       "-consensus", "bft", "-validator-id", `v${i}`,
       "-validators-file", path.join(donnees, "validators.json"),
       "-validator-key-file", cle,
+      "-validator-pq-key-file", clePq,
       "-boot-peers", [1, 2, 3, 4].filter((j) => j !== i).map(p2p).join(","),
       "-network-profile", "dev",
       "-alloc-file", genese,

@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 // git apply, CT-4 EX-10.1 d), EX-4.12 (chain/README.md : répartition interdite
 // en production, chemin de machine, GOTOOLCHAIN=auto), (exemple Compose
 // du suiveur : développement seulement, condensé en production). L'image
-// noortrace/noorcore:618fcef-noortrace n'est pas reconstruite (son correctif
+// noortrace/noorcore:7761ee0-noortrace n'est pas reconstruite (son correctif
 // est absent du dépôt) : la vérification d'empreinte est prouvée sur un
 // correctif témoin. Fichiers sous NOORTRACE_TMP (ou os.tmpdir()) ; le dépôt
 // n'est pas modifié. NOORTRACE_RACINE désigne un autre arbre (rejeu sur une
@@ -55,8 +55,8 @@ describe("Revue de sécurité de l'étape 8, CT-4 EX-10.1 (d) : correctifs du n�
     const ignore = spawnSync("git", ["check-ignore", "-q", "chain/patches/EMPREINTES"], { cwd: RACINE, encoding: "utf8" });
     expect(ignore.status, "git check-ignore rend 1 pour un fichier suivi (non ignoré)").to.equal(1);
     const lignes = lire(f).split("\n").filter((l) => l.trim() && !l.startsWith("#"));
-    expect(lignes).to.deep.equal(["04d4a48b28568bb6859abdfb1778985841fc547ea47649742b3b2763dd83ae82  0001-noor_getCommitCertificate.patch"]);
-    expect(lire(path.join(CHAIN, "docker", "README.md"))).to.include("04d4a48b28568bb6859abdfb1778985841fc547ea47649742b3b2763dd83ae82");
+    expect(lignes).to.deep.equal(["6c3886d0798733c5bf4efc6f36a30c7a6e725fca898514774aeb7a429f9d7bd8  0001-noor_getCommitCertificate.patch"]);
+    expect(lire(path.join(CHAIN, "docker", "README.md"))).to.include("6c3886d0798733c5bf4efc6f36a30c7a6e725fca898514774aeb7a429f9d7bd8");
     expect(lire(path.join(CHAIN, "patches", "LISEZMOI.md"))).to.match(/EMPREINTES/);
     expect(lire(path.join(CHAIN, "patches", ".gitignore"))).to.include("!EMPREINTES");
   });

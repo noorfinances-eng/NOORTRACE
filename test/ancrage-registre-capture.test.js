@@ -190,6 +190,19 @@ describe("ancrage, registre : recalculs, capture et export du registre (CT-6 §1
     expect(joues).to.equal(19);
   });
 
+  it("export, jeu à double clé (CT-6 EX-11.8) : validateurs.json du dossier garde le pqPubKeyHex de chaque validateur à côté de son pubKeyHex (sans lui, le hachage « noor/v2 » du jeu ne se recalcule pas et R-3 échoue) ; un jeu sans clé post-quantique n'en reçoit pas", function () {
+    const dir = path.join(RACINE, "spec/vecteurs/ct-4/capture/periode-1");
+    const cas = lireJson("spec/vecteurs/ct-4/capture/capture.json").cases.find((c) => c.id === "export-periode-1");
+    const captures = cas.input.indexes.map((n) => ({ index: JSON.parse(fs.readFileSync(path.join(dir, n), "utf8")) }));
+    // Seule la recopie du jeu est éprouvée ici : les certificats de la période 1 sont ceux du jeu de développement d'octobre.
+    const pq = lireJson("test/fixtures/certificat-commit/post-quantique/validators.json").validators;
+    const ex = R.exporterPartiesRegistre({ repertoire: dir, captures, jeux: { sets: [{ from_height: 1, to_height: null, validators: pq, source: "essai" }] }, source: "essai" });
+    expect(ex.validateurs.sets[0].validators).to.deep.equal(pq.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex, pqPubKeyHex: v.pqPubKeyHex })));
+    expect(pq.every((v) => typeof v.pqPubKeyHex === "string" && v.pqPubKeyHex.length === 3906)).to.equal(true);
+    const sans = R.exporterPartiesRegistre({ repertoire: dir, captures, jeux: JEUX_DEV, source: "essai" });
+    expect(sans.validateurs.sets[0].validators.every((v) => !("pqPubKeyHex" in v))).to.equal(true);
+  });
+
   it("export-periode-1 (CT-4 EX-9.8 à EX-9.10) : registre.json (hors source), certificat-commit.json et validateurs.json égaux à spec/vecteurs/ct-6/registre/periode-1", function () {
     const dir = path.join(RACINE, "spec/vecteurs/ct-4/capture/periode-1");
     const cas = lireJson("spec/vecteurs/ct-4/capture/capture.json").cases.find((c) => c.id === "export-periode-1");

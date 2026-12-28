@@ -6,6 +6,20 @@ is tagged.
 
 ## Unreleased
 
+- Post-quantum chain, 2026-12-28, third step: the node image and the reference
+  demonstration now run on noorchain 2.1. `chain/` builds noorchain-core
+  7761ee0 (Go 1.26.12) with the refreshed `noor_getCommitCertificate` patch
+  (`chain/patches/EMPREINTES`); the image is
+  `noortrace/noorcore:7761ee0-noortrace@sha256:54319c0a…b232f601`, rebuilt
+  twice to the same digest (`chain/docker/README.md`). `dev-net.sh` and the
+  demonstration registry generate validators with both keys, so consensus
+  signs under `noor/v2/bft`. Fixed: the registry export dropped
+  `pqPubKeyHex` from `validateurs.json`, which made check R-3 fail on a
+  post-quantum chain. The reference demonstration and both demonstration
+  cases pass end to end on this chain. Not done yet: transactions sent by
+  noortrace still carry a single secp256k1 signature (dev profile), and the
+  CT-4 and CT-6 reference vectors still describe the October instance
+  (commit 618fcef).
 - Post-quantum validator sets (noorchain 2.1), 2026-12-27, first step. Both
   verifiers accept and check commit certificates of a chain whose validators
   all carry an ML-DSA-65 key (`pqPubKeyHex` in the validator set): domain

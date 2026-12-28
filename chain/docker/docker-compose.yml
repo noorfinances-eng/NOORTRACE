@@ -1,7 +1,7 @@
 # Exemple : un suiveur noorcore en conteneur, qui relaie le JSON-RPC d'un leader.
 #
 # DÉVELOPPEMENT SEULEMENT : ce fichier désigne l'image par son étiquette locale
-# (noortrace/noorcore:618fcef-noortrace), celle que `build` produit sur ce poste.
+# (noortrace/noorcore:7761ee0-noortrace), celle que `build` produit sur ce poste.
 # Un partenaire ou un client qui reçoit l'image l'emploie par son condensé
 # (`image: noortrace/noorcore@sha256:…`, celui du manifeste d'instance), jamais
 # par une étiquette (CT-4 EX-10.1) : la même étiquette peut désigner un binaire
@@ -32,8 +32,8 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
       args:
-        NOORCORE_COMMIT: 618fcef8805ef5b4cb9291a3dd97be710e489297
-    image: noortrace/noorcore:618fcef-noortrace
+        NOORCORE_COMMIT: 7761ee0b6022e407663907eb58d29779e2c23d47
+    image: noortrace/noorcore:7761ee0-noortrace
     command:
       - -chain-id=noortrace-2124-dev
       - -evm-chain-id=2124

@@ -28,7 +28,7 @@
 #                           utilisée à la place du clone ; elle doit être au
 #                           commit épinglé et reçoit les correctifs (git apply)
 #
-# Prérequis : git, Go 1.26.9 (le go.mod de noorchain-core l'impose ; le script
+# Prérequis : git, Go 1.26.12 (le go.mod de noorchain-core l'impose ; le script
 # force GOTOOLCHAIN=local : aucune chaîne de compilation n'est téléchargée, une
 # autre version de Go fait échouer la construction au lieu de changer de Go en
 # silence).
@@ -40,7 +40,7 @@ set -euo pipefail
 export GOTOOLCHAIN=local
 
 NOORCORE_REPO="https://github.com/noorfinances-eng/noorchain-core.git"
-NOORCORE_COMMIT="618fcef8805ef5b4cb9291a3dd97be710e489297"
+NOORCORE_COMMIT="7761ee0b6022e407663907eb58d29779e2c23d47"
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 chain_dir="$(cd -- "$script_dir/.." >/dev/null 2>&1 && pwd)"

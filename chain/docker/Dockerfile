@@ -10,7 +10,7 @@
 # `-follow-rpc`, chaîne 2121, données dans ./data), ce qui n'est jamais ce que
 # l'on veut en production.
 #
-#   docker build -f chain/docker/Dockerfile -t noortrace/noorcore:618fcef-noortrace chain
+#   docker build -f chain/docker/Dockerfile -t noortrace/noorcore:7761ee0-noortrace chain
 #   docker build -f chain/docker/Dockerfile --build-arg NOORCORE_COMMIT=<sha> -t noortrace/noorcore:<tag> chain
 #
 # Le contexte de construction est chain/ : l'image applique sur le commit épinglé
@@ -21,7 +21,7 @@
 # correctif absent ou un fichier non listé arrêtent la construction (CT-4
 # EX-10.1 d). Construire sans aucun correctif exige
 # --build-arg NOORTRACE_SANS_CORRECTIF=1 et une autre étiquette que
-# 618fcef-noortrace : ce binaire n'a pas noor_getCommitCertificate.
+# 7761ee0-noortrace : ce binaire n'a pas noor_getCommitCertificate.
 #
 # Voir chain/docker/README.md pour l'exécution (validateur, suiveur), les
 # volumes, les ports et les variables.
@@ -29,16 +29,16 @@
 # --- versions épinglées -------------------------------------------------------
 # Les deux images de base sont épinglées par condensé (CT-4 EX-10.1) : l'étiquette
 # n'est plus qu'une indication lisible, c'est le condensé qui désigne l'image
-# (index multi-plateforme, tel que le registre le sert). Go 1.26.9 est la version
-# imposée par le go.mod de noorchain-core (« go 1.26.9 ») ; avec GOTOOLCHAIN=local
+# (index multi-plateforme, tel que le registre le sert). Go 1.26.12 est la version
+# imposée par le go.mod de noorchain-core (« go 1.26.12 ») ; avec GOTOOLCHAIN=local
 # plus bas, un go.mod qui demanderait plus récent fait échouer la construction au
 # lieu de télécharger une autre chaîne en silence. Changer de version de Go, c'est
 # changer la ligne FROM entière, étiquette et condensé (chain/docker/README.md).
 ARG NOORCORE_REPO=https://github.com/noorfinances-eng/noorchain-core.git
-ARG NOORCORE_COMMIT=618fcef8805ef5b4cb9291a3dd97be710e489297
+ARG NOORCORE_COMMIT=7761ee0b6022e407663907eb58d29779e2c23d47
 
 # --- étape 1 : construction ----------------------------------------------------
-FROM golang:1.26.9-bookworm@sha256:d9c68c2c51161e12fd77e4c6320687c9cd86e1af1e3ad6e6cd63ff970641453c AS build
+FROM golang:1.26.12-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS build
 ARG NOORCORE_REPO
 ARG NOORCORE_COMMIT
 ENV GOTOOLCHAIN=local \

@@ -261,8 +261,13 @@ describe("CT-2 §19 : démonstration de référence, sans moteur de conteneurs (
       const attendues = registreDev.adressesAttendues();
       expect(attendues.deployeur).to.equal(CONSTANTES_CT4.accounts[0].address);
       registreDev.CONTRATS.forEach((nom, k) => expect(attendues[nom], nom).to.equal(R.adresseCreation(attendues.deployeur, k)));
-      expect(instance.validator_sets[0].validators).to.deep.equal(CONSTANTES_CT4.test_validators.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex })));
-      expect(R.hachageJeuHex(R.lireJeu(instance.validator_sets[0].validators))).to.equal(CONSTANTES_CT4.test_validators.valset_hash);
+      // Jeu à double clé : les clés secp256k1 sont celles des validateurs de test de CT-4, chacune suivie de la clé ML-DSA-65 de 1952 octets de cleValidateurPq.
+      expect(instance.validator_sets[0].validators).to.deep.equal(CONSTANTES_CT4.test_validators.validators.map((v, k) => ({ id: v.id, pubKeyHex: v.pubKeyHex, pqPubKeyHex: registreDev.cleValidateurPq(k + 1).publique })));
+      expect(instance.validator_sets[0].validators.every((v) => /^0x[0-9a-f]{3904}$/.test(v.pqPubKeyHex))).to.equal(true);
+      const jeuLu = R.lireJeu(instance.validator_sets[0].validators);
+      expect(jeuLu, "jeu à double clé lisible par le composant d'ancrage").to.not.equal(null);
+      // Le hachage « noor/v2 » lie les deux clés : il diffère de celui du jeu secp256k1 seul de CT-4.
+      expect(R.hachageJeuHex(jeuLu)).to.match(/^0x[0-9a-f]{64}$/).and.to.not.equal(CONSTANTES_CT4.test_validators.valset_hash);
       expect([instance.bft_chain_id, instance.evm_chain_id]).to.deep.equal([CONSTANTES_CT4.chain.bft_chain_id, CONSTANTES_CT4.chain.evm_chain_id]);
       const ancres = lireJson("demo", "ancres-demo.json");
       const adresse = (n) => instance.contracts.find((c) => c.name === n).address;
@@ -626,7 +631,7 @@ describe("CT-2 §19 : démonstration de référence, sans moteur de conteneurs (
       expect([...bases].sort()).to.deep.equal(["gcr.io/distroless/cc-debian12", "golang", "node", "noortrace/noorcore"]);
     });
 
-    it("CT-8 EX-3.13, EX-3.6 appliquées aux images de la démonstration : un répertoire de construction par image (Dockerfile, contexte filtré, passwd, group) ; chaque FROM épinglé par étiquette exacte et condensé ; étape finale sans RUN, point d'entrée = le programme en forme exec, compte numérique de compose.yaml ; registre-dev prend le nœud de l'image locale noortrace/noorcore:618fcef-noortrace et les cinq codes de création de hh-artifacts/", function () {
+    it("CT-8 EX-3.13, EX-3.6 appliquées aux images de la démonstration : un répertoire de construction par image (Dockerfile, contexte filtré, passwd, group) ; chaque FROM épinglé par étiquette exacte et condensé ; étape finale sans RUN, point d'entrée = le programme en forme exec, compte numérique de compose.yaml ; registre-dev prend le nœud de l'image locale noortrace/noorcore:7761ee0-noortrace et les cinq codes de création de hh-artifacts/", function () {
       expect([...IMAGES_DEMO]).to.deep.equal(["outils-demo", "modele-demo", "agent-demo", "approbateur-demo", "registre-dev", "verificateur-demo"]);
       const serviceDe = (nom) => Object.entries(COMPOSE.services).find(([, s]) => s.image === `noortrace/${nom}:0.1.0`);
       for (const nom of IMAGES_DEMO) {
@@ -645,7 +650,7 @@ describe("CT-2 §19 : démonstration de référence, sans moteur de conteneurs (
         expect(lire("conteneurs", nom, `${nom}.mjs`).split("\n")[0], nom).to.equal("#!/usr/bin/env node");
       }
       const registre = lire("conteneurs", "registre-dev", "Dockerfile");
-      expect(lignesFrom(registre)[0]).to.deep.equal({ image: "noortrace/noorcore:618fcef-noortrace@sha256:4e6cb6795d49d1f39a69bd2b9ce097ede675f36fa842ebb07ef88c8e3fd50d52", etape: "noeud" });
+      expect(lignesFrom(registre)[0]).to.deep.equal({ image: "noortrace/noorcore:7761ee0-noortrace@sha256:54319c0a31ffeb4bb814d536c57e0118ee34b7ec38b3fd94d07d0fe9b232f601", etape: "noeud" });
       const ignore = lire("conteneurs", "registre-dev", "Dockerfile.dockerignore");
       for (const f of ARTEFACTS) expect(ignore, f).to.include(`!${f}`);
       // Les répertoires partagés par un volume ont les mêmes droits dans chaque image qui les monte (CT-8 EX-3.5).

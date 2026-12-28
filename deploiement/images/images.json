@@ -316,7 +316,7 @@
     },
     "relais": {
       "image": "noortrace/noorcore",
-      "tag": "618fcef-noortrace",
+      "tag": "7761ee0-noortrace",
       "status": "existante",
       "kind": "service",
       "source": "chain/docker/Dockerfile et chain/docker/docker-compose.yml (CT-4 §10.3) ; jamais pour une capture ni une soumission (CT-4 EX-10.5)",

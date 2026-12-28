@@ -70,7 +70,7 @@ describe("CT-9 TE-3 : démonstration de référence en une commande (CT-2 §19),
     expect(lignes[4]).to.equal("  dossier         : dossiers/seq-7/ (demo__payments.create, approuvé par 0x7099…79c8 et 0x3c44…93bc, seuil 2 sur 3)");
     expect(lignes[5]).to.equal("  vérificateur    : 6 contrôles [ok], 2 non exécutés avec raison admise (T-*, O-* : démonstration hors ligne)");
     expect(lignes[8]).to.equal("             Il ne prouve pas la date (ancres RFC 3161 et OpenTimestamps absentes : démonstration hors ligne).");
-    expect(lignes[10]).to.equal("  le résultat de payments.create avant qu'un événement durable existe ; effacer seq 5 (sa demande retenue).");
+    expect(lignes[12]).to.equal("  le résultat de payments.create avant qu'un événement durable existe ; effacer seq 5 (sa demande retenue).");
     const duree = dureeImprimee(ctx.sortie);
     expect(duree, lignes.at(-1)).to.be.a("number");
     expect(duree).to.be.below(120);
