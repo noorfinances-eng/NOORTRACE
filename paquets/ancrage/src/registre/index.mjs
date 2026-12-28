@@ -25,6 +25,10 @@ export {
   construireTransaction, signerTransaction, serialiserTransaction, chargeASignerDe, lireTransaction, verifierRG15,
   fraisRemplacement, adresseCreation, ErreurTransaction, LIMITE_GAZ_MAX, FRAIS_NOMINAUX,
 } from "./transaction.mjs";
+export {
+  TYPE_ENVELOPPE_PQ, CONTEXTE_ENVELOPPE_PQ, DOMAINE_LIAISON_PQ, REGISTRE_PQ, TAILLE_GRAINE_PQ,
+  clePubliquePq, signerEnveloppePq, envelopperTransactionPq, lireEnveloppePq, verifierEnveloppePq, condenseLiaisonPq, appelLiaisonPq,
+} from "./enveloppe-pq.mjs";
 
 export {
   rlp, rlpOctets, rlpListe, rlpEntier, decoderRlp, entierRlp, ErreurRlp, decoderBase64Noeud, encoderBase64,

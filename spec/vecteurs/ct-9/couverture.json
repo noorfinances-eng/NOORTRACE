@@ -99,6 +99,10 @@
         "sha256": "497836f33e0e528282b1663fce89047af052dc6e8d9638a931f62a0a7b23dc58"
       },
       {
+        "file": "test/ancrage-enveloppe-pq.test.js",
+        "sha256": "57ab791c9ea5ac4b0246332042ffe4d0426410a8a7eadbb2ee34d79e37ffb705"
+      },
+      {
         "file": "test/ancrage-exportateur.test.js",
         "sha256": "c4fbffeb3648f78dfac9cce1ea521c507e23a4e889394ed76e456f0432a38cb3"
       },

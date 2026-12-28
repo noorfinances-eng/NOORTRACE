@@ -15847,6 +15847,24 @@
           "apres": "c5ba2d146013ec27dd83c8ca601d0748335c6d30ebe256c2e547ed6c9ef7f1e9"
         }
       ]
+    },
+    {
+      "id": "MC-129",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique, étape 4 a : essai du module d'enveloppe des transactions (0x4E, registre NOORPQREG) du composant d'ancrage",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "61c2c84d02ae4000dc1ce1fc8ff7ae730f335466f06ba469b7c9c27ad1837dd5",
+          "apres": "5c14f8d8560941972f2647cd54470c80f2d5e6a47d5c28d0d1902c529501670d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "94d9985c2dc96930a6b046eee5e884db242fb58f4fd2062deb3f1ee0fcdce3c3",
+          "apres": "1e985e7021a54f520ed7d097ddc436b1a5b3e5a1d483c26970976dd8dcc70023"
+        }
+      ]
     }
   ]
 }
