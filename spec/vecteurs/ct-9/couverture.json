@@ -1080,7 +1080,7 @@
       },
       {
         "file": "test/verificateur.test.js",
-        "sha256": "3ed092f3bb2b7b922d16e2b1e190ff1a6beb867f1004ffcd71fbb7c9d5415ffd"
+        "sha256": "bb785367504a3e1670eecf61b18c25ddd52e1504f2547a26b89f52777189c481"
       },
       {
         "file": "test/verification-page-chromium.test.js",

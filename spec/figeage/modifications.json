@@ -16153,6 +16153,19 @@
           "apres": "c1f8c48eebc77ab36bd3321cb02967d66f083b6a60b66f8de1da85971293b1d1"
         }
       ]
+    },
+    {
+      "id": "MC-131",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Couverture CT-9 régénérée après le dernier changement de test/verificateur.test.js (empreinte du fichier d'essai)",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "c1f8c48eebc77ab36bd3321cb02967d66f083b6a60b66f8de1da85971293b1d1",
+          "apres": "edcc7d28b1ac87295af2d159bcee641fbec4ab8529bc75e8f2ae7b741db5841b"
+        }
+      ]
     }
   ]
 }
