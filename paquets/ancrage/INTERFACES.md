@@ -885,7 +885,7 @@ await composant.arreter({ attendre });
   `anchoring_stop_timeout`, `anchoring_supervision_failed`,
   `provider_qualification_withdrawn`, `period_submitted`,
   `period_close_delegated`, `registry_sent`, `registry_included`,
-  `registry_send_failed`, `registry_replaced`, `registry_capture_resumed`,
+  `registry_send_failed`, `registry_replaced`, `registry_capture_resumed`, `registry_pq_bound`, `registry_pq_bind_failed`,
   `crl_captured`, `crl_indisponible`, `ots_upgrade_refused`,
   `bitcoin_headers_written`, `bitcoin_headers_unavailable`,
   `anchoring_storage_unreadable`, `planificateur_<action>`. Aucune ne porte

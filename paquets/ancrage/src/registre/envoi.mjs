@@ -17,7 +17,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { ecrireHorodatage, sha256Hex } from "@noortrace/noyau";
+import { ecrireHorodatage, keccak256, sha256Hex } from "@noortrace/noyau";
 import { capturer, ecrireExclusif, lecteurRepertoire, synchroniserRepertoire, verifierCapture } from "./capture.mjs";
 import {
   DOC_TYPE_PERIODE, DOC_TYPE_POINT_DE_CONTROLE, EVENEMENT_PAR_ROLE, SUJETS, anchorDigest, decoderJournal, empreinteAncre, encoderAnchor,
@@ -29,10 +29,16 @@ import {
   ErreurLecture, anchorDigestContrat, classerEmpreinte, getPeriod, inscriptionAilleurs, isActiveRecorder, isKnown, latestPeriodOf, lookup,
   periodDigestContrat, recorderByPubKey, recorderOf,
 } from "./lookup.mjs";
-import { estHexOctets, hexVersOctets, octetsVersHex, quantiteVersEntier, utf8Octets, utf8Texte, versEntier, MAX_U256, MAX_U64 } from "./octets.mjs";
+import { concatener, estHexOctets, hexVersOctets, octetsVersHex, quantiteVersEntier, utf8Octets, utf8Texte, versEntier, MAX_U256, MAX_U64 } from "./octets.mjs";
 import { ErreurRpc } from "./rpc.mjs";
 import { verifierEnvoi, verifierIssue } from "./schemas.mjs";
 import { construireTransaction, fraisRemplacement, lireTransaction, signerTransaction, verifierRG15 } from "./transaction.mjs";
+import { REGISTRE_PQ, TAILLE_GRAINE_PQ, appelLiaisonPq, clePubliquePq, envelopperTransactionPq } from "./enveloppe-pq.mjs";
+
+const SELECTEUR_KEY_HASH_OF = keccak256(utf8Octets("keyHashOf(address)")).subarray(0, 4);
+
+/** Graine en octets (hexadécimal admis, comme `enveloppe-pq.mjs`). */
+const graineOctets = (g) => (typeof g === "string" ? hexVersOctets(g.startsWith("0x") ? g : `0x${g}`, TAILLE_GRAINE_PQ) : g);
 import { listerCaptures } from "./capture.mjs";
 
 /** Délais par défaut : attente du reçu `registry.inclusion_alert_s` (60 s), sondage toutes les 500 ms. */
@@ -198,12 +204,20 @@ export class Envoyeur {
   #journal;
   /** request_id des envois faits par cette instance (hachage → identifiant), pour `renvoyer` et `remplacer`. */
   #demandes = new Map();
+  /** Graines post-quantiques déclarées, par adresse d'expéditeur (`declarerGrainePq`). */
+  #grainesPq = new Map();
+  /** Source des graines (`grainePq` du constructeur) : `(adresse) → Uint8Array(32) | null`, ou null. */
+  #grainePqDe = null;
+  /** Adresses dont la liaison au registre post-quantique a été relue ou faite par cette instance. */
+  #lieesPq = new Set();
   /** Index en mémoire des envois et de leurs issues (`hash → { envoi, issue }`), chargé une fois du répertoire puis tenu à jour. */
   #index = null;
   /** Index des captures d'ancre par empreinte et de clôture par `periodHash`, chargé une fois puis tenu à jour. */
   #captures = null;
 
-  constructor({ rpc, repertoireEnvois, instance, horloge, attendre, delais = {}, journal = null }) {
+  constructor({ rpc, repertoireEnvois, instance, horloge, attendre, delais = {}, journal = null, grainePq = null }) {
+    if (grainePq !== null && typeof grainePq !== "function") throw new TypeError("grainePq : fonction (adresse) → graine de 32 octets ou null attendue");
+    this.#grainePqDe = grainePq;
     if (!rpc || typeof rpc.appeler !== "function") throw new TypeError("client JSON-RPC attendu");
     if (typeof repertoireEnvois !== "string" || repertoireEnvois.length === 0) throw new TypeError("répertoire des envois attendu");
     if (!instance || versEntier(instance.evmChainId) === null || typeof instance.bftChainId !== "string" || !instance.contrats) throw new TypeError("instance : evmChainId, bftChainId, contrats attendus");
@@ -728,9 +742,129 @@ export class Envoyeur {
     return { envoi, octets: signee.octets };
   }
 
+  /**
+   * Déclare la graine post-quantique (32 octets) d'un expéditeur : ses
+   * transactions partent alors sous l'enveloppe 0x4E de noorchain 2.1
+   * (`enveloppe-pq.mjs`), la seconde signature étant celle de cette graine.
+   * Sans graine déclarée, la transaction part nue, comme avant. L'envoi écrit
+   * et le hachage restent ceux de la transaction intérieure. Seul point où
+   * l'enveloppe est décidée : ne rien déclarer la retire.
+   */
+  declarerGrainePq(adresse, graine) {
+    if (!estHexOctets(adresse, 20)) throw new TypeError("adresse de l'expéditeur attendue");
+    if (!(graine instanceof Uint8Array) || graine.length !== TAILLE_GRAINE_PQ) throw new TypeError(`graine post-quantique : ${TAILLE_GRAINE_PQ} octets attendus`);
+    this.#grainesPq.set(adresse.toLowerCase(), Uint8Array.from(graine));
+  }
+
+  /** Vrai quand les transactions de cette adresse partent sous enveloppe. */
+  aGrainePq(adresse) {
+    return this.#graineDe(adresse) !== null;
+  }
+
+  /** Graine de l'adresse : déclarée (`declarerGrainePq`), sinon demandée à la source du constructeur ; null si aucune. */
+  #graineDe(adresse) {
+    const a = String(adresse).toLowerCase();
+    const declaree = this.#grainesPq.get(a);
+    if (declaree) return declaree;
+    const g = this.#grainePqDe ? this.#grainePqDe(a) : null;
+    if (g === null || g === undefined) return null;
+    this.declarerGrainePq(a, graineOctets(g));
+    return this.#grainesPq.get(a);
+  }
+
+  /**
+   * Avant un envoi : quand la clé a une graine, sa liaison au registre est
+   * relue (une fois par instance) et faite au besoin. Rend null, ou le code
+   * d'échec de CT-4 §7.11 qui classe la cause (CT-5 §9) : une autre clé liée
+   * est un défaut de configuration (`cle_invalide`), le reste se reprend.
+   */
+  async #liaisonAvantEnvoi(cle) {
+    const adresse = cle.adresse().toLowerCase();
+    const graine = this.#graineDe(adresse);
+    if (graine === null || this.#lieesPq.has(adresse)) return null;
+    let r;
+    try {
+      r = await this.assurerLiaisonPq({ cle, graine });
+    } catch (e) {
+      if (!(e instanceof ErreurRpc)) throw e;
+      return "noeud_injoignable";
+    }
+    if (r.etat !== "echec") {
+      this.#lieesPq.add(adresse);
+      return null;
+    }
+    return { cle_pq_differente: "cle_invalide", attente_nonce: "transaction_en_attente", recu_absent: "recu_absent", solde_insuffisant: "solde_insuffisant" }[r.code] ?? "transaction_refusee";
+  }
+
+  /**
+   * Lie la clé de chaîne à sa clé ML-DSA-65 dans le registre natif de
+   * noorchain 2.1 (NOORPQREG), puis déclare la graine : rend `{ etat }` avec
+   * `deja_liee` (le registre porte déjà cette clé), `liee` (appel `bind`
+   * inclus, relu au registre) ou `{ etat: "echec", code }`. Une adresse liée à
+   * une AUTRE clé est un échec (`cle_pq_differente`) : seule `rotate`, sous
+   * l'ancienne clé, la change, et cette classe ne l'envoie pas. L'appel
+   * `bind` part sous enveloppe, seule transaction qu'un nœud admet d'un compte
+   * non lié. Il n'est ni un envoi d'ancre ni une capture : rien n'est écrit au
+   * répertoire des envois.
+   */
+  async assurerLiaisonPq({ cle, graine }) {
+    const adresse = cle.adresse();
+    // Lecture par le contrat natif (`keyHashOf`, 32 octets, zéro sans liaison) : `noor_pqKeyOf` répond sans
+    // membre `result` pour un compte non lié, ce que le client JSON-RPC de ce paquet tient pour une panne.
+    const attendue = octetsVersHex(keccak256(clePubliquePq(graine)));
+    const lireCle = async () => {
+      const r = await this.#rpc.appelerPremier("eth_call", [{ to: REGISTRE_PQ, data: octetsVersHex(concatener(SELECTEUR_KEY_HASH_OF, new Uint8Array(12), hexVersOctets(adresse, 20))) }, "latest"]);
+      if (r.erreur) return { erreur: r.erreur };
+      if (!estHexOctets(r.resultat, 32)) return { erreur: { message: "keyHashOf : 32 octets attendus" } };
+      return { cle: /^0x0+$/.test(r.resultat) ? null : r.resultat.toLowerCase() };
+    };
+    const echec = (code, detail = {}) => {
+      this.#consigner("warn", "registry_pq_bind_failed", { address: adresse, code, ...detail });
+      return { etat: "echec", code, ...detail };
+    };
+    const avant = await lireCle();
+    if (avant.erreur) return echec("registre_pq_illisible", { message: String(avant.erreur.message ?? "").slice(0, 200) });
+    if (avant.cle !== null && avant.cle !== attendue) return echec("cle_pq_differente");
+    this.declarerGrainePq(adresse, graineOctets(graine));
+    if (avant.cle === attendue) return { etat: "deja_liee" };
+    if (this.envoisEnAttente(adresse).length > 0) return echec("attente_nonce");
+    const fees = this.#instance.fees;
+    const liaison = await appelLiaisonPq({ evmChainId: this.#instance.evmChainId, signataire: cle, graine });
+    const nonce = await this.#nonce(adresse);
+    const tx = construireTransaction({
+      chain_id: this.#instance.evmChainId, nonce, max_priority_fee_per_gas: 1n, max_fee_per_gas: 1n,
+      gas_limit: fees.gas_limit, to: liaison.to, value: 0n, data: liaison.data,
+    });
+    const signee = await signerTransaction(tx, cle);
+    const solde = await this.#solde(adresse);
+    if (solde < BigInt(fees.gas_limit)) return echec("solde_insuffisant", { solde: solde.toString() });
+    const soumission = await this.#soumettre(signee.raw_transaction);
+    if (soumission.acceptes.length === 0) return echec("liaison_refusee", { refus: soumission.refus.slice(0, 8), pannes: soumission.pannes.slice(0, 8) });
+    const obtenu = await this.#attendreRecu([signee.transaction_hash]);
+    if (!obtenu) return echec("recu_absent", { transaction_hash: signee.transaction_hash });
+    if (obtenu.recu.resultat.status !== "0x1") return echec("liaison_echouee", { transaction_hash: signee.transaction_hash });
+    // Le reçu peut venir d'un point en avance sur celui qui sert la lecture : la relecture attend, dans le délai du reçu.
+    const debut = this.#horloge.monotone();
+    for (;;) {
+      const apres = await lireCle();
+      if (apres.cle === attendue) break;
+      if (this.#horloge.monotone() - debut >= this.#delais.recuMs) return echec("liaison_non_relue", { transaction_hash: signee.transaction_hash });
+      await this.#attendre(this.#delais.sondageMs);
+    }
+    this.#consigner("info", "registry_pq_bound", { address: adresse, transaction_hash: signee.transaction_hash });
+    return { etat: "liee", transaction_hash: signee.transaction_hash };
+  }
+
+  /** Octets soumis au nœud : la transaction signée, enveloppée quand son expéditeur a une graine déclarée. */
+  #octetsSoumis(raw) {
+    if (this.#grainesPq.size === 0 && this.#grainePqDe === null) return raw;
+    const graine = this.#graineDe(lireTransaction(raw).from);
+    return graine ? octetsVersHex(envelopperTransactionPq(hexVersOctets(raw), graine)) : raw;
+  }
+
   /** Soumet les mêmes octets à chaque validateur (EX-8.15) ; rend `{ acceptes, refus, pannes }`. */
   async #soumettre(raw) {
-    const reponses = await this.#rpc.appelerTous("eth_sendRawTransaction", [raw]);
+    const reponses = await this.#rpc.appelerTous("eth_sendRawTransaction", [this.#octetsSoumis(raw)]);
     const acceptes = [];
     const refus = [];
     const pannes = [];
@@ -888,6 +1022,8 @@ export class Envoyeur {
   }
 
   async #envoyerEtCapturer({ id, cle, to, donnees, role, contrat, verifierRecu, attendu, detail }) {
+    const liaison = await this.#liaisonAvantEnvoi(cle);
+    if (liaison !== null) return this.#echec(id, liaison, { cause: "liaison_post_quantique" });
     const nonce = await this.#nonce(cle.adresse());
     const prepare = await this.#signerEtEcrire({ cle, to, donnees, nonce, frais: 1n });
     if (prepare.echec) return this.#echec(id, prepare.echec, { ...prepare, echec: undefined });

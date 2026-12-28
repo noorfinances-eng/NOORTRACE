@@ -217,6 +217,10 @@
         "secret": {
           "env": "NOORTRACE_DEMO_CLE_CHAINE"
         },
+        "pq_seed": {
+          "env": "NOORTRACE_DEMO_GRAINE_PQ",
+          "encoding": "hex"
+        },
         "service_url": null
       },
       "next_chain_key": null

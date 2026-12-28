@@ -1381,7 +1381,29 @@ export function transactionsBrutesDuCertificat(certificat) {
   const env = analyserEnveloppe(certificat.proposal?.line ?? certificat.prop);
   const corps = JSON.parse(env.corpsBrut);
   const liste = Array.isArray(corps.txsRaw) ? corps.txsRaw : [];
-  return liste.map((t) => Buffer.from(t, "base64"));
+  return liste.map((t) => transactionInterieure(Buffer.from(t, "base64")));
+}
+
+/** Type de l'enveloppe à double signature de noorchain 2.1 et taille de sa signature ML-DSA-65 (FIPS 204). */
+export const TYPE_ENVELOPPE_PQ = 0x4e;
+export const TAILLE_SIGNATURE_ENVELOPPE_PQ = 3309;
+
+/**
+ * Transaction telle que l'en-tête la compte. La proposition du consensus de
+ * noorchain 2.1 porte chaque transaction comme elle a été soumise : sous
+ * l'enveloppe `0x4E ‖ RLP([transaction signée, signature ML-DSA-65])` quand
+ * elle en a une, alors que `transactionsRoot` et le hachage de la
+ * transaction portent sur la transaction intérieure. Une transaction nue est
+ * rendue telle quelle ; une enveloppe mal formée lève une erreur.
+ */
+export function transactionInterieure(brut) {
+  if (brut.length === 0 || brut[0] !== TYPE_ENVELOPPE_PQ) return brut;
+  const d = decoderRLP(brut, 1);
+  const L = d.valeur;
+  if (d.fin !== brut.length || !Array.isArray(L) || L.length !== 2 || !Buffer.isBuffer(L[0]) || !Buffer.isBuffer(L[1])) throw new Error("enveloppe post-quantique : liste RLP de deux chaînes attendue");
+  if (L[0].length < 2 || L[0][0] === TYPE_ENVELOPPE_PQ) throw new Error("enveloppe post-quantique : transaction intérieure absente ou elle-même enveloppée");
+  if (L[1].length !== TAILLE_SIGNATURE_ENVELOPPE_PQ) throw new Error(`enveloppe post-quantique : signature de ${L[1].length} octets, ${TAILLE_SIGNATURE_ENVELOPPE_PQ} attendus`);
+  return L[0];
 }
 
 /** Racine des transactions d'un bloc depuis ses transactions brutes (calcul de RG-19, CT-6 EX-11.5 règle 4). */

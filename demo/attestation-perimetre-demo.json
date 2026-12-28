@@ -44,7 +44,7 @@
   ],
   "egress": {
     "default_policy": "refus_par_defaut",
-    "rules_sha256": "0x65186f1c2de06863322a523b72b998218fe82e5a647daf4edf09ce90f5a0d2bc",
+    "rules_sha256": "0x69b828ed560cacfe04100022b4131bbfe9a4ef367f867f13daffc483ac5aa49f",
     "rules_format": "section networks et attachements des services de demo/compose.yaml (Docker Compose), SHA-256 du fichier entier",
     "summary": "Quatre réseaux internes sans sortie (hotes, outils, fournisseurs, registre) ; le réseau sante ne publie que le port de santé de l’enregistreur sur la boucle locale de l’hôte.",
     "allowed_destinations": [

@@ -8395,7 +8395,7 @@ peut être inscrite sous une nouvelle. En conséquence :
    refusée en production, comme pour la clé Ed25519 ; le support de
    secp256k1 par chaque backend de la table de 11.2 n'a pas été recherché
    pour cette spécification (non vérifié) et se vérifie à la cérémonie
-   (CT-7). Révision 0.10, constats du banc de l'étape 7 de la
+   (CT-7). Complément du 2026-12-28 (chaîne noorchain 2.1 à double signature des transactions) : `chain_key` et `next_chain_key` admettent un membre facultatif `pq_seed`, référence de secret (15.2) ou `null`, qui donne la graine ML-DSA-65 de 32 octets (FIPS 204) de la seconde signature des transactions de cette clé (CT-4 EX-8.15) ; absent ou `null`, les transactions partent à signature simple ; une graine non résolue ou d'une autre taille refuse le démarrage (`cle_chaine`) ; la graine s'efface avec la clé. Quelle que soit la classe de garde de la clé secp256k1, cette graine est aujourd'hui lue d'une référence de secret, donc d'un fichier, d'une variable ou de Vault : aucun des services de garde servis pour les classes B et C ne signe en ML-DSA-65 dans cette construction ; c'est une limite connue, et la garde de cette graine en production reste une décision ouverte du porteur. Révision 0.10, constats du banc de l'étape 7 de la
    construction, sur les signataires des essais : Vault 1.20.4 et
    OpenBao 2.4.3 (moteur Transit) refusent tout type de clé secp256k1 ; le
    TPM 2.0 simulé (swtpm, libtpms) ne connaît pas la courbe

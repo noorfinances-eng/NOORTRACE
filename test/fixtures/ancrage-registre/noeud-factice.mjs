@@ -26,6 +26,30 @@ import {
 import { recouvrerSignataire, SignataireChaineFichier } from "../../../paquets/ancrage/src/registre/cle-chaine.mjs";
 import { concatener, octetsVersHex, hexVersOctets, u256, utf8Octets } from "../../../paquets/ancrage/src/registre/octets.mjs";
 
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
+import { REGISTRE_PQ, condenseLiaisonPq, lireEnveloppePq, verifierEnveloppePq } from "../../../paquets/ancrage/src/registre/enveloppe-pq.mjs";
+
+const SELECTEUR_BIND_PQ = octetsVersHex(keccak256(utf8Octets("bind(address,bytes,bytes,bytes)")).subarray(0, 4));
+const SELECTEUR_KEY_HASH_OF_PQ = octetsVersHex(keccak256(utf8Octets("keyHashOf(address)")).subarray(0, 4));
+
+/** Arguments de `bind(address,bytes,bytes,bytes)` : `{ who, pqPub, secpSig, pqSig }`, ou null si illisibles. */
+function lireLiaisonPq(data) {
+  try {
+    if (octetsVersHex(data.subarray(0, 4)) !== SELECTEUR_BIND_PQ) return null;
+    const corps = data.subarray(4);
+    const entier = (o) => Number(BigInt(octetsVersHex(corps.subarray(o, o + 32))));
+    const chaine = (k) => {
+      const o = entier(32 * k);
+      const n = entier(o);
+      if (o + 32 + n > corps.length) throw new Error("hors bornes");
+      return corps.subarray(o + 32, o + 32 + n);
+    };
+    return { who: octetsVersHex(corps.subarray(12, 32)), pqPub: chaine(1), secpSig: chaine(2), pqSig: chaine(3) };
+  } catch {
+    return null;
+  }
+}
+
 const ZERO32 = "0x" + "00".repeat(32);
 const ZERO20 = "0x" + "00".repeat(20);
 const q = (x) => "0x" + BigInt(x).toString(16);
@@ -81,6 +105,10 @@ export class NoeudFactice {
     this.certificatsRetardes = new Map(); // hauteur → nombre de réponses « not yet persisted » avant de servir
     this.txindex = { last_indexed_height: () => this.hauteur };
     this.appels = []; // journal des méthodes appelées
+    // Chaîne post-quantique (noorchain 2.1) : registre adresse → clé ML-DSA-65, politique, octets reçus par eth_sendRawTransaction.
+    this.clesPq = new Map();
+    this.pqExige = false;
+    this.soumis = [];
     this.journaux = []; // journaux des transactions incluses et des inscriptions directes, pour eth_getLogs
     this.journauxRefuses = null; // message d'erreur JSON-RPC rendu à tout eth_getLogs (null : journaux servis)
     this.genese();
@@ -117,6 +145,20 @@ export class NoeudFactice {
     let statut = "0x1";
     let logs = [];
     let gasUsed = 96977n;
+    if (tx.to === REGISTRE_PQ) {
+      // bind : refusé pour une adresse déjà liée ; les deux signatures portent sur le condensé de liaison
+      // (secp256k1 sous le préfixe EIP-191, ML-DSA-65 sans contexte).
+      const l = lireLiaisonPq(data);
+      let admis = false;
+      if (l && !this.clesPq.has(l.who) && l.secpSig.length === 65) {
+        const condense = condenseLiaisonPq(this.evmChainId, l.who, l.pqPub);
+        const sig = { r: octetsVersHex(l.secpSig.subarray(0, 32)), s: octetsVersHex(l.secpSig.subarray(32, 64)), v: l.secpSig[64] };
+        admis = recouvrerSignataire(hachageSigne(condense), sig) === l.who && ml_dsa65.verify(l.pqSig, condense, l.pqPub) === true;
+      }
+      if (admis) this.clesPq.set(l.who, Uint8Array.from(l.pqPub));
+      this.comptes.set(from, { solde: compte.solde - 60000n * tx.maxFeePerGas, nonce: compte.nonce + 1n });
+      return { statut: admis ? "0x1" : "0x0", logs: [], gasUsed: 60000n };
+    }
     if (tx.to === this.contrats.attestation_registry && selecteur === SELECTEURS.anchor) {
       const fingerprint = octetsVersHex(data.subarray(4, 36));
       const docType = octetsVersHex(data.subarray(36, 68));
@@ -212,6 +254,7 @@ export class NoeudFactice {
       status: resultat.statut, to: t.tx.to, transactionHash: hash, transactionIndex: "0x0", type: "0x2",
     };
     const recuRoot = octetsVersHex(racineRecus([{ type: "0x2", status: resultat.statut, cumulativeGasUsed: q(resultat.gasUsed), logs: resultat.logs }]));
+    // La racine de l'en-tête porte sur la transaction intérieure ; la proposition porte les octets soumis (enveloppe comprise).
     const txRoot = octetsVersHex(racineTransactions([t.raw]));
     const entete = {
       number: q(h), hash: null, parentHash: this.dernierHash, nonce: "0x0000000000000000", sha3Uncles: ZERO32,
@@ -229,7 +272,7 @@ export class NoeudFactice {
     const corpsProposition = {
       height: h, round: 0, proposer: this.validateurs[0].id, blockHash: entete.hash, parentHash: entete.parentHash, timestamp: this.horodatage,
       stateRoot: entete.stateRoot, receiptsRoot: entete.receiptsRoot, txRoot, gasUsed: Number(resultat.gasUsed), gasLimit: 30000000, baseFeeHex: "0x1",
-      txsRaw: [encoderBase64(t.raw)], polkaRound: 0, polkaLines: [], sig: "",
+      txsRaw: [encoderBase64(t.soumis ?? t.raw)], polkaRound: 0, polkaLines: [], sig: "",
     };
     const base = { chainId: this.bftChainId, valsetHash: this.jeu.hash, height: h, round: 0, blockHash: bft.hash };
     const proposition = enveloppe({ ...base, type: "CONS_PROPOSAL", validateur: this.validateurs[0], corps: corpsProposition });
@@ -264,6 +307,10 @@ export class NoeudFactice {
     const R = this.contrats.recorder_registry;
     const P = this.contrats.period_registry;
     const h32 = (m) => octetsVersHex(m);
+    if (to === REGISTRE_PQ && sel === SELECTEUR_KEY_HASH_OF_PQ) {
+      const cle = this.clesPq.get("0x" + data.slice(34, 74));
+      return cle ? octetsVersHex(keccak256(cle)) : ZERO32;
+    }
     if (to === A) {
       const fp = h32(args[0]);
       if (sel === SELECTEURS.isAnchored) return motU(this.ancres.has(fp) ? 1 : 0);
@@ -335,16 +382,30 @@ export class NoeudFactice {
       case "eth_sendRawTransaction": {
         if (this.rejets.has(point)) return erreur(-32000, this.rejets.get(point));
         let tx;
+        let enveloppe = null;
         try {
-          tx = lireTransaction(p[0]);
+          enveloppe = lireEnveloppePq(hexVersOctets(p[0]));
+          if (enveloppe === null) return erreur(-32000, "invalid post-quantum envelope");
+          tx = lireTransaction(octetsVersHex(enveloppe.interieure));
         } catch {
           return erreur(-32602, "invalid params: invalid raw tx");
         }
+        this.soumis.push(p[0]);
+        if (enveloppe.enveloppee) {
+          // Clé du registre ; pour un compte non lié, seule sa propre liaison est admise, vérifiée avec la clé de l'appel.
+          let cle = this.clesPq.get(tx.from) ?? null;
+          if (cle === null) {
+            const l = tx.to === REGISTRE_PQ ? lireLiaisonPq(tx.data) : null;
+            if (!l || l.who !== tx.from) return erreur(-32000, "sender has no post-quantum key in the registry: the first transaction must be its bind call");
+            cle = l.pqPub;
+          }
+          if (!verifierEnveloppePq(cle, enveloppe.interieure, enveloppe.signature)) return erreur(-32000, "invalid post-quantum signature");
+        } else if (this.pqExige) return erreur(-32000, "post-quantum envelope required");
         if (tx.chainId !== BigInt(this.evmChainId)) return erreur(-32000, "invalid chain id");
         const hash = octetsVersHex(tx.hash);
         const compte = this.comptes.get(tx.from) ?? { nonce: 0n };
         if (tx.nonce < compte.nonce) return erreur(-32000, "nonce too low");
-        if (!this.transactions.has(hash)) this.transactions.set(hash, { raw: tx.raw, tx, hauteur: null, recu: null, sondages: 0 });
+        if (!this.transactions.has(hash)) this.transactions.set(hash, { raw: tx.raw, soumis: enveloppe.enveloppee ? hexVersOctets(p[0]) : null, tx, hauteur: null, recu: null, sondages: 0 });
         return ok(hash);
       }
       case "eth_getTransactionReceipt": {

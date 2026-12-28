@@ -93,6 +93,27 @@ export function lireEnveloppePq(octets) {
   return { enveloppee: true, interieure: champs[0], signature: champs[1] };
 }
 
+/**
+ * Transactions d'un bloc telles que l'en-tête les compte. La proposition du
+ * consensus de noorchain 2.1 porte chaque transaction comme elle a été
+ * soumise, donc sous son enveloppe quand elle en a une, alors que
+ * `transactionsRoot` et le hachage d'une transaction portent sur la
+ * transaction intérieure (constaté sur une chaîne réelle le 28 décembre 2026).
+ * Rend `{ interieures, signatures }` (`signatures[k]` null pour une
+ * transaction nue), ou null si une enveloppe est illisible.
+ */
+export function transactionsInterieuresPq(txsRaw) {
+  const interieures = [];
+  const signatures = [];
+  for (const t of txsRaw) {
+    const lue = estOctets(t) ? lireEnveloppePq(t) : null;
+    if (lue === null) return null;
+    interieures.push(lue.interieure);
+    signatures.push(lue.signature);
+  }
+  return { interieures, signatures };
+}
+
 /** Vrai quand `signature` est celle de la transaction intérieure par `clePublique`. Jamais d'exception. */
 export function verifierEnveloppePq(clePublique, transactionSignee, signature) {
   try {

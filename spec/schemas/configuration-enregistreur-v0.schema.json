@@ -1423,6 +1423,17 @@
                       "$ref": "#/$defs/secret_reference",
                       "description": "Matière de la clé (classes C et D) ou accès au service qui la détient (classes A et B)."
                     },
+                    "pq_seed": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "$ref": "#/$defs/secret_reference"
+                        }
+                      ],
+                      "description": "Membre facultatif. Graine ML-DSA-65 (FIPS 204, 32 octets) de la seconde signature des transactions de cette clé sur une chaîne noorchain 2.1 : enveloppe 0x4E et liaison au registre natif NOORPQREG. Absente ou null : transactions à signature simple. Quelle que soit la classe de garde de la clé, cette graine est lue d'une référence de secret : aucun des services de garde des classes A à C servis ne signe en ML-DSA-65."
+                    },
                     "service_url": {
                       "oneOf": [
                         {
@@ -1471,6 +1482,17 @@
                     "secret": {
                       "$ref": "#/$defs/secret_reference",
                       "description": "Matière de la clé (classes C et D) ou accès au service qui la détient (classes A et B)."
+                    },
+                    "pq_seed": {
+                      "oneOf": [
+                        {
+                          "type": "null"
+                        },
+                        {
+                          "$ref": "#/$defs/secret_reference"
+                        }
+                      ],
+                      "description": "Membre facultatif. Graine ML-DSA-65 (FIPS 204, 32 octets) de la seconde signature des transactions de cette clé sur une chaîne noorchain 2.1 : enveloppe 0x4E et liaison au registre natif NOORPQREG. Absente ou null : transactions à signature simple. Quelle que soit la classe de garde de la clé, cette graine est lue d'une référence de secret : aucun des services de garde des classes A à C servis ne signe en ML-DSA-65."
                     },
                     "service_url": {
                       "oneOf": [

@@ -20,6 +20,7 @@ import { ecrireHorodatage, sha256Hex } from "@noortrace/noyau";
 import { keccak256 } from "@noortrace/noyau";
 import { classerErreurCertificat, jeuPourHauteur, lireCertificat, lireJeux, verifierCertificat } from "./certificat.mjs";
 import { EVENEMENT_PAR_ROLE, SUJETS, adresseMinuscule, decoderJournal } from "./encodage.mjs";
+import { transactionsInterieuresPq } from "./enveloppe-pq.mjs";
 import { estHexOctets, octetsEgaux, octetsVersHex, quantiteVersEntier, utf8Octets, utf8Texte, MAX_U64 } from "./octets.mjs";
 import { ErreurRpc } from "./rpc.mjs";
 import { verifierIndexCapture } from "./schemas.mjs";
@@ -252,8 +253,13 @@ export function verifierCapture({ fichiers, index, jeux, bftChainId }) {
       }
       if (!v.ok) detail = v.raison;
       else {
+        // Chaîne post-quantique : `txsRaw` de la proposition porte l'enveloppe 0x4E ; l'en-tête et l'index parlent de
+        // la transaction intérieure. `certificat.txsRaw` rendu est la liste des transactions intérieures.
+        const dedans = Array.isArray(v.txsRaw) ? transactionsInterieuresPq(v.txsRaw) : null;
+        if (dedans !== null) v = { ...v, txsRaw: dedans.interieures, signaturesPq: dedans.signatures };
         certificat = v;
         if (octetsVersHex(jeu.jeu.hash) !== index.validator_set_hash) detail = "validator_set_hash de l'index différent du hachage du jeu";
+        else if (Array.isArray(v.txsRaw) && dedans === null) detail = "txsRaw porte une enveloppe post-quantique illisible";
         else if (!Array.isArray(v.txsRaw) || v.txsRaw.length !== entete.transactions.length) detail = "txsRaw absent ou d'une autre longueur que transactions";
         else {
           const tx = indexTxValide ? v.txsRaw[index.transaction_index] : null;

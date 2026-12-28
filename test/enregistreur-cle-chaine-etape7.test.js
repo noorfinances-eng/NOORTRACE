@@ -148,6 +148,31 @@ describe("étape 7 : clé de chaîne des classes B et C sans service (CT-2 EX-11
     await rejet(cleChaineDepuisConfiguration(autre, secret), /adresse de la clé de chaîne différente/, "cle_chaine");
   });
 
+  it("pq_seed (seconde signature des transactions, noorchain 2.1) : membre facultatif du schéma ; la graine résolue de 32 octets accompagne la clé (grainePq) et s'efface avec elle ; absente ou null, aucune graine ; une graine d'une autre taille ou non résolue refuse le démarrage (cle_chaine)", async function () {
+    const k = cleEssai(9);
+    const graine = N.sha256(N.utf8("noortrace/enregistreur/test/graine-pq"));
+    const cfg = (pq_seed) => configAvecCle(path.join(dir, "pq"), { class: "D", address: k.adresse, secret: { file: "/x" }, service_url: null, ...(pq_seed === undefined ? {} : { pq_seed }) });
+    const secrets = (g) => new Map([["/anchoring/registry/chain_key/secret", k.octets], ...(g ? [["/anchoring/registry/chain_key/pq_seed", g]] : [])]);
+    // Schéma : le membre est admis avec une référence de secret ou null, refusé avec une valeur littérale.
+    const valider = (pq_seed) => validerConfiguration(Buffer.from(JSON.stringify(cfg(pq_seed))));
+    expect(valider({ file: "/run/secrets/graine-pq", encoding: "hex" }).erreurs.filter((e) => e.pointeur.includes("pq_seed"))).to.deep.equal([]);
+    expect(valider(null).erreurs.filter((e) => e.pointeur.includes("pq_seed"))).to.deep.equal([]);
+    expect(valider("00".repeat(32)).erreurs.some((e) => e.pointeur.includes("pq_seed"))).to.equal(true);
+    const cle = await cleChaineDepuisConfiguration(cfg({ file: "/run/secrets/graine-pq" }), secrets(graine));
+    expect(Buffer.from(cle.grainePq).equals(Buffer.from(graine))).to.equal(true);
+    expect(cle.grainePq).to.not.equal(graine);
+    cle.effacer();
+    expect(cle.grainePq).to.equal(null);
+    expect(() => cle.signerCondense(N.sha256(N.utf8("après effacement")))).to.throw(/effacée/);
+    for (const sans of [undefined, null]) {
+      const nue = await cleChaineDepuisConfiguration(cfg(sans), secrets(graine));
+      expect(nue.grainePq ?? null).to.equal(null);
+      nue.effacer();
+    }
+    await rejet(cleChaineDepuisConfiguration(cfg({ file: "/run/secrets/graine-pq" }), secrets(graine.subarray(0, 31))), /pq_seed : graine de 32 octets attendue/, "cle_chaine");
+    await rejet(cleChaineDepuisConfiguration(cfg({ file: "/run/secrets/graine-pq" }), secrets(null)), /pq_seed : graine de 32 octets attendue/, "cle_chaine");
+  });
+
   // Étape 7 : le modèle de production ne porte plus
   // l'adresse réelle d'AWS KMS (CT-8 : noms d'hôtes d'exemple en `.example`),
   // et `service_url` désigne le point d'accès lui-même.

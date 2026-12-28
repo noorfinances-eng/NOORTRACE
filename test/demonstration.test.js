@@ -212,7 +212,7 @@ describe("CT-2 §19 : démonstration de référence, sans moteur de conteneurs (
         for (const v of Object.values(o)) parcourir(v);
       };
       parcourir(CONFIG);
-      expect(references.sort()).to.deep.equal(["NOORTRACE_DEMO_CLE_CHAINE", "NOORTRACE_DEMO_CLE_MAC_RELAIS", "NOORTRACE_DEMO_CLE_MODELE", "NOORTRACE_DEMO_JETON_HOTE", "NOORTRACE_DEMO_JETON_PASSERELLE"]);
+      expect(references.sort()).to.deep.equal(["NOORTRACE_DEMO_CLE_CHAINE", "NOORTRACE_DEMO_CLE_MAC_RELAIS", "NOORTRACE_DEMO_CLE_MODELE", "NOORTRACE_DEMO_GRAINE_PQ", "NOORTRACE_DEMO_JETON_HOTE", "NOORTRACE_DEMO_JETON_PASSERELLE"]);
       for (const v of references) {
         const services = Object.entries(COMPOSE.services).filter(([, s]) => s.environment && v in s.environment).map(([n]) => n);
         expect(services, v).to.deep.equal(["enregistreur"]);
@@ -226,6 +226,9 @@ describe("CT-2 §19 : démonstration de référence, sans moteur de conteneurs (
       // Clé de chaîne de test de CT-4 : l'adresse de la configuration est celle de la clé que compose.yaml donne.
       const cleChaine = R.SignataireChaineFichier.depuisOctets(COMPOSE.services.enregistreur.environment.NOORTRACE_DEMO_CLE_CHAINE);
       expect(cleChaine.adresse()).to.equal(CONFIG.anchoring.registry.chain_key.address);
+      // Graine ML-DSA-65 de test de la seconde signature des transactions de cette clé : SHA-256 d'un libellé public, 32 octets en hexadécimal.
+      expect(CONFIG.anchoring.registry.chain_key.pq_seed).to.deep.equal({ env: "NOORTRACE_DEMO_GRAINE_PQ", encoding: "hex" });
+      expect(COMPOSE.services.enregistreur.environment.NOORTRACE_DEMO_GRAINE_PQ).to.equal(createHash("sha256").update("noortrace/demo/cle-chaine-pq/rec-test-01").digest("hex"));
       expect(CONSTANTES_CT4.recorders[0]).to.include({ key_id: "rec-test-01", chain_key: cleChaine.adresse(), public_key: publique });
     });
 

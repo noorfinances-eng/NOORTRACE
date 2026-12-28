@@ -27,7 +27,7 @@ export {
 } from "./transaction.mjs";
 export {
   TYPE_ENVELOPPE_PQ, CONTEXTE_ENVELOPPE_PQ, DOMAINE_LIAISON_PQ, REGISTRE_PQ, TAILLE_GRAINE_PQ,
-  clePubliquePq, signerEnveloppePq, envelopperTransactionPq, lireEnveloppePq, verifierEnveloppePq, condenseLiaisonPq, appelLiaisonPq,
+  clePubliquePq, signerEnveloppePq, envelopperTransactionPq, lireEnveloppePq, transactionsInterieuresPq, verifierEnveloppePq, condenseLiaisonPq, appelLiaisonPq,
 } from "./enveloppe-pq.mjs";
 
 export {

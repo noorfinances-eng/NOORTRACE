@@ -6,6 +6,29 @@ is tagged.
 
 ## Unreleased
 
+- Post-quantum chain, 2026-12-28, fourth step (first part): the recorder's
+  registry transactions can carry the second signature of noorchain 2.1.
+  New module `paquets/ancrage/src/registre/enveloppe-pq.mjs` (envelope
+  `0x4E`, bind call to the native registry). When the chain key has an
+  ML-DSA-65 seed (new optional configuration member
+  `anchoring.registry.chain_key.pq_seed`, a secret reference), the sender
+  binds the key in the registry before its first transaction, then submits
+  every transaction enveloped; the written send file and the transaction
+  hash stay those of the inner transaction. Without a seed nothing changes.
+  Fixed while proving it on a real chain: the consensus proposal carries
+  the enveloped bytes while the header counts the inner transaction, so
+  capture check CP-4 failed on an enveloped transaction; CP-4 (anchoring
+  component and reference verifier) now compares the inner transaction.
+  Real capture kept as a test fixture
+  (`test/fixtures/ancrage-registre/ancre-enveloppee/`). The demonstration
+  recorder uses a public test seed. Open decision for the project owner:
+  the seed is read from a secret reference whatever the custody class of
+  the secp256k1 key (no served custody service signs ML-DSA-65). Not done
+  yet: the onboarding agent, the registry tool, the demonstration actors
+  and contract deployment still send single-signature transactions, so a
+  chain whose policy REQUIRES the envelope is not supported end to end; the
+  envelope signature is not re-verified offline (the sender key lives in
+  chain state).
 - Post-quantum chain, 2026-12-28, third step: the node image and the reference
   demonstration now run on noorchain 2.1. `chain/` builds noorchain-core
   7761ee0 (Go 1.26.12) with the refreshed `noor_getCommitCertificate` patch

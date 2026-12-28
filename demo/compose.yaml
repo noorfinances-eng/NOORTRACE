@@ -222,6 +222,9 @@ services:
       NOORTRACE_DEMO_CLE_MAC_RELAIS: "000000000000000000000000000000000000000000000000000000006d616364"
       # Clé de chaîne de test de rec-test-01 (CT-4, libellé public noortrace/vecteurs/v0/cle-chaine/rec-test-01).
       NOORTRACE_DEMO_CLE_CHAINE: "0xda2e35b7f69680fe15647356186bbfc784c60620e57ef94abb6858299b26e4d0"
+      # Graine ML-DSA-65 de test de la seconde signature des transactions de cette clé (noorchain 2.1) :
+      # SHA-256 du libellé public noortrace/demo/cle-chaine-pq/rec-test-01. Valeur publique, jamais hors démonstration.
+      NOORTRACE_DEMO_GRAINE_PQ: "1b31e14ad7d066d10041a96bf1b5ab077fabc7f7e845a16fe154769989a7c7a0"
     ports:
       - "127.0.0.1:${NOORTRACE_DEMO_PORT_SANTE:-8500}:8500"
     volumes:

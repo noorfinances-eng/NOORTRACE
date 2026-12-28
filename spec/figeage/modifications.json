@@ -15865,6 +15865,44 @@
           "apres": "1e985e7021a54f520ed7d097ddc436b1a5b3e5a1d483c26970976dd8dcc70023"
         }
       ]
+    },
+    {
+      "id": "MC-130",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique, étape 4 (première partie) : seconde signature des transactions de l'enregistreur (enveloppe 0x4E, liaison au registre natif), membre facultatif pq_seed de la clé de chaîne, CP-4 comparé à la transaction intérieure ; CT-2 EX-11.19, CT-4 CP-4 et EX-8.15, CT-5 §9 complétées en place",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "c6fa61f92b5e6157d730da4f9ff39abb0cebe000984a886f82a5fa6a0a8faeb1",
+          "apres": "96998fa27891059d804ed320b579c42192eb549d67bf987fc7a249274aa536e6"
+        },
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "00fd30cf6de0e0a3e20a7e2aae11c904c594b06ecdeb1b51e16eedd9130b6da2",
+          "apres": "7a505ee9608c146dbdac87628b09212f1b2add2f0b877630e68aa9c28115e825"
+        },
+        {
+          "chemin": "spec/CT-5-ancrage.md",
+          "avant": "be1be56ed1bd62c1f0bf0df853fe56019afee53fe5662399425f775333da7620",
+          "apres": "22bb04081c0539f85d0df61623ad7c35f0b66cc9968b73123542aa597dd255fa"
+        },
+        {
+          "chemin": "spec/schemas/configuration-enregistreur-v0.schema.json",
+          "avant": "e8e1d5fb7eeb8460170fdb1a19fcea9cb172a80ad4d7819347470c9f3ab786d0",
+          "apres": "44680ed301be952f7b13e4107e83addb16ba9112592ae3180a5bc3b701a69c24"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "5c14f8d8560941972f2647cd54470c80f2d5e6a47d5c28d0d1902c529501670d",
+          "apres": "330d67cb2ace6329422002d22b345416baec1f0a1facc21f1043d9b31b4c3e50"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "1e985e7021a54f520ed7d097ddc436b1a5b3e5a1d483c26970976dd8dcc70023",
+          "apres": "aee992892fea9536384fef0d42cee3a7f38f56967a846e255e801ae5b2daa2bc"
+        }
+      ]
     }
   ]
 }

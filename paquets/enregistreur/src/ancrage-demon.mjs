@@ -40,7 +40,7 @@ import { listerSegments, relireSegment } from "./segments.mjs";
 import { nomSerie } from "./points.mjs";
 import { nomsManifeste } from "./periodes.mjs";
 import { chargerCleChaine, ErreurCleChaine, CLASSES_CLE_CHAINE_SERVIES } from "./cle-chaine.mjs";
-import { ClientRpc, recorderOf } from "@noortrace/ancrage/registre";
+import { ClientRpc, recorderOf, TAILLE_GRAINE_PQ } from "@noortrace/ancrage/registre";
 
 /** Nom du manifeste d'instance du registre (CT-4 §4.8) lu à côté du document `ancrage-v0` (lecture 6 du branchement du LISEZMOI). */
 export const FICHIER_INSTANCE_REGISTRE = "instance-registre.json";
@@ -186,11 +186,29 @@ export async function cleChaineDepuisConfiguration(config, secrets, o = {}) {
   const ck = config.anchoring?.registry?.[membre] ?? null;
   if (!ck) return null;
   try {
-    return await chargerCleChaine(ck, {
+    const cle = await chargerCleChaine(ck, {
       secret: secrets.get(`/anchoring/registry/${membre}/secret`) ?? null,
       org_id: config.recorder.org_id, journal_id: config.recorder.journal_id,
       env: o.env ?? process.env, delaiMs: config.signer?.timeout_ms ?? 5000, ca: o.ca ?? null, membre,
     });
+    // Seconde signature des transactions (noorchain 2.1) : la graine ML-DSA-65 de `pq_seed` accompagne la clé, quelle
+    // que soit sa classe de garde. SEUL point où la configuration donne cette graine : le composant d'ancrage la lit
+    // sur la clé (`grainePq`) ; sans `pq_seed`, les transactions partent à signature simple.
+    if (ck.pq_seed !== null && ck.pq_seed !== undefined) {
+      const graine = secrets.get(`/anchoring/registry/${membre}/pq_seed`) ?? null;
+      if (!(graine instanceof Uint8Array) || graine.length !== TAILLE_GRAINE_PQ) {
+        cle.effacer?.();
+        throw new ErreurCleChaine("cle_chaine", `${membre}.pq_seed : graine de ${TAILLE_GRAINE_PQ} octets attendue`);
+      }
+      cle.grainePq = Uint8Array.from(graine);
+      const effacer = cle.effacer?.bind(cle);
+      cle.effacer = () => {
+        cle.grainePq?.fill(0);
+        cle.grainePq = null;
+        effacer?.();
+      };
+    }
+    return cle;
   } catch (e) {
     if (e instanceof ErreurCleChaine) throw new ErreurBranchementAncrage(e.raison, e.message);
     throw e;
