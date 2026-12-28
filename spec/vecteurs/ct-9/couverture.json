@@ -30,7 +30,7 @@
       },
       {
         "file": "spec/CT-6-verificateur.md",
-        "sha256": "806f5a55afd5096c05fd943385a97cd26ab99b1a2da50fda0fb1b68232c1b2ff"
+        "sha256": "cac7473078a7edd70a3bfeaeff3d24be56799394a44e2fae183a740301e350b8"
       },
       {
         "file": "spec/CT-7-securite-et-conformite.md",
@@ -1080,7 +1080,7 @@
       },
       {
         "file": "test/verificateur.test.js",
-        "sha256": "5adac5f13c9f15d2d5998d8e4bfb97cdd38892fc70fc6e264c260af55ff6330b"
+        "sha256": "3ed092f3bb2b7b922d16e2b1e190ff1a6beb867f1004ffcd71fbb7c9d5415ffd"
       },
       {
         "file": "test/verification-page-chromium.test.js",

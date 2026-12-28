@@ -657,8 +657,9 @@ describe("CT-6 : génération déterministe de spec/vecteurs/ct-6", function () 
       marcher(racine);
       return out.sort();
     };
-    // Entrées que le générateur lit et ne réécrit jamais (EX-A.1) : la capture et confrontation/.
-    const entree = (f) => f.startsWith("registre/capture/") || f.startsWith("confrontation/");
+    // Entrées que le générateur ne réécrit jamais (EX-A.1) : la capture et confrontation/, qu'il lit, et la capture
+    // d'une chaîne post-quantique (complément du 2026-12-28), qu'il ne lit pas.
+    const entree = (f) => f.startsWith("registre/capture/") || f.startsWith("registre/capture-post-quantique/") || f.startsWith("confrontation/");
     const produits = lister(sortie);
     expect(produits).to.deep.equal(lister(CT6).filter((f) => !entree(f)));
     for (const f of produits) expect(J.sha256(fs.readFileSync(path.join(sortie, f))), f).to.equal(J.sha256(fs.readFileSync(path.join(CT6, f))));
@@ -1335,5 +1336,99 @@ describe("CT-6 complément du 2026-11-23 : dossiers d'essai (EX-6.26, EX-8.12, E
     }
     if (r.go) expect(r.go.doc.statement).to.deep.equal(r.js.doc.statement);
     else enAttenteSansBinaire(this);
+  });
+});
+
+// ---------------------------------------------------------------------------
+describe("CT-6 : capture d'une chaîne post-quantique (spec/vecteurs/ct-6/registre/capture-post-quantique, consensus noor/v2/bft et double signature des transactions exigée)", function () {
+  this.timeout(600000);
+  const PQ = path.join(CT6, "registre", "capture-post-quantique");
+  const BIN = process.env.NOORTRACE_VERIFIER_BIN && fs.existsSync(process.env.NOORTRACE_VERIFIER_BIN) ? process.env.NOORTRACE_VERIFIER_BIN : null;
+  const ATTENDU = lireJSON(PQ, "attendu.json");
+  const ARGS = [path.join(PQ, "dossier"), "--ancres", path.join(PQ, "ancres.json")];
+  const juger = (doc, code) => {
+    expect(code).to.equal(ATTENDU.exit_code);
+    expect(doc.verdict).to.equal(ATTENDU.verdict);
+    expect(doc.incomplete_reasons).to.deep.equal(ATTENDU.incomplete_reasons);
+    expect(doc.failed_checks).to.deep.equal([]);
+    expect(doc.controls.map((c) => ({ number: c.number, status: c.status, reason: c.reason }))).to.deep.equal(ATTENDU.controls);
+    expect(doc.checks.filter((c) => c.id.startsWith("R-")).map((c) => ({ id: c.id, status: c.status }))).to.deep.equal(ATTENDU.checks_r);
+  };
+  /** Copie du dossier où un octet de la signature ML-DSA-65 d'un précommit du premier certificat est changé. */
+  const dossierAltere = () => {
+    const d = tmp("noortrace-verificateur-pq-");
+    fs.cpSync(path.join(PQ, "dossier"), d, { recursive: true });
+    const f = path.join(d, "certificat-commit.json");
+    const doc = JSON.parse(fs.readFileSync(f, "utf8"));
+    const ligne = JSON.parse(doc.certificates[0].precommits[0].line);
+    const sig = Buffer.from(ligne.sigPq, "base64");
+    sig[100] ^= 1;
+    ligne.sigPq = sig.toString("base64");
+    doc.certificates[0].precommits[0].line = JSON.stringify(ligne);
+    fs.writeFileSync(f, JSON.stringify(doc));
+    return d;
+  };
+
+  it("les pièces sont celles d'une chaîne post-quantique : chaque ligne signée des trois certificats est du domaine noor/v2/bft et porte sig et sigPq, le jeu de validateurs porte quatre clés ML-DSA-65, chaque transaction des six blocs capturés est sous l'enveloppe 0x4E dans la proposition, la genèse exige la double signature", function () {
+    const certificats = lireJSON(PQ, "dossier", "certificat-commit.json").certificates;
+    expect(certificats.length).to.equal(3);
+    for (const c of certificats) {
+      for (const l of [c.proposal.line, ...c.precommits.map((p) => p.line)]) {
+        const ligne = JSON.parse(l);
+        expect(ligne.domain).to.equal("noor/v2/bft");
+        expect(Buffer.from(ligne.sig, "base64").length).to.be.greaterThan(0);
+        expect(Buffer.from(ligne.sigPq, "base64").length).to.equal(3309);
+      }
+    }
+    const jeu = lireJSON(PQ, "dossier", "validateurs.json");
+    const membres = JSON.stringify(jeu).match(/"pqPubKeyHex":"0x[0-9a-f]{3904}"/g) ?? [];
+    expect(membres.length).to.be.at.least(4);
+    let transactions = 0;
+    for (const f of fs.readdirSync(path.join(PQ, "captures")).filter((x) => /^certificat-\d+\.json$/.test(x))) {
+      const c = lireJSON(PQ, "captures", f);
+      const ligne = JSON.parse((c.result ?? c).proposal.line);
+      for (const t of ligne.body?.txsRaw ?? ligne.txsRaw) {
+        expect(Buffer.from(t, "base64")[0], f).to.equal(0x4e);
+        transactions += 1;
+      }
+    }
+    expect(transactions).to.equal(6);
+    const genese = lireJSON(PQ, "genese.json");
+    expect(genese.pqTxRequired).to.equal(true);
+    expect(genese.alloc.every((e) => /^0x[0-9a-f]{3904}$/.test(e.pqPubKey))).to.equal(true);
+  });
+
+  it("vérificateur de référence : code 3, verdict incomplet (piece_essai), contrôles et vérifications R-1 à R-10 d'attendu.json ; une signature ML-DSA-65 altérée dans un précommit : le contrôle 8 échoue", function () {
+    const r = rapportJSON(ARGS);
+    juger(r.doc, r.code);
+    const d = dossierAltere();
+    try {
+      const a = rapportJSON([d, "--ancres", path.join(PQ, "ancres.json")]);
+      expect(a.code).to.equal(1);
+      expect(a.doc.controls.find((c) => c.number === 8).status).to.equal("echoue");
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  it("binaire Go : mêmes attendus, et même échec du contrôle 8 sur la signature ML-DSA-65 altérée", function () {
+    if (!BIN) {
+      (this.currentTest ?? this.test).title += " — en attente : binaire Go de CT-6 absent (NOORTRACE_VERIFIER_BIN) ; vérificateur JavaScript jugé";
+      this.skip();
+    }
+    const lancerGo = (args) => {
+      const r = spawnSync(BIN, [...args, "--json"], { encoding: "utf8", cwd: PROJECT_ROOT, maxBuffer: 64 * 1024 * 1024 });
+      return { code: r.status, doc: JSON.parse(r.stdout) };
+    };
+    const r = lancerGo(ARGS);
+    juger(r.doc, r.code);
+    const d = dossierAltere();
+    try {
+      const a = lancerGo([d, "--ancres", path.join(PQ, "ancres.json")]);
+      expect(a.code).to.equal(1);
+      expect(a.doc.controls.find((c) => c.number === 8).status).to.equal("echoue");
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
   });
 });

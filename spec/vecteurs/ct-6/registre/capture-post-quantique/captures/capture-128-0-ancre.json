@@ -1,0 +1,83 @@
+{
+  "version": 0,
+  "role": "ancre",
+  "evm_chain_id": 2124,
+  "bft_chain_id": "noortrace-2124-dev",
+  "contract": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+  "transaction_hash": "0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce",
+  "block_number": 128,
+  "block_hash": "0xa18d324fbe204576745e68d9d0dde08dfb7f2acd31b13ada11d80ef48c64f8f5",
+  "transaction_index": 0,
+  "log_index": 0,
+  "files": {
+    "block": {
+      "name": "bloc-128.json",
+      "sha256": "0x8c5aed279df0b1725f550ae3094da846c6c38f20dfaadd63ca84c160bdc45727"
+    },
+    "receipts": [
+      {
+        "name": "recu-0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce.json",
+        "sha256": "0xca53faa228a36a53bb1019833aa01e6815ae42086206904822f044135c91f961"
+      }
+    ],
+    "certificate": {
+      "name": "certificat-128.json",
+      "sha256": "0xf5c8566c8efcca5b057c273b98db0c6e3f0f37f464b42ef0f9fc65483a0a985d"
+    }
+  },
+  "node": {
+    "rpc": "http://127.0.0.1:8645",
+    "validator_id": "v1"
+  },
+  "validator_set_hash": "0xa558b876952742645715698303d678d8c3413bc5275eef592d261177ba6c6ca8",
+  "captured_at": "2026-12-28T09:42:50.302Z",
+  "attempts": 1,
+  "checks": [
+    {
+      "id": "CP-1",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-2",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-3",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-4",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-5",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-6",
+      "status": "reussi",
+      "detail": ""
+    }
+  ],
+  "sending": {
+    "from": "0x8c04c05b37b040949070af17ed167301cd398d8e",
+    "to": "0x5fbdb2315678afecb367f032d93f642f64180aa3",
+    "nonce": 2,
+    "type": 2,
+    "max_fee_per_gas": "1",
+    "max_priority_fee_per_gas": "1",
+    "gas_limit": "3000000",
+    "value": "0",
+    "raw_transaction": "0x02f9012a82084c020101832dc6c0945fbdb2315678afecb367f032d93f642f64180aa380b8c473deb4ad1987f54a46621221cae795ab92b448aff73b53cdb446ca3d3c1bf1ddda899c532970f32daf26845541b559f8505ddade17ab51994fab81cbfe0dbd81ab9671ee0000000000000000000000008c04c05b37b040949070af17ed167301cd398d8e000000000000000000000000000000000000000000000000000000000000001b5e02246819380dc6a56a74c9946da98ef68bb41cefa51fdeaa7ced7fbe397b542ef0a29639f0fb564532a4f7ba4624463762f35a2790eb270305398fbfc9e6f9c001a08e8f474bd77f6c6a99666874b17f1a8a406f46d085d28619680bc3f4560157eea05267594c4aac364c4c33f79ecf326fa11a4c32c9903e46193c448fb299bea357",
+    "transaction_hash": "0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce",
+    "submitted_to": [
+      "http://127.0.0.1:8645"
+    ],
+    "submitted_at": "2026-12-28T09:42:46.701Z"
+  }
+}

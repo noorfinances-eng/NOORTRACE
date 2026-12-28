@@ -8700,7 +8700,7 @@ contrats, `deployments/noorcore.json` sauvegardé avant et restauré après.
 (octobre 2026), antérieurs aux dates fictives des manifestes de CT-1 (novembre
 2026). Aucune vérification ne compare l'heure déclarée d'un bloc à
 `generated_at` (EX-11.18) : cette incohérence des vecteurs est sans effet et
-documentée dans `INDEX.md`.
+documentée dans `INDEX.md`. Complément du 2026-12-28 : `registre/capture-post-quantique/` s'ajoute à cette capture sans la remplacer ni être lu d'aucun générateur ; il porte les pièces réelles d'un parcours TE-4 joué sur une chaîne noorchain 2.1 (consensus `noor/v2/bft` à deux signatures, EX-11.7 et EX-11.8 ; double signature des transactions exigée, CT-4 EX-8.15) : un dossier, son fichier d'ancres, les captures de l'outil, la genèse et `attendu.json` (code 3, `incomplet`, contrôle 8 réussi, R-1 à R-10 réussies, mêmes attendus pour les deux implémentations) ; sa procédure et ses limites sont dans son `CAPTURE.md`.
 
 **EX-A.15** (révision 0.2) Complément de capture, exécuté une fois selon la
 procédure d'EX-A.8 sur le même réseau de développement (contrats de

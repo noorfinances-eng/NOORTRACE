@@ -1,0 +1,83 @@
+{
+  "version": 0,
+  "role": "assignation",
+  "evm_chain_id": 2124,
+  "bft_chain_id": "noortrace-2124-dev",
+  "contract": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+  "transaction_hash": "0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997",
+  "block_number": 112,
+  "block_hash": "0x3205ed249d477649ee126f8d2da90f9cf772243fa39f3efd6eca55b5055b9c93",
+  "transaction_index": 0,
+  "log_index": 0,
+  "files": {
+    "block": {
+      "name": "bloc-112.json",
+      "sha256": "0xfb72814e22bee0e9a5408b663d901a1422ac980d508c579921cabeb31151fdcf"
+    },
+    "receipts": [
+      {
+        "name": "recu-0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997.json",
+        "sha256": "0xbe4de1f0e3f330adf7d33757db2f1f68c7128280e3d9f00e5f50c52b8f2ceeb7"
+      }
+    ],
+    "certificate": {
+      "name": "certificat-112.json",
+      "sha256": "0x21f1d5d748a9f956dd06a5f49c1ccf47c2f0af17c35fb8b7def7b21ccb5df263"
+    }
+  },
+  "node": {
+    "rpc": "http://127.0.0.1:8645",
+    "validator_id": "v1"
+  },
+  "validator_set_hash": "0xa558b876952742645715698303d678d8c3413bc5275eef592d261177ba6c6ca8",
+  "captured_at": "2026-12-28T09:42:35.862Z",
+  "attempts": 1,
+  "checks": [
+    {
+      "id": "CP-1",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-2",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-3",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-4",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-5",
+      "status": "reussi",
+      "detail": ""
+    },
+    {
+      "id": "CP-6",
+      "status": "reussi",
+      "detail": ""
+    }
+  ],
+  "sending": {
+    "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "to": "0xe7f1725e7734ce288f8367e1bb143e90bb3f0512",
+    "nonce": 10,
+    "type": 2,
+    "max_fee_per_gas": "1",
+    "max_priority_fee_per_gas": "1",
+    "gas_limit": "3000000",
+    "value": "0",
+    "raw_transaction": "0x02f8aa82084c0a0101832dc6c094e7f1725e7734ce288f8367e1bb143e90bb3f051280b84453823884c961b993bfef6b4920c06baf77674f6c56ecbdd97d047b67db05c74d3cfe87060000000000000000000000008a791620dd6260079bf849dc5567adc3f2fdc318c080a03ce0e5fcb5384aaba337c0b8e25da6f66c2f444101f6f3a1855fda2411871338a0613e4053a6b7ed28a19e4795dfacd55ea72a1f469ff57b2d516da422d0a6576a",
+    "transaction_hash": "0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997",
+    "submitted_to": [
+      "http://127.0.0.1:8645"
+    ],
+    "submitted_at": "2026-12-28T09:42:32.344Z"
+  }
+}

@@ -15875,6 +15875,284 @@
           "apres": "84ddeb123485a53c1c81e4710c304655c06d801a9add455fd79efeb6cf3383dd"
         }
       ]
+    },
+    {
+      "id": "MC-130",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique : capture réelle d'une chaîne à double signature exigée ajoutée à côté de la capture d'octobre (spec/vecteurs/ct-6/registre/capture-post-quantique), CT-6 A.5 complétée en place",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-6-verificateur.md",
+          "avant": "806f5a55afd5096c05fd943385a97cd26ab99b1a2da50fda0fb1b68232c1b2ff",
+          "apres": "cac7473078a7edd70a3bfeaeff3d24be56799394a44e2fae183a740301e350b8"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/CAPTURE.md",
+          "avant": null,
+          "apres": "0cf238dcacff0e6ec55569755eda34050e56a83e9c1db36baeb9086ee4c9148e"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/ancres.json",
+          "avant": null,
+          "apres": "13e4b0f143c2dca29c3f7754fd853c5a335a935a1b9df2daa12776cad85ad18a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/attendu.json",
+          "avant": null,
+          "apres": "257c6cfe401922009f2237d33730ce44d6ff236bfae256846fd2418674f038bd"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-108.json",
+          "avant": null,
+          "apres": "36bb74662963e1050f250a7e9bb15dddc48e08dfd7e04895ac3ab1de2bc516a5"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-112.json",
+          "avant": null,
+          "apres": "fb72814e22bee0e9a5408b663d901a1422ac980d508c579921cabeb31151fdcf"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-116.json",
+          "avant": null,
+          "apres": "15b16b6af34143f1d7846e58c73271f0f01b45a2b00d5a87173c8f9c0ad6a8fa"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-124.json",
+          "avant": null,
+          "apres": "63001bc55b9c56948bdf9b86fbcfdfaa39d2aed2dab26a76c7870b00bc6cc47f"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-128.json",
+          "avant": null,
+          "apres": "8c5aed279df0b1725f550ae3094da846c6c38f20dfaadd63ca84c160bdc45727"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-132.json",
+          "avant": null,
+          "apres": "bac1288124c1998d109c587effbec0295387c218fbd3d6d3a44494e95f2274c1"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-108-0-jeu_approbateurs.json",
+          "avant": null,
+          "apres": "1e213e118fa68798dc5a3ec0b46a8e146ec3cda4203b773760766a4163c7311b"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-112-0-assignation.json",
+          "avant": null,
+          "apres": "84bb3e09badc93d394320f9b2ce16d941c4f3a1d0d60509bbf5145dbe241fd66"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-116-0-approvisionnement.json",
+          "avant": null,
+          "apres": "e48ccb0a9e348dc8d69fe5dae38aea7a792c376248b8f061a24e9eec8995c619"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-124-0-inscription.json",
+          "avant": null,
+          "apres": "b82e69a26d6c77c868dd10a1652db8acd869c0821ec17da891ec7a91d4afbccb"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-128-0-ancre.json",
+          "avant": null,
+          "apres": "adb8dbae59d9e7e501b36a8b3432119e6cb5ca8b2fcb4165e40287b14d90717c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-132-0-cloture.json",
+          "avant": null,
+          "apres": "bc93979c1d827852b9001ff13645b9d070f3e6c47d3c32209cae556a0373c141"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-108.json",
+          "avant": null,
+          "apres": "f5278dbe0cd85ea5d3304b7132c5c534741194e1ca99b2de663c89ccfacc5b32"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-112.json",
+          "avant": null,
+          "apres": "21f1d5d748a9f956dd06a5f49c1ccf47c2f0af17c35fb8b7def7b21ccb5df263"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-116.json",
+          "avant": null,
+          "apres": "1c37930f1537900b37c6be619e2287603a21607a36c728165217ed1458ed3419"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-124.json",
+          "avant": null,
+          "apres": "b1938c25b02ba6998e448474e976a76636c854b97fcccba4b859de3aa5230d4e"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-128.json",
+          "avant": null,
+          "apres": "f5c8566c8efcca5b057c273b98db0c6e3f0f37f464b42ef0f9fc65483a0a985d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-132.json",
+          "avant": null,
+          "apres": "b72a10548081e8bb9c7faef002421ef31352bb72494267a1971a903e8684ce94"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/demande-cloture-0xe43e98860b17d8b3e52c6967f2e4ef98aa5736fe385ed2f697a17dc216ef3ef8.json",
+          "avant": null,
+          "apres": "f21bdcd216d88e570a9975fa6d35f0101a8401ea66f615266da5246846b528a9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997.json",
+          "avant": null,
+          "apres": "13e093bde0de3c97f0c0ba0938440b204dd1b5520bd66900301ecb8e66b023d7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x392e404a1453fe1496a4e420afc9446cda86bedfc43ff5a4126caa2ccdeb9f2d.json",
+          "avant": null,
+          "apres": "dee211fdd65da5c435cb32072648f315ca931a435867edf08e32ed1a1d2d80a8"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce.json",
+          "avant": null,
+          "apres": "0e58aa7ebc3cd796e4630927e99b34690c27ae1349e463f53e773e3451d14135"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x5a27b11699605d6369ad46147217c087cbe5d4771c83cf50b2f4068fded3e184.json",
+          "avant": null,
+          "apres": "2447b87e2e86a4609c77f90ec7644509b4cf0820355dc2a25cd550041b29e219"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x65bc0f722ca4f5ab5283b8927efb3072a5dc7226fdb36941414f0ead785c5d60.json",
+          "avant": null,
+          "apres": "ea69a59008062513d1ed7b5f0949644c53a52f8d6fd84d92333cdb1c7ed75f01"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0xdfb3807fe15add3e91b2d65c6b3592d89e3e1d094826dc17b95f1e10a7ddeb58.json",
+          "avant": null,
+          "apres": "e8ae5ad4a5ab51be8c099ae7f92c1246105f1357c2db5fc4de64763e8d282b95"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997.json",
+          "avant": null,
+          "apres": "2159f55894b1b521d4dbf28bce4d44f824396ec27ed8c45f35519d78e3e8f618"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x392e404a1453fe1496a4e420afc9446cda86bedfc43ff5a4126caa2ccdeb9f2d.json",
+          "avant": null,
+          "apres": "6598b1401e04dfdb35e271e4595272bfda1a4c27fe3ec1601505968ad1cf5365"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce.json",
+          "avant": null,
+          "apres": "169a133bec70e893a1283bd53f3ae2ddcab0e230a716031b943ff1746547fe89"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x5a27b11699605d6369ad46147217c087cbe5d4771c83cf50b2f4068fded3e184.json",
+          "avant": null,
+          "apres": "340d2191195c2926d0f204db4695324134b68d3709d09358510b8ded28ef5e9d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x65bc0f722ca4f5ab5283b8927efb3072a5dc7226fdb36941414f0ead785c5d60.json",
+          "avant": null,
+          "apres": "491574bb8fc73698f7fc94e4eaed64b8e88bb19af6b2605a5afcf92d759dc09b"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0xdfb3807fe15add3e91b2d65c6b3592d89e3e1d094826dc17b95f1e10a7ddeb58.json",
+          "avant": null,
+          "apres": "103d265de24b677885b1756a17eabbe8279f2073ec8f9dcc0ded1d537a73c9a9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997.json",
+          "avant": null,
+          "apres": "be4de1f0e3f330adf7d33757db2f1f68c7128280e3d9f00e5f50c52b8f2ceeb7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x392e404a1453fe1496a4e420afc9446cda86bedfc43ff5a4126caa2ccdeb9f2d.json",
+          "avant": null,
+          "apres": "8d4f82142d3f3e5cf031ef5fd1eb90a958f278bb50dbd8e2cb0e10e3d84f8b61"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce.json",
+          "avant": null,
+          "apres": "ca53faa228a36a53bb1019833aa01e6815ae42086206904822f044135c91f961"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x5a27b11699605d6369ad46147217c087cbe5d4771c83cf50b2f4068fded3e184.json",
+          "avant": null,
+          "apres": "e64fe793f45a11553b3244e01a7f3cf5350bc2958311995811fe7376cf8f7afd"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x65bc0f722ca4f5ab5283b8927efb3072a5dc7226fdb36941414f0ead785c5d60.json",
+          "avant": null,
+          "apres": "433e68e9adb7b04c8d2f235a6b509432e8404998365a0be00c7b5c341f0234a7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0xdfb3807fe15add3e91b2d65c6b3592d89e3e1d094826dc17b95f1e10a7ddeb58.json",
+          "avant": null,
+          "apres": "22c665e7c3b31f99a5755f71d8589511e48f171fccbdaf7c15359053e26a0e79"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/certificat-commit.json",
+          "avant": null,
+          "apres": "1f73dfd783d2840b893573ed7985e2f454491d8e353d173653b2f9915baf309d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/chemin.json",
+          "avant": null,
+          "apres": "2609aaeaa9f855a1b289d12e177bfe8b308c40b7b58c27a3adb56fc78515f39c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/cles.json",
+          "avant": null,
+          "apres": "3a2e6b5282a277045437dfa512334bbbeacbe67d5191faec72c72bda6bc570c9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/dossier.json",
+          "avant": null,
+          "apres": "97cd3b593911c96f64ef89093c18f0adc3b62fb95389f3d57e68c742bccac8f9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/evenement.json",
+          "avant": null,
+          "apres": "a0b80fdef0622612b8718c238a8fb647988d03be9fbb9fac4d54a92e1f253900"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/manifeste.json",
+          "avant": null,
+          "apres": "ecba0592027c224c3a660d29beafe77bd5beb4b565cc506a370e4b914f7c8a01"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/manifeste.sig",
+          "avant": null,
+          "apres": "7240dabd55789effa1fc4ef59e8fa66c4e54f4b2f85179cdef90c416ce1df2d0"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/registre.json",
+          "avant": null,
+          "apres": "6615071f3ae0b1e8ae481af82202b42277c42548c52d0ee70b9e0b45c614a5c7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/validateurs.json",
+          "avant": null,
+          "apres": "da00e49031d9b9957267d1bf7182de82c5698c6769e720732beb4ca1d9b3bcc2"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/voisins.json",
+          "avant": null,
+          "apres": "1b04e1c6377deb80b9d52d32c17a013d4637b49816c62db26c4e9edc599f4528"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/genese.json",
+          "avant": null,
+          "apres": "379224f165f8714de6082a158ee423901289df504de46a22dddb7e59d9ea7682"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "340d0ba3981e53a169741f61d7b64d6ba9697ac2224149c5efeb0fd47959ba99",
+          "apres": "2b8d43d4e6f61e4b83291a5f44d593ef4be0fcfd8ed56430eb68ac248e59a00b"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "84ddeb123485a53c1c81e4710c304655c06d801a9add455fd79efeb6cf3383dd",
+          "apres": "c1f8c48eebc77ab36bd3321cb02967d66f083b6a60b66f8de1da85971293b1d1"
+        }
+      ]
     }
   ]
 }
