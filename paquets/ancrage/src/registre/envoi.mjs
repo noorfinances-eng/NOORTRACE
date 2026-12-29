@@ -202,6 +202,8 @@ export class Envoyeur {
   #demandes = new Map();
   /** Détenteurs de clé post-quantique déclarés, par adresse d'expéditeur (`declarerSignatairePq`). */
   #signatairesPq = new Map();
+  // Adresse → nonce de la liaison post-quantique incluse + 1 (plancher du nonce, EX-8.14 ; en mémoire : la liaison n'écrit aucun envoi).
+  #planchersLiaison = new Map();
   /** Source des détenteurs (`signatairePq` du constructeur) : `(adresse) → SignatairePq | graine de 32 octets | null`, ou null. */
   #signatairePqDe = null;
   /** Adresses dont la liaison au registre post-quantique a été relue ou faite par cette instance. */
@@ -677,7 +679,10 @@ export class Envoyeur {
    */
   async #nonce(adresse) {
     const lu = await this.#nonceLu(adresse);
-    const r = retenirNonce(lu, plancherNonceParHash(this.#chargerIndex(), adresse));
+    // La liaison post-quantique (`assurerLiaisonPq`) consomme un nonce sans écrire d'envoi : son plancher s'ajoute à celui de l'index.
+    const ecrit = plancherNonceParHash(this.#chargerIndex(), adresse);
+    const liaison = this.#planchersLiaison.get(adresse.toLowerCase()) ?? null;
+    const r = retenirNonce(lu, liaison !== null && (ecrit === null || liaison > ecrit) ? liaison : ecrit);
     if (r.incoherent) throw new ErreurLecture("nonce_incoherent", r.incoherent);
     return r.nonce;
   }
@@ -843,6 +848,8 @@ export class Envoyeur {
     if (soumission.acceptes.length === 0) return echec("liaison_refusee", { refus: soumission.refus.slice(0, 8), pannes: soumission.pannes.slice(0, 8) });
     const obtenu = await this.#attendreRecu([signee.transaction_hash]);
     if (!obtenu) return echec("recu_absent", { transaction_hash: signee.transaction_hash });
+    // Incluse, réussie ou non, la liaison a consommé son nonce : les points en retard d'un bloc rendraient encore ce nonce (EX-8.14).
+    this.#planchersLiaison.set(adresse.toLowerCase(), nonce + 1n);
     if (obtenu.recu.resultat.status !== "0x1") return echec("liaison_echouee", { transaction_hash: signee.transaction_hash });
     // Le reçu peut venir d'un point en avance sur celui qui sert la lecture : la relecture attend, dans le délai du reçu.
     const debut = this.#horloge.monotone();

@@ -1081,9 +1081,13 @@ async function nonceDesPoints(client, from) {
  * sur des points en retard d'un bloc, le nonce serait celui qui vient d'être consommé. Le plancher vaut au plus la
  * valeur des points + 1 ; au-delà, rien n'est signé (`nonce_incoherent`, transitoire).
  */
+const PLANCHERS_LIAISON = new WeakMap(); // client → Map(adresse → nonce de la liaison incluse + 1)
 async function nonceASigner(client, from, repertoire) {
   const lu = await nonceDesPoints(client, from);
-  const plancher = plancherNonce(repertoire, from);
+  // La liaison post-quantique consomme un nonce sans écrire d'inclusion : son plancher s'ajoute à celui du répertoire.
+  const ecrit = plancherNonce(repertoire, from);
+  const liaison = PLANCHERS_LIAISON.get(client)?.get(from.toLowerCase()) ?? null;
+  const plancher = liaison !== null && (ecrit === null || liaison > ecrit) ? liaison : ecrit;
   if (plancher === null || plancher <= lu) return lu;
   if (plancher > lu + 1n) throw new Arret("nonce_incoherent", null, `eth_getTransactionCount rend ${lu} pour ${from}, en dessous de plus d'une unité du plancher ${plancher} des inclusions écrites dans ${repertoire} : transitoire, relancer quand les points concordent (EX-8.14)`);
   return plancher;
@@ -1141,7 +1145,8 @@ async function assurerLiaisonPq(ctx, { instance, client, cle, delai }) {
   const m = instance.manifeste;
   const liaison = PQ.appelLiaison({ evmChainId: m.evm_chain_id, adresse: from, clePrivee: cle.privateKey, graine });
   const prix = BigInt(m.fees.max_fee_per_gas_wei);
-  const signee = C.signerTransaction({ chain_id: m.evm_chain_id, nonce: await nonceDesPoints(client, from), max_priority_fee_per_gas: prix, max_fee_per_gas: prix, gas_limit: m.fees.gas_limit, to: liaison.to, value: 0n, data: liaison.data }, cle.privateKey);
+  const nonce = await nonceDesPoints(client, from);
+  const signee = C.signerTransaction({ chain_id: m.evm_chain_id, nonce, max_priority_fee_per_gas: prix, max_fee_per_gas: prix, gas_limit: m.fees.gas_limit, to: liaison.to, value: 0n, data: liaison.data }, cle.privateKey);
   const erreurs = [];
   let acceptee = 0;
   for (const url of client.urls) {
@@ -1165,6 +1170,9 @@ async function assurerLiaisonPq(ctx, { instance, client, cle, delai }) {
     if (!recu) await new Promise((r) => setTimeout(r, 100));
   }
   if (!recu) throw new Arret("recu_absent", null, `liaison post-quantique de ${from} : aucun reçu pour ${signee.transaction_hash} en ${delai} s ; relancer la commande`, { result: "incertain" });
+  // Incluse, la liaison a consommé son nonce : les points en retard d'un bloc rendraient encore ce nonce (EX-8.14).
+  if (!PLANCHERS_LIAISON.has(client)) PLANCHERS_LIAISON.set(client, new Map());
+  PLANCHERS_LIAISON.get(client).set(from.toLowerCase(), nonce + 1n);
   if (recu.status !== "0x1") throw new Arret("transaction_annulee", null, `liaison post-quantique de ${from} : transaction ${signee.transaction_hash} annulée`);
   // Le reçu peut venir d'un point en avance sur celui qui sert la lecture.
   while ((await etat()) !== "liee") {

@@ -80,13 +80,17 @@ export async function retention(ctx, captures, index) {
  * puis plancher des inclusions écrites dans `ctx.captures` ; arrête la
  * commande (`refuse`, `nonce_incoherent`) quand rien ne doit être signé.
  */
+const PLANCHERS_LIAISON = new WeakMap(); // client RPC → Map(adresse → nonce de la liaison incluse + 1)
 export async function nonceASigner(ctx, sortie, from) {
   // CT-4 EX-8.14 : valeur des points recoupée (plus grande valeur rendue par au moins deux points quand il y en a
   // plusieurs), puis, complément du 2026-11-17, jamais en dessous du plancher des envois de l'expéditeur dont
   // l'inclusion est écrite. Le reçu est pris au premier point qui le rend ; les autres, en retard d'un bloc, peuvent
   // rendre le nonce qui vient d'être consommé.
+  // La liaison post-quantique consomme un nonce sans écrire d'inclusion : son plancher (`PLANCHERS_LIAISON`) s'y ajoute.
   const lu = await lireNonce(ctx.rpc, from);
-  const lecture = lu.incoherent ? lu : R.retenirNonce(lu.nonce, R.plancherNonce(ctx.captures, from));
+  const ecrit = R.plancherNonce(ctx.captures, from);
+  const liaison = PLANCHERS_LIAISON.get(ctx.rpc)?.get(from.toLowerCase()) ?? null;
+  const lecture = lu.incoherent ? lu : R.retenirNonce(lu.nonce, liaison !== null && (ecrit === null || liaison > ecrit) ? liaison : ecrit);
   if (lecture.incoherent) sortie.arreter("refuse", "nonce_incoherent", null, `${lecture.incoherent} ; transitoire : relancer quand les points concordent (CT-4 EX-8.14)`);
   return lecture.nonce;
 }
@@ -124,6 +128,9 @@ async function grainePourEnvoi(ctx, sortie, cle) {
   }
   const recu = await attendreRecu(ctx, signee.transaction_hash);
   if (!recu) sortie.arreter("incertain", "recu_absent", null, `liaison post-quantique de ${from} : aucun reçu pour ${signee.transaction_hash} ; relancer la commande`);
+  // Incluse, la liaison a consommé son nonce : les points en retard d'un bloc rendraient encore ce nonce (EX-8.14).
+  if (!PLANCHERS_LIAISON.has(ctx.rpc)) PLANCHERS_LIAISON.set(ctx.rpc, new Map());
+  PLANCHERS_LIAISON.get(ctx.rpc).set(from.toLowerCase(), n + 1n);
   if (recu.resultat.status !== "0x1") sortie.arreter("refuse", "transaction_annulee", null, `liaison post-quantique de ${from} : transaction ${signee.transaction_hash} annulée`);
   // Le reçu peut venir d'un point en avance sur celui qui sert la lecture.
   const debut = ctx.horloge.monotone();

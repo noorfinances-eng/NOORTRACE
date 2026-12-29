@@ -22,7 +22,7 @@
       },
       {
         "file": "spec/CT-4-registre.md",
-        "sha256": "9b5e5fd6c57499f6f227c20417a0632260c2c0f99dc701e544959737d0bb9385"
+        "sha256": "1160e07d747b069c5b69a1381cbb2ae0f0dc403b4a71bd3b46b041814f711841"
       },
       {
         "file": "spec/CT-5-ancrage.md",
@@ -188,7 +188,7 @@
       },
       {
         "file": "test/ancrage-registre-envoyeur-pq.test.js",
-        "sha256": "98b5360c67d2762a6d72cca10df44f32c1c99f7208afa23f66e6d700d14df871"
+        "sha256": "8c7131f9a037450f0cbd54b476fc41b4f807527fc0d455af0b0ac814035e73cb"
       },
       {
         "file": "test/ancrage-registre-envoyeur.test.js",
@@ -864,11 +864,11 @@
       },
       {
         "file": "test/inscription-agent-nonce-plancher.test.js",
-        "sha256": "e316a808fe454ad1cbb8187a899ffe893b4cf44fb8f6630d8d29e899b7969913"
+        "sha256": "b8bf640f793dcce1761c511eb2ac238e1ef16baa2b48df9c7e9cf1b64a3d1153"
       },
       {
         "file": "test/inscription-agent-pq.test.js",
-        "sha256": "205e188e82e0a9188880afc46a37c0fa6cd0770c7381679a619975fd171bbcbe"
+        "sha256": "0ac9ea5992bf2114d13d0e374d7af568cf9bac66fcc40746092827113f3ffb14"
       },
       {
         "file": "test/inscription-agent.test.js",

@@ -44,9 +44,9 @@ const hex = (o) => "0x" + Buffer.from(o).toString("hex");
 
 const REPERTOIRES = [];
 
-function contexte({ signatairePq = () => null, repertoire = null, noeud = null } = {}) {
+function contexte({ signatairePq = () => null, repertoire = null, noeud = null, transport = (honnete) => honnete } = {}) {
   const n = noeud ?? new NoeudFactice({ validateurs: validateursEssai(CONSTANTES), points: POINTS, contrats: CONTRATS });
-  const rpc = new R.ClientRpc({ points: POINTS, transport: n.transport(), identifiants: Object.fromEntries(POINTS.map((p, k) => [p, `v${k + 1}`])) });
+  const rpc = new R.ClientRpc({ points: POINTS, transport: transport(n.transport(), n), identifiants: Object.fromEntries(POINTS.map((p, k) => [p, `v${k + 1}`])) });
   const rep = repertoire ?? fs.mkdtempSync(path.join(os.tmpdir(), "ancrage-registre-envoyeur-"));
   if (!repertoire) REPERTOIRES.push(rep);
   let monotone = 0;
@@ -106,6 +106,30 @@ describe("ancrage, registre : Envoyeur sur une chaîne à double signature des t
     const r2 = await ancrer(c, K3);
     expect(r2.type, JSON.stringify(r2)).to.equal("inclusion_registre");
     expect(types(c)).to.deep.equal(["0x4e", "0x4e", "0x4e"]);
+  });
+
+  it("liaison incluse, les trois autres points ont un bloc de retard sur le nonce : l'ancre qui suit est signée au plancher (nonce de la liaison + 1) et incluse, jamais au nonce que la liaison vient de consommer (EX-8.14)", async function () {
+    // Le reçu de la liaison et la relecture de la clé viennent du premier point ; les trois autres rendent encore le
+    // nonce d'avant le bloc de la liaison : la valeur recoupée (deux points au moins) est ce nonce déjà consommé.
+    const nonces = [];
+    const transport = (honnete, n) => async (appel) => {
+      const requete = JSON.parse(Buffer.from(appel.octets).toString("utf8"));
+      if (requete.method === "eth_getTransactionCount" && appel.url !== POINTS[0]) {
+        const reel = (n.comptes.get(requete.params[0]) ?? { nonce: 0n }).nonce;
+        return { status: 200, octets: new TextEncoder().encode(JSON.stringify({ jsonrpc: "2.0", id: requete.id, result: "0x" + (reel > 0n ? reel - 1n : 0n).toString(16) })) };
+      }
+      if (requete.method === "eth_sendRawTransaction" && appel.url === POINTS[0]) nonces.push(R.lireTransaction(hex(R.lireEnveloppePq(hexVersOctets(requete.params[0])).interieure)).nonce);
+      return honnete(appel);
+    };
+    const c = contexte({ signatairePq: graineDeLaCle, transport });
+    const r = await ancrer(c);
+    expect(r.type, JSON.stringify(r)).to.equal("inclusion_registre");
+    expect(nonces).to.deep.equal([0n, 1n]);
+    expect(c.journal.filter((l) => l.evenement === "registry_pq_bound").length).to.equal(1);
+    // L'ancre suivante suit le plancher de l'index des envois, comme avant.
+    const r2 = await ancrer(c, K3);
+    expect(r2.type, JSON.stringify(r2)).to.equal("inclusion_registre");
+    expect(nonces).to.deep.equal([0n, 1n, 2n]);
   });
 
   it("clé déjà liée à cette graine : aucune liaison envoyée ; après un redémarrage (nouvelle instance, même répertoire) les envois partent encore sous enveloppe", async function () {

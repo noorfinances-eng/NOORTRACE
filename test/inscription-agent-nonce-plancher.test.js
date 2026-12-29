@@ -21,7 +21,7 @@ import { expect } from "chai";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { octetsVersHex, sha256, sha256Hex, utf8 } from "@noortrace/noyau";
+import { hexVersOctets, octetsVersHex, sha256, sha256Hex, utf8 } from "@noortrace/noyau";
 import * as R from "@noortrace/ancrage/registre";
 import { NoeudFactice, validateursEssai } from "./fixtures/ancrage-registre/noeud-factice.mjs";
 import { envoyer } from "../paquets/inscription/src/agent/envoi.mjs";
@@ -38,7 +38,8 @@ function contexte() {
   const noeud = new NoeudFactice({ validateurs: validateursEssai(CONSTANTES), points: POINTS, contrats: CONTRATS });
   const honnete = noeud.transport();
   const inclusions = [];
-  const etat = { retard: false, muet: false, ment: false, autresMuets: false };
+  const etat = { retard: false, muet: false, ment: false, autresMuets: false, retardNonce: false };
+  const nonces = [];
   const transport = async ({ url, octets, delaiMs, tailleMax }) => {
     const requete = JSON.parse(Buffer.from(octets).toString("utf8"));
     const suite = async () => JSON.parse(Buffer.from((await honnete({ url, octets, delaiMs, tailleMax })).octets).toString("utf8"));
@@ -50,7 +51,11 @@ function contexte() {
       const n = (noeud.comptes.get(requete.params[0]) ?? { nonce: 0n }).nonce;
       return { status: 200, octets: new TextEncoder().encode(JSON.stringify({ jsonrpc: "2.0", id: requete.id, result: "0x" + (n + 5n).toString(16) })) };
     }
-    if (enRetard && requete.method === "eth_getTransactionCount") {
+    if (requete.method === "eth_sendRawTransaction" && url === POINTS[0]) {
+      const enveloppe = R.lireEnveloppePq(hexVersOctets(requete.params[0]));
+      nonces.push(R.lireTransaction(enveloppe ? octetsVersHex(enveloppe.interieure) : requete.params[0]).nonce);
+    }
+    if ((enRetard || (etat.retardNonce && url !== POINTS[0])) && requete.method === "eth_getTransactionCount") {
       const n = (noeud.comptes.get(requete.params[0]) ?? { nonce: 0n }).nonce;
       reponse = { jsonrpc: "2.0", id: requete.id, result: "0x" + (n > 0n ? n - 1n : 0n).toString(16) };
     } else if (enRetard && requete.method === "eth_getTransactionReceipt" && inclusions.at(-1) === requete.params[0]) {
@@ -91,7 +96,7 @@ function contexte() {
       return { fin: e, resultat: null };
     }
   };
-  return { noeud, ctx, etat, ancrer };
+  return { noeud, ctx, etat, ancrer, nonces };
 }
 
 describe("inscription : agent, plancher du nonce d'EX-8.14 (CT-4 §8.6, complément du 2026-11-17)", function () {
@@ -111,6 +116,20 @@ describe("inscription : agent, plancher du nonce d'EX-8.14 (CT-4 §8.6, complém
     expect(r2.fin, `nonce lu sur les points en retard : ${r2.fin?.code} ${r2.fin?.message}`).to.equal(null);
     expect(r2.resultat.envoi.nonce).to.equal(1);
     expect(r2.resultat.blockNumber).to.be.above(r1.resultat.blockNumber);
+  });
+
+  it("liaison post-quantique incluse, les trois autres points ont un bloc de retard sur le nonce : la transaction qui suit est signée au nonce de la liaison + 1 et incluse (noorchain 2.1, EX-8.15)", async function () {
+    const c = contexte();
+    const graine = sha256(utf8("noortrace/essai/agent-nonce-plancher/graine-pq"));
+    c.ctx.grainePq = (adresse) => (adresse.toLowerCase() === CLE.adresse().toLowerCase() ? graine : null);
+    c.etat.retardNonce = true;
+    const a = await c.ancrer("liaison-1");
+    expect(a.fin, a.fin ? JSON.stringify(a.fin.sortie ?? String(a.fin)) : "").to.equal(null);
+    expect(c.nonces).to.deep.equal([0n, 1n]);
+    expect(c.noeud.clesPq.has(CLE.adresse().toLowerCase())).to.equal(true);
+    const b = await c.ancrer("liaison-2");
+    expect(b.fin).to.equal(null);
+    expect(c.nonces).to.deep.equal([0n, 1n, 2n]);
   });
 
   it("plancher au-delà de la valeur des points + 1 : rien n'est signé ni envoyé (nonce_incoherent, refuse)", async function () {

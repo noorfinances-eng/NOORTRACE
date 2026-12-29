@@ -13,6 +13,7 @@
 
 import { expect } from "chai";
 import crypto from "node:crypto";
+import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import { SignataireChaineFichier } from "@noortrace/ancrage/registre";
@@ -20,13 +21,31 @@ import * as R from "@noortrace/ancrage/registre";
 import * as P from "../scripts/lib/enveloppe-pq.mjs";
 import * as E from "./fixtures/inscription/reseau-essai.mjs";
 import * as O from "./fixtures/inscription/outils.mjs";
-import { sha256, utf8 } from "@noortrace/noyau";
+import { hexVersOctets, keccak256, sha256, utf8 } from "@noortrace/noyau";
 
 const X = "exploitant operateur-1";
 const JOURNAL = "journal-principal";
 const JID = "0x0e276f6ddd536cf34002bcf73a87e04f09c91ac66839399253a0a78ce9b0c64b";
 const LIBELLE = "noortrace/essai/inscription/graine-pq/";
 const hex = (o) => Buffer.from(o).toString("hex");
+
+/** Point JSON-RPC devant `cible` qui rend, pour eth_getTransactionCount, le nonce d'avant le dernier bloc (un bloc de retard). */
+async function pointEnRetard(cible) {
+  const etat = { retards: 0 };
+  const serveur = http.createServer(async (req, res) => {
+    let corps = "";
+    for await (const b of req) corps += b;
+    const reponse = await (await fetch(cible, { method: "POST", headers: { "content-type": "application/json" }, body: corps })).json();
+    if (JSON.parse(corps).method === "eth_getTransactionCount" && typeof reponse.result === "string" && BigInt(reponse.result) > 0n) {
+      reponse.result = "0x" + (BigInt(reponse.result) - 1n).toString(16);
+      etat.retards++;
+    }
+    res.writeHead(200, { "content-type": "application/json" });
+    res.end(JSON.stringify(reponse));
+  });
+  await new Promise((r) => serveur.listen(0, "127.0.0.1", r));
+  return { url: `http://127.0.0.1:${serveur.address().port}`, get retards() { return etat.retards; }, fermer: () => new Promise((r) => { serveur.closeAllConnections?.(); serveur.close(r); }) };
+}
 
 describe("inscription sur une chaîne à double signature exigée : agent et outil de référence, pas 1 à 6 (CT-4 EX-8.15)", function () {
   this.timeout(900000);
@@ -133,13 +152,27 @@ describe("inscription sur une chaîne à double signature exigée : agent et out
     const sa = await agent({ commande: "inscrire-cle", slug: p.A.slug, parametres: { demande: demA, cle_chaine: p.A.chaine.reference } });
     const fbs = path.join(dir, "demande-b-signee.json");
     fs.writeFileSync(fbs, JSON.stringify(demB));
-    const sb = await outil(["inscrire-cle", "--demande", fbs, "--cle-chaine", p.B.chaine.reference, "--dossier", p.B.dossier, "--captures", p.B.captures, "--delai", "3"]);
+    // L'outil passe par trois points : le pont, et deux points qui ont un bloc de retard sur le nonce. Après le reçu de
+    // la liaison, la valeur recoupée de eth_getTransactionCount est le nonce que la liaison vient de consommer : la
+    // transaction d'inscription doit partir au nonce de la liaison + 1 (plancher d'EX-8.14).
+    const retardes = await Promise.all([0, 1].map(() => pointEnRetard(pont.url)));
+    let sb;
+    try {
+      const r = await O.outilReference(["inscrire-cle", "--demande", fbs, "--cle-chaine", p.B.chaine.reference, "--dossier", p.B.dossier, "--captures", p.B.captures, "--delai", "3", "--instance", manifeste, "--rpc", [pont.url, ...retardes.map((x) => x.url)].join(",")], { env: { NOORTRACE_GRAINES_PQ: graines } });
+      expect(r.sortie, `sortie de l'outil de référence (inscrire-cle) : ${r.err}`).to.be.an("object");
+      sb = r.sortie;
+    } finally {
+      for (const x of retardes) await x.fermer();
+    }
+    expect(retardes.every((x) => x.retards > 0), "les points en retard ont rendu un nonce déjà consommé").to.equal(true);
     memeForme(sa, sb);
     expect(sa.result, JSON.stringify(sa)).to.equal("reussi");
     expect(lieeA(p.A.chaine.adresse), "clé de chaîne du client de l'agent liée").to.equal(true);
     expect(lieeA(p.B.chaine.adresse), "clé de chaîne du client de l'outil liée").to.equal(true);
     // Deux transactions par côté : la liaison de la clé de chaîne, puis l'inscription.
-    expect(pont.soumis.slice(avant).length).to.equal(4);
+    // (L'outil soumet chaque transaction à ses trois points : les transactions distinctes se comptent par leur hachage.)
+    const distinctes = new Set(pont.soumis.slice(avant).map((s) => hex(keccak256(R.lireEnveloppePq(hexVersOctets(s)).interieure))));
+    expect(distinctes.size).to.equal(4);
     expect(pont.soumis.every((s) => s.startsWith("0x4e"))).to.equal(true);
   });
 

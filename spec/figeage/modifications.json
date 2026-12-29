@@ -16166,6 +16166,29 @@
           "apres": "edcc7d28b1ac87295af2d159bcee641fbec4ab8529bc75e8f2ae7b741db5841b"
         }
       ]
+    },
+    {
+      "id": "MC-132",
+      "date": "2026-12-29",
+      "etape": 8,
+      "motif": "Plancher du nonce après la liaison post-quantique (CT-4 EX-8.15) : Envoyeur, agent d'inscription, outil de référence ; essais",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "9b5e5fd6c57499f6f227c20417a0632260c2c0f99dc701e544959737d0bb9385",
+          "apres": "1160e07d747b069c5b69a1381cbb2ae0f0dc403b4a71bd3b46b041814f711841"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "2b8d43d4e6f61e4b83291a5f44d593ef4be0fcfd8ed56430eb68ac248e59a00b",
+          "apres": "69f28ccbf864372eff9264cbaa8e37beaf2d65699b2b36dea8ea410982b8caff"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "edcc7d28b1ac87295af2d159bcee641fbec4ab8529bc75e8f2ae7b741db5841b",
+          "apres": "8dc4c129b56b7d74c03576481a83ffe5dc7ebc953109c2d45b62d7443dcdb94d"
+        }
+      ]
     }
   ]
 }

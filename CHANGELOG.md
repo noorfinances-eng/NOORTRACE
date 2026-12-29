@@ -6,6 +6,17 @@ is tagged.
 
 ## Unreleased
 
+- Post-quantum chain, 2026-12-29, nonce after the bind call: the bind
+  transaction consumes a nonce but writes no send file, so it was absent from
+  the nonce floor of CT-4 EX-8.14. When the point that returned its receipt
+  was one block ahead of the others, the next transaction was signed with the
+  nonce the bind call had just consumed and was refused. The `Envoyeur`, the
+  enrolment agent and the reference registry tool now keep a floor of the
+  bind nonce + 1 for the rest of the process (in memory: a process restarted
+  inside that one-block window still reads the points only). Tests:
+  `test/ancrage-registre-envoyeur-pq.test.js`,
+  `test/inscription-agent-nonce-plancher.test.js`,
+  `test/inscription-agent-pq.test.js` (each fails without the fix).
 - Post-quantum chain, 2026-12-28, fourth step (first part): the recorder's
   registry transactions can carry the second signature of noorchain 2.1.
   New module `paquets/ancrage/src/registre/enveloppe-pq.mjs` (envelope
