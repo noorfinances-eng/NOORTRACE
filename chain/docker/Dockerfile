@@ -10,7 +10,7 @@
 # `-follow-rpc`, chaîne 2121, données dans ./data), ce qui n'est jamais ce que
 # l'on veut en production.
 #
-#   docker build -f chain/docker/Dockerfile -t noortrace/noorcore:7761ee0-noortrace chain
+#   docker build -f chain/docker/Dockerfile -t noortrace/noorcore:08f4060-noortrace chain
 #   docker build -f chain/docker/Dockerfile --build-arg NOORCORE_COMMIT=<sha> -t noortrace/noorcore:<tag> chain
 #
 # Le contexte de construction est chain/ : l'image applique sur le commit épinglé
@@ -21,7 +21,7 @@
 # correctif absent ou un fichier non listé arrêtent la construction (CT-4
 # EX-10.1 d). Construire sans aucun correctif exige
 # --build-arg NOORTRACE_SANS_CORRECTIF=1 et une autre étiquette que
-# 7761ee0-noortrace : ce binaire n'a pas noor_getCommitCertificate.
+# 08f4060-noortrace : ce binaire n'a pas noor_getCommitCertificate.
 #
 # Voir chain/docker/README.md pour l'exécution (validateur, suiveur), les
 # volumes, les ports et les variables.
@@ -35,7 +35,7 @@
 # lieu de télécharger une autre chaîne en silence. Changer de version de Go, c'est
 # changer la ligne FROM entière, étiquette et condensé (chain/docker/README.md).
 ARG NOORCORE_REPO=https://github.com/noorfinances-eng/noorchain-core.git
-ARG NOORCORE_COMMIT=7761ee0b6022e407663907eb58d29779e2c23d47
+ARG NOORCORE_COMMIT=08f4060d8041d87e501bb9b46760997d8662e05f
 
 # --- étape 1 : construction ----------------------------------------------------
 FROM golang:1.26.12-bookworm@sha256:d82c8c8dab5c865232fec0667bc1d1e7796800739ec1cac0c9ba88dd744adeb0 AS build

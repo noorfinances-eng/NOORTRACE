@@ -13,7 +13,7 @@ import { fileURLToPath } from "node:url";
 // git apply, CT-4 EX-10.1 d), EX-4.12 (chain/README.md : répartition interdite
 // en production, chemin de machine, GOTOOLCHAIN=auto), (exemple Compose
 // du suiveur : développement seulement, condensé en production). L'image
-// noortrace/noorcore:7761ee0-noortrace n'est pas reconstruite (son correctif
+// noortrace/noorcore:08f4060-noortrace n'est pas reconstruite (son correctif
 // est absent du dépôt) : la vérification d'empreinte est prouvée sur un
 // correctif témoin. Fichiers sous NOORTRACE_TMP (ou os.tmpdir()) ; le dépôt
 // n'est pas modifié. NOORTRACE_RACINE désigne un autre arbre (rejeu sur une

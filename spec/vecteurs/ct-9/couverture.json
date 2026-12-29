@@ -14,7 +14,7 @@
       },
       {
         "file": "spec/CT-2-enregistreur.md",
-        "sha256": "859866f07bbd2a62ff2c271e3827eb8bc70dc8cce526bee8af7cc1f236b7342e"
+        "sha256": "7489a5c21c8d66f3bf47cff3455e89085e7d2541f6e99198e5ce9b8d7bd27691"
       },
       {
         "file": "spec/CT-3-approbations.md",
@@ -22,7 +22,7 @@
       },
       {
         "file": "spec/CT-4-registre.md",
-        "sha256": "1160e07d747b069c5b69a1381cbb2ae0f0dc403b4a71bd3b46b041814f711841"
+        "sha256": "cfc2d0b620d8c99af5305305ccbe99f6628f6df00ff34c051380b22fe8063ad9"
       },
       {
         "file": "spec/CT-5-ancrage.md",
@@ -38,7 +38,7 @@
       },
       {
         "file": "spec/CT-8-deploiement-et-exploitation.md",
-        "sha256": "34d4d6d5f1d0ee11285d0102df158f62fca169a4a3aa10fb93bdd0013daa2c56"
+        "sha256": "8710a5b21f6a6defb21f5d7af4754a52b4bee5a35529f956f669a246f47c3622"
       }
     ],
     "catalogue": {
@@ -100,7 +100,7 @@
       },
       {
         "file": "test/ancrage-enveloppe-pq.test.js",
-        "sha256": "57ab791c9ea5ac4b0246332042ffe4d0426410a8a7eadbb2ee34d79e37ffb705"
+        "sha256": "059c16a9ca4c65ae127f6babb8643a1b262bb19771499033b3a9f0c4a53de398"
       },
       {
         "file": "test/ancrage-exportateur.test.js",
@@ -440,7 +440,7 @@
       },
       {
         "file": "test/demonstration.test.js",
-        "sha256": "052ef5d355f0bd2e4abbf536d5ea8ce2d1a09ac20afe368a42215c0162073b72"
+        "sha256": "f241df1c2e723e2506b12afb267e7fd775a4a7035e67758d7f37e55f484c6b95"
       },
       {
         "file": "test/deploiement-images.test.js",
@@ -504,7 +504,7 @@
       },
       {
         "file": "test/enregistreur-cle-chaine-etape7.test.js",
-        "sha256": "aa97dc32cf04c59b7e6507d9acc5df18a0d7a66ead7814cb2e1f4ef535716dde"
+        "sha256": "cf7a89949be8968e8eade1d938481bf8331cd237a849ff5fcea122a55ad34d1b"
       },
       {
         "file": "test/enregistreur-cle-chaine-pq-kms.test.js",
@@ -868,7 +868,7 @@
       },
       {
         "file": "test/inscription-agent-pq.test.js",
-        "sha256": "0ac9ea5992bf2114d13d0e374d7af568cf9bac66fcc40746092827113f3ffb14"
+        "sha256": "4d28abb49c6d62c9c3c67f7d0416479de030f9feaca6e0a077eb849fdd07b2b4"
       },
       {
         "file": "test/inscription-agent.test.js",
@@ -1004,7 +1004,7 @@
       },
       {
         "file": "test/registre-chaine-revue.test.js",
-        "sha256": "8a87952094d04a5b1248387b24ea20349dd6ce50be7fa76fb7eee032972b04eb"
+        "sha256": "346084d587c87e17888c1a207d7bcf56960013e62b3e05b8b92cdf5e99b478ad"
       },
       {
         "file": "test/registre-dev.test.js",

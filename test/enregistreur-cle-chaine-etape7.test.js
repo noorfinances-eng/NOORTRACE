@@ -35,6 +35,7 @@ import {
   Coeur, principal, cleChaineDepuisConfiguration, ErreurBranchementAncrage, validerConfiguration, CLASSES_CLE_CHAINE_SERVIES,
 } from "@noortrace/enregistreur";
 import { chargerClePq, ErreurCleChaine } from "../paquets/enregistreur/src/cle-chaine.mjs";
+import { BranchementAncrage } from "../paquets/enregistreur/src/ancrage-demon.mjs";
 import { monterEnProcessus, echangeFactice, repertoireTemporaire, enAttente } from "./fixtures/enregistreur-ancrage/outils.mjs";
 import { attenteCalme } from "./fixtures/ancrage-composant/outils.mjs";
 import { configurationDev, graine } from "./fixtures/enregistreur-coeur/outils.mjs";
@@ -168,6 +169,43 @@ describe("étape 7 : clé de chaîne des classes B et C sans service (CT-2 EX-11
     const h = N.sha256(N.utf8("condensé d'essai"));
     const pq = cle.signatairePq;
     expect(R.verifierSignaturePq(pq.clePublique(), h, pq.signer(h, R.CONTEXTE_ENVELOPPE_PQ), R.CONTEXTE_ENVELOPPE_PQ)).to.equal(true);
+    // Complément du 2026-12-29 (CT-2 EX-11.13, CT-4 EX-8.15) : l'état de l'ancrage fournit la liaison post-quantique de
+    // la clé de chaîne et de la suivante, que l'exploitant relaie avant de les approvisionner ; elle est calculée même
+    // quand l'ancrage ne démarre pas (ici : document d'ancrage illisible), et vaut null sans clé ML-DSA-65.
+    {
+      const k2 = cleEssai(11);
+      const avecSuivante = cfg({ pq_seed: REF });
+      avecSuivante.anchoring.registry.next_chain_key = { class: "D", address: k2.adresse, secret: { file: "/x" }, pq_seed: REF, service_url: null };
+      const suivante = await cleChaineDepuisConfiguration(avecSuivante, new Map([["/anchoring/registry/next_chain_key/secret", k2.octets], ["/anchoring/registry/next_chain_key/pq_seed", N.sha256(N.utf8("noortrace/essai/graine-suivante"))]]), { membre: "next_chain_key" });
+      const lignes = [];
+      const coeurMinimal = { journal: { consigner: (niveau, composant, evenement, data) => lignes.push({ niveau, evenement, data }) } };
+      const b = new BranchementAncrage({ config: { anchoring: { ancrage: "/absent/ancrage.json", registry: {} } }, erreurDocument: "absent", instance: { evmChainId: 2124 }, cleChaine: cle, cleChaineSuivante: suivante });
+      await b.lier(coeurMinimal);
+      const e = b.etat();
+      expect(e.reason).to.equal("document_illisible");
+      for (const [membre, c, g] of [["chain_key_pq_binding", cle, graine], ["next_chain_key_pq_binding", suivante, N.sha256(N.utf8("noortrace/essai/graine-suivante"))]]) {
+        expect(e[membre], membre).to.match(/^0x[0-9a-f]{11208}$/);
+        const v = R.verifierAppelLiaisonPq({ evmChainId: 2124, adresse: c.adresse(), data: e[membre] });
+        expect(v.ok, v.detail).to.equal(true);
+        expect(v.condense_cle).to.equal(R.condenseClePq(g));
+        expect(R.verifierAppelLiaisonPq({ evmChainId: 2125, adresse: c.adresse(), data: e[membre] }).ok, "liée à l'identifiant de chaîne de l'instance").to.equal(false);
+      }
+      const sansPq = await cleChaineDepuisConfiguration(cfg({}), secrets(null));
+      const nu = new BranchementAncrage({ config: { anchoring: { ancrage: "/absent/ancrage.json", registry: {} } }, erreurDocument: "absent", instance: { evmChainId: 2124 }, cleChaine: sansPq });
+      await nu.lier(coeurMinimal);
+      expect(nu.etat()).to.include({ chain_key_pq_binding: null, next_chain_key_pq_binding: null });
+      // Un détenteur qui échoue (service de garde injoignable) : pas d'arrêt, la liaison manque et la ligne d'exploitation le dit.
+      const panne = await cleChaineDepuisConfiguration(cfg({ pq_seed: REF }), secrets(graine));
+      panne.signatairePq.signer = () => { throw new Error("service de garde injoignable (factice)"); };
+      const enPanne = new BranchementAncrage({ config: { anchoring: { ancrage: "/absent/ancrage.json", registry: {} } }, erreurDocument: "absent", instance: { evmChainId: 2124 }, cleChaine: panne });
+      lignes.length = 0;
+      await enPanne.lier(coeurMinimal);
+      expect(enPanne.etat().chain_key_pq_binding).to.equal(null);
+      expect(lignes.filter((l) => l.evenement === "registry_pq_binding_unavailable").map((l) => [l.niveau, l.data.address])).to.deep.equal([["warning", panne.adresse()]]);
+      suivante.effacer();
+      sansPq.effacer();
+      panne.effacer();
+    }
     cle.effacer();
     expect(cle.signatairePq).to.equal(null);
     expect(() => pq.signer(h)).to.throw(/effacée/);

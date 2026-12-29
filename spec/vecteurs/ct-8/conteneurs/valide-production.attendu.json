@@ -4,7 +4,7 @@
   "attendu": {
     "version": 0,
     "file": "valide-production.yaml",
-    "sha256": "e23f69db24a9655b4e26adc9253775a48020899780fb1e592d42ed03c1fafdf2",
+    "sha256": "1f0fd7f8a2653522dcb81e110ada96b0c708bc1a1e56693404cf829a65c9529c",
     "verdict": "conforme",
     "all_images_by_digest": false,
     "checks": [

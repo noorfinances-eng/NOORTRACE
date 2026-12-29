@@ -8363,7 +8363,7 @@ date de création, l'**adresse de la clé de chaîne** (`chainKey`, 20 octets,
 hexadécimal `0x`) et sa classe de garde, et, quand le backend la produit, la
 **preuve d'origine**
 (certificat d'attestation YubiHSM, PKC Luna, bundle `nfkmattest` nShield, R3
-F-58 à F-61) que le registre PEUT consigner (CT-4).
+F-58 à F-61) que le registre PEUT consigner (CT-4). Complément du 2026-12-29 : quand la clé de chaîne a une clé ML-DSA-65 (EX-11.19), le démon fournit aussi sa **liaison post-quantique** (`chain_key_pq_binding` de l'état de l'ancrage, `next_chain_key_pq_binding` pour la clé suivante : données d'appel de `bind` signées par les deux clés là où elles sont gardées), que l'exploitant relaie avant d'approvisionner la clé (CT-4 EX-8.15).
 
 **EX-11.14** La révocation d'une clé est un acte du registre (CT-4), qui
 révoque la **clé de chaîne** sous laquelle la clé Ed25519 est inscrite

@@ -10,6 +10,7 @@ import { createHash } from "node:crypto";
 import { ethers } from "ethers";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import * as R from "../paquets/ancrage/src/registre/index.mjs";
+import * as P from "../scripts/lib/enveloppe-pq.mjs";
 
 const hex = (o) => ethers.hexlify(o);
 const GRAINE = createHash("sha256").update("noortrace/essai/enveloppe-pq/graine").digest();
@@ -93,5 +94,52 @@ describe("Composant d'ancrage : seconde signature des transactions sur noorchain
     expect(ethers.getBytes(pqSig).length).to.equal(3309);
     expect(ml_dsa65.verify(ethers.getBytes(pqSig), ethers.getBytes(l.condense), ethers.getBytes(pqPub))).to.equal(true);
     expect(ml_dsa65.verify(ethers.getBytes(pqSig), ethers.getBytes(l.condense), ethers.getBytes(pqPub), { context: new TextEncoder().encode("noor/v1/pqtx") })).to.equal(false);
+  });
+
+  it("verifierAppelLiaisonPq (liaison qu'un relais porte pour un compte sans solde, complément du 2026-12-29) : admet les données d'appel d'appelLiaisonPq et celles de l'écriture de référence ; refuse une autre adresse, une autre chaîne, une signature altérée, un autre sélecteur, un octet de trop, un bourrage non nul ; l'écriture de référence rend les mêmes verdicts", async function () {
+    const l = await R.appelLiaisonPq({ evmChainId: EVM, signataire, graine: GRAINE });
+    const data = hex(l.data);
+    const adresse = signataire.adresse();
+    expect(l.data.length).to.equal(R.TAILLE_APPEL_LIAISON_PQ).and.to.equal(5604);
+    const v = R.verifierAppelLiaisonPq({ evmChainId: EVM, adresse, data });
+    expect(v.ok, v.detail).to.equal(true);
+    expect(v.to).to.equal(R.REGISTRE_PQ);
+    expect(v.data).to.equal(data);
+    expect(v.condense_cle).to.equal(ethers.keccak256(R.clePubliquePq(GRAINE))).and.to.equal(R.condenseClePq(GRAINE));
+    expect(R.verifierAppelLiaisonPq({ evmChainId: EVM, adresse, data: l.data }).ok, "octets admis comme l'hexadécimal").to.equal(true);
+    const vRef = P.verifierAppelLiaison({ evmChainId: EVM, adresse, data });
+    expect(vRef.ok, vRef.detail).to.equal(true);
+    expect(vRef.condense_cle).to.equal(v.condense_cle);
+    // Données d'appel de l'écriture de référence (ethers) : admises par le composant.
+    const ref = P.appelLiaison({ evmChainId: EVM, adresse, clePrivee: CLE, graine: new Uint8Array(GRAINE) });
+    expect(R.verifierAppelLiaisonPq({ evmChainId: EVM, adresse, data: ref.data }).ok).to.equal(true);
+    const autre = "0x" + "11".repeat(20);
+    const altere = (position) => {
+      const o = Uint8Array.from(l.data);
+      o[position] ^= 1;
+      return hex(o);
+    };
+    const debutCle = 4 + 160;
+    const debutSecp = debutCle + 1952 + 32;
+    const debutPq = debutSecp + 96 + 32;
+    const refus = [
+      ["autre adresse attendue", { evmChainId: EVM, adresse: autre, data }, /autre adresse/],
+      ["autre chaîne", { evmChainId: EVM + 1, adresse, data }, /secp256k1/],
+      ["clé publique altérée", { evmChainId: EVM, adresse, data: altere(debutCle + 10) }, /secp256k1/],
+      ["signature secp256k1 altérée", { evmChainId: EVM, adresse, data: altere(debutSecp + 5) }, /secp256k1/],
+      ["signature ML-DSA-65 altérée", { evmChainId: EVM, adresse, data: altere(debutPq + 100) }, /ML-DSA-65/],
+      ["autre sélecteur", { evmChainId: EVM, adresse, data: altere(0) }, /sélecteur|illisibles/],
+      ["bourrage non nul après la signature secp256k1", { evmChainId: EVM, adresse, data: altere(debutSecp + 80) }, /encodage/],
+      ["un octet de trop", { evmChainId: EVM, adresse, data: data + "00" }, /octets attendus|encodage/],
+      ["données vides", { evmChainId: EVM, adresse, data: "0x" }, /octets attendus|illisibles/],
+      ["données qui ne sont pas de l'hexadécimal", { evmChainId: EVM, adresse, data: "bind" }, /illisibles|octets attendus/],
+    ];
+    for (const [nom, entree, motif] of refus) {
+      const a = R.verifierAppelLiaisonPq(entree);
+      expect(a.ok, `composant : ${nom}`).to.equal(false);
+      expect(a.detail, `composant : ${nom}`).to.match(motif);
+      const b = P.verifierAppelLiaison(entree);
+      expect(b.ok, `référence : ${nom}`).to.equal(false);
+    }
   });
 });

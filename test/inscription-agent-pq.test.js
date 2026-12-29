@@ -21,22 +21,32 @@ import * as R from "@noortrace/ancrage/registre";
 import * as P from "../scripts/lib/enveloppe-pq.mjs";
 import * as E from "./fixtures/inscription/reseau-essai.mjs";
 import * as O from "./fixtures/inscription/outils.mjs";
-import { hexVersOctets, keccak256, sha256, utf8 } from "@noortrace/noyau";
+import { hexVersOctets, sha256, utf8 } from "@noortrace/noyau";
 
 const X = "exploitant operateur-1";
 const JOURNAL = "journal-principal";
 const JID = "0x0e276f6ddd536cf34002bcf73a87e04f09c91ac66839399253a0a78ce9b0c64b";
 const LIBELLE = "noortrace/essai/inscription/graine-pq/";
 const hex = (o) => Buffer.from(o).toString("hex");
+const hex0x = (o) => "0x" + hex(o);
 
-/** Point JSON-RPC devant `cible` qui rend, pour eth_getTransactionCount, le nonce d'avant le dernier bloc (un bloc de retard). */
+/**
+ * Point JSON-RPC devant `cible` qui prend un bloc de retard sur le nonce après chaque liaison au registre
+ * post-quantique : de la soumission d'un appel au registre natif jusqu'à la soumission suivante, il rend pour
+ * eth_getTransactionCount le nonce d'avant le bloc de la liaison.
+ */
 async function pointEnRetard(cible) {
-  const etat = { retards: 0 };
+  const etat = { retards: 0, enRetard: false };
   const serveur = http.createServer(async (req, res) => {
     let corps = "";
     for await (const b of req) corps += b;
+    const requete = JSON.parse(corps);
+    if (requete.method === "eth_sendRawTransaction") {
+      const enveloppe = R.lireEnveloppePq(hexVersOctets(requete.params[0]));
+      etat.enRetard = enveloppe !== null && R.lireTransaction("0x" + Buffer.from(enveloppe.interieure).toString("hex")).to === R.REGISTRE_PQ;
+    }
     const reponse = await (await fetch(cible, { method: "POST", headers: { "content-type": "application/json" }, body: corps })).json();
-    if (JSON.parse(corps).method === "eth_getTransactionCount" && typeof reponse.result === "string" && BigInt(reponse.result) > 0n) {
+    if (etat.enRetard && requete.method === "eth_getTransactionCount" && typeof reponse.result === "string" && BigInt(reponse.result) > 0n) {
       reponse.result = "0x" + (BigInt(reponse.result) - 1n).toString(16);
       etat.retards++;
     }
@@ -61,12 +71,14 @@ describe("inscription sur une chaîne à double signature exigée : agent et out
     const k = crypto.createHash("sha256").update(`noortrace/essai/inscription-pq/chaine/${nom}`).digest();
     const f = path.join(dir, `${nom}.cle`);
     fs.writeFileSync(f, k.toString("hex"), { mode: 0o600 });
-    return { reference: `fichier:${f}`, adresse: new SignataireChaineFichier(new Uint8Array(k)).adresse() };
+    return { reference: `fichier:${f}`, adresse: new SignataireChaineFichier(new Uint8Array(k)).adresse(), secret: k.toString("hex") };
   };
-  const cote = (slug) => {
+  const cote = (slug, { avecLiaison = true } = {}) => {
     const chaine = cleFichier(slug);
     const ed = O.cleEd25519(slug);
     const doc = O.documentCle({ keyId: `rec-${slug}-1`, journalId: JID, chainKey: chaine.adresse, publique: ed.publique });
+    // noorchain 2.1 depuis le 2026-12-28 : la fiche porte la liaison post-quantique de la clé de chaîne, que l'exploitant relaie avant de la financer.
+    if (avecLiaison) doc.chain_key_pq_binding = P.appelLiaison({ evmChainId: E.EVM_ESSAI, adresse: chaine.adresse, clePrivee: "0x" + chaine.secret, graine: graineDe(chaine.adresse) }).data;
     const fDoc = path.join(dir, `${slug}-cle.json`);
     fs.writeFileSync(fDoc, JSON.stringify(doc));
     return { slug, chaine, doc, fDoc, dossier: path.join(dir, `${slug}.json`), captures: path.join(dir, `${slug}-captures`) };
@@ -113,7 +125,7 @@ describe("inscription sur une chaîne à double signature exigée : agent et out
     pont.soumis.length = 0;
   });
 
-  it("pas 1 à 5 : mêmes sorties de l'agent et de l'outil, réussies ; l'exploitant est lié au registre post-quantique ; chaque transaction soumise est sous enveloppe 0x4E", async function () {
+  it("pas 1 à 5 : mêmes sorties de l'agent et de l'outil, réussies ; l'exploitant est lié au registre post-quantique, il relaie la liaison de la clé de chaîne de la fiche avant de la financer ; chaque transaction soumise est sous enveloppe 0x4E", async function () {
     const approbateurs = [1, 2, 3].map((i) => O.compteHardhat(i).adresse);
     const admin = O.compteHardhat(4).adresse;
     const sa1 = await agent({ commande: "inscrire-client-preparer", slug: p.A.slug, parametres: { org: p.A.slug, journaux: [JOURNAL], approbateurs, seuil: 2, admin_jeu: admin, cles_enregistreur: [p.A.doc] } });
@@ -132,7 +144,28 @@ describe("inscription sur une chaîne à double signature exigée : agent et out
     const sa2 = await agent({ commande: "inscrire-client", slug: p.A.slug, parametres: {} });
     expect(sa2.result, JSON.stringify(sa2)).to.equal("reussi");
     expect(lieeA(O.compteHardhat(0).adresse), "exploitant lié par l'agent").to.equal(true);
-    const sb2 = await outil(["inscrire-client", "--dossier", p.B.dossier, "--exploitant", "hardhat:0", "--captures", p.B.captures, "--delai", "3"]);
+    // Clé de chaîne du client de l'agent : sans solde avant la liaison relayée (elle n'a donc pas pu se lier elle-même), liée et financée après.
+    expect(lieeA(p.A.chaine.adresse), "clé de chaîne du client de l'agent liée par le relais de l'exploitant").to.equal(true);
+    // L'outil passe par trois points : le pont, et deux points qui ont un bloc de retard sur le nonce. Après le reçu de
+    // la liaison relayée, la valeur recoupée de eth_getTransactionCount est le nonce qu'elle vient de consommer : le
+    // versement doit partir au nonce de la liaison + 1 (plancher d'EX-8.14 ; la liaison n'écrit aucun envoi).
+    const retardes = await Promise.all([0, 1].map(() => pointEnRetard(pont.url)));
+    const avantOutil = pont.soumis.length;
+    let sb2;
+    try {
+      const r = await O.outilReference(["inscrire-client", "--dossier", p.B.dossier, "--exploitant", "hardhat:0", "--captures", p.B.captures, "--delai", "3", "--instance", manifeste, "--rpc", [pont.url, ...retardes.map((x) => x.url)].join(",")], { env: { NOORTRACE_GRAINES_PQ: graines } });
+      expect(r.sortie, `sortie de l'outil de référence (inscrire-client) : ${r.err}`).to.be.an("object");
+      sb2 = r.sortie;
+    } finally {
+      for (const x of retardes) await x.fermer();
+    }
+    expect(sb2.result, JSON.stringify(sb2)).to.equal("reussi");
+    expect(retardes.every((x) => x.retards > 0), "les points en retard ont rendu un nonce déjà consommé").to.equal(true);
+    expect(lieeA(p.B.chaine.adresse), "clé de chaîne du client de l'outil liée par le relais de l'exploitant").to.equal(true);
+    // La liaison relayée est une transaction de l'exploitant vers le registre natif, soumise avant le versement.
+    const versRegistre = pont.soumis.slice(avantOutil).map((x) => R.lireTransaction(hex0x(R.lireEnveloppePq(hexVersOctets(x)).interieure))).filter((t) => t.to === R.REGISTRE_PQ);
+    expect(new Set(versRegistre.map((t) => hex0x(t.hash))).size).to.equal(1);
+    expect(versRegistre[0].from).to.equal(O.compteHardhat(0).adresse.toLowerCase());
     memeForme(sa2, sb2);
     expect(JSON.parse(fs.readFileSync(a.client(p.A.slug).dossier, "utf8")).steps.slice(0, 4).map((s) => s.state)).to.deep.equal(["capturee", "capturee", "faite", "capturee"]);
     expect(JSON.parse(fs.readFileSync(p.B.dossier, "utf8")).steps.slice(0, 4).map((s) => s.state)).to.deep.equal(["capturee", "capturee", "faite", "capturee"]);
@@ -140,7 +173,7 @@ describe("inscription sur une chaîne à double signature exigée : agent et out
     expect(pont.soumis.every((s) => s.startsWith("0x4e")), "aucune transaction nue soumise").to.equal(true);
   });
 
-  it("pas 6 : la clé de chaîne de chaque client se lie puis inscrit sa clé d'enregistreur sous enveloppe ; mêmes sorties, réussies", async function () {
+  it("pas 6 : la clé de chaîne de chaque client, déjà liée par le relais de l'exploitant, inscrit sa clé d'enregistreur sous enveloppe ; mêmes sorties, réussies", async function () {
     const ta = await agent({ commande: "condense-inscription", slug: p.A.slug, parametres: { key_id: `rec-${p.A.slug}-1` } });
     const fb = path.join(dir, "demande-b.json");
     const sbc = await outil(["condense", "inscription", "--dossier", p.B.dossier, "--key-id", `rec-${p.B.slug}-1`, "--sortie", fb]);
@@ -152,28 +185,59 @@ describe("inscription sur une chaîne à double signature exigée : agent et out
     const sa = await agent({ commande: "inscrire-cle", slug: p.A.slug, parametres: { demande: demA, cle_chaine: p.A.chaine.reference } });
     const fbs = path.join(dir, "demande-b-signee.json");
     fs.writeFileSync(fbs, JSON.stringify(demB));
-    // L'outil passe par trois points : le pont, et deux points qui ont un bloc de retard sur le nonce. Après le reçu de
-    // la liaison, la valeur recoupée de eth_getTransactionCount est le nonce que la liaison vient de consommer : la
-    // transaction d'inscription doit partir au nonce de la liaison + 1 (plancher d'EX-8.14).
-    const retardes = await Promise.all([0, 1].map(() => pointEnRetard(pont.url)));
-    let sb;
-    try {
-      const r = await O.outilReference(["inscrire-cle", "--demande", fbs, "--cle-chaine", p.B.chaine.reference, "--dossier", p.B.dossier, "--captures", p.B.captures, "--delai", "3", "--instance", manifeste, "--rpc", [pont.url, ...retardes.map((x) => x.url)].join(",")], { env: { NOORTRACE_GRAINES_PQ: graines } });
-      expect(r.sortie, `sortie de l'outil de référence (inscrire-cle) : ${r.err}`).to.be.an("object");
-      sb = r.sortie;
-    } finally {
-      for (const x of retardes) await x.fermer();
-    }
-    expect(retardes.every((x) => x.retards > 0), "les points en retard ont rendu un nonce déjà consommé").to.equal(true);
+    const sb = await outil(["inscrire-cle", "--demande", fbs, "--cle-chaine", p.B.chaine.reference, "--dossier", p.B.dossier, "--captures", p.B.captures, "--delai", "3"]);
     memeForme(sa, sb);
     expect(sa.result, JSON.stringify(sa)).to.equal("reussi");
     expect(lieeA(p.A.chaine.adresse), "clé de chaîne du client de l'agent liée").to.equal(true);
     expect(lieeA(p.B.chaine.adresse), "clé de chaîne du client de l'outil liée").to.equal(true);
-    // Deux transactions par côté : la liaison de la clé de chaîne, puis l'inscription.
-    // (L'outil soumet chaque transaction à ses trois points : les transactions distinctes se comptent par leur hachage.)
-    const distinctes = new Set(pont.soumis.slice(avant).map((s) => hex(keccak256(R.lireEnveloppePq(hexVersOctets(s)).interieure))));
-    expect(distinctes.size).to.equal(4);
+    // Une transaction par côté, l'inscription : la clé de chaîne est déjà liée, l'exploitant ayant relayé sa liaison avant de la financer.
+    expect(pont.soumis.slice(avant).length).to.equal(2);
     expect(pont.soumis.every((s) => s.startsWith("0x4e"))).to.equal(true);
+  });
+
+  it("noorchain 2.1 depuis le 2026-12-28, aucun versement vers un compte sans clé post-quantique inscrite : une fiche sans chain_key_pq_binding, le nœud refuse le versement (transaction_refusee) ; une fiche dont la liaison est celle d'une autre clé de chaîne, arrêt cle_invalide avant tout versement ; mêmes issues de l'agent et de l'outil, la clé de chaîne reste sans solde et sans clé inscrite", async function () {
+    const approbateurs = [1, 2, 3].map((i) => O.compteHardhat(i).adresse);
+    const admin = O.compteHardhat(4).adresse;
+    const solde = async (adresse) => BigInt((await (await fetch(pont.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getBalance", params: [adresse, "latest"] }) })).json()).result);
+    const parAgent = async (c) => {
+      const s1 = await agent({ commande: "inscrire-client-preparer", slug: c.slug, parametres: { org: c.slug, journaux: [JOURNAL], approbateurs, seuil: 2, admin_jeu: admin, cles_enregistreur: [c.doc] } });
+      expect(s1.result, JSON.stringify(s1)).to.equal("reussi");
+      const d = JSON.parse(fs.readFileSync(a.client(c.slug).dossier, "utf8"));
+      expect((await a.confirmerFiche(X, c.slug)).reponse.accepte).to.equal(true);
+      const conf = await a.confirmation(X, { operation: "approvisionnement", objet: { org_id: d.organisation.org_id, cle_chaine: c.chaine.adresse }, personne_client: "Responsable de l'essai", canal: "appel téléphonique au numéro du contrat", instant: "2026-11-11T10:00:00.000Z", piece_sha256: "0x" + "33".repeat(32) });
+      expect(conf.accepte, JSON.stringify(conf)).to.equal(true);
+      return agent({ commande: "inscrire-client", slug: c.slug, parametres: {} });
+    };
+    const parOutil = async (c) => {
+      const s1 = await outil(["inscrire-client", "--preparer", "--org", c.slug, "--journal", JOURNAL, "--seuil", "2", "--approbateurs", approbateurs.join(","), "--admin-jeu", admin, "--cle-enregistreur", c.fDoc, "--tresorerie", "hardhat:0", "--sortie", c.dossier]);
+      expect(s1.result, JSON.stringify(s1)).to.equal("reussi");
+      return outil(["inscrire-client", "--dossier", c.dossier, "--exploitant", "hardhat:0", "--captures", c.captures, "--delai", "3"]);
+    };
+    // Fiche sans liaison : rien n'est relayé, et le nœud refuse le versement.
+    const sans = { A: cote("pq-e", { avecLiaison: false }), B: cote("pq-f", { avecLiaison: false }) };
+    for (const [c, s] of [[sans.A, await parAgent(sans.A)], [sans.B, await parOutil(sans.B)]]) {
+      expect([s.result, s.error?.code], JSON.stringify(s)).to.deep.equal(["refuse", "transaction_refusee"]);
+      expect(s.error.message).to.match(/recipient has no post-quantum key in the registry/);
+      expect(pont.pq.cles.has(c.chaine.adresse.toLowerCase()), "aucune clé inscrite").to.equal(false);
+      expect(await solde(c.chaine.adresse), "aucun versement").to.equal(0n);
+    }
+    // Fiche dont la liaison est celle d'une autre clé de chaîne : refusée hors ligne, avant tout envoi vers le registre natif.
+    const autre = cote("pq-autre");
+    const fausse = { A: cote("pq-g", { avecLiaison: false }), B: cote("pq-h", { avecLiaison: false }) };
+    for (const c of [fausse.A, fausse.B]) {
+      c.doc.chain_key_pq_binding = autre.doc.chain_key_pq_binding;
+      fs.writeFileSync(c.fDoc, JSON.stringify(c.doc));
+    }
+    const versRegistre = () => pont.soumis.filter((x) => R.lireTransaction(hex0x(R.lireEnveloppePq(hexVersOctets(x)).interieure)).to === R.REGISTRE_PQ).length;
+    const avant = versRegistre();
+    for (const [c, s] of [[fausse.A, await parAgent(fausse.A)], [fausse.B, await parOutil(fausse.B)]]) {
+      expect([s.result, s.error?.code], JSON.stringify(s)).to.deep.equal(["refuse", "cle_invalide"]);
+      expect(s.error.message).to.match(/chain_key_pq_binding.*autre adresse/);
+      expect(pont.pq.cles.has(c.chaine.adresse.toLowerCase())).to.equal(false);
+      expect(await solde(c.chaine.adresse)).to.equal(0n);
+    }
+    expect(versRegistre(), "aucune liaison relayée").to.equal(avant);
+    expect(pont.pq.cles.has(autre.chaine.adresse.toLowerCase()), "la liaison d'un tiers n'est pas relayée non plus").to.equal(false);
   });
 
   it("une graine qui n'est pas celle de la clé liée à l'exploitant : arrêt cle_invalide de l'outil et de l'agent, rien n'est soumis", async function () {

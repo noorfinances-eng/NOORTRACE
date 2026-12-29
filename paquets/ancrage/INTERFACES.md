@@ -997,6 +997,14 @@ de l'enregistreur). Ce que l'enregistreur fournit au composant, exactement :
   `SignatairePqGraine` quand `chain_key.pq_seed` donne une graine (classe D,
   hors production) ; l'`Envoyeur` le reçoit par son option `signatairePq`
   (adresse → détenteur), lie la clé au registre natif puis enveloppe ;
+  complément du 2026-12-29 : sur une chaîne qui exige l'enveloppe, le nœud
+  refuse un versement vers un compte sans clé inscrite, donc une clé de
+  chaîne sans solde ne se lie pas elle-même : sa liaison (données de
+  `appelLiaisonPq`) est relayée par l'exploitant avant le versement, après
+  contrôle hors ligne par **`verifierAppelLiaisonPq({ evmChainId, adresse,
+  data })`** (`{ ok, to, data, cle_publique, condense_cle }` ou `{ ok:
+  false, detail }` ; longueur `TAILLE_APPEL_LIAISON_PQ`), et l'`Envoyeur`
+  trouve alors la clé déjà liée (`deja_liee`) ;
   accesseur relu à chaque envoi ; **`contexte.cleChainePour(keyId)`** et
   **`contexte.clesChaine()`** après une rotation (étape 7). **`contexte.instance`** :
   `instanceDepuisManifeste` du fichier `instance-registre.json` lu à côté du

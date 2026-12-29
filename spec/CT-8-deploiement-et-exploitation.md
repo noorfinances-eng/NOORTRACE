@@ -1051,7 +1051,7 @@ sonde `eth_blockNumber` à travers lui, pas `/healthz`, qui répond `ok` meneur
 arrêté (CT-4 EX-10.5 ; R8-F35). L'épinglage de ses deux images de base par
 condensé (CT-4 EX-10.1) est fait : `chain/docker/Dockerfile` porte
 `@sha256:` pour chacune ; le fichier Compose de référence désigne l'image par
-son étiquette exacte `7761ee0-noortrace` (R9-F34), et la production par son
+son étiquette exacte `08f4060-noortrace` (R9-F34), et la production par son
 condensé publié (IC-6).
 
 Les pas des sections 7 et 8 s'exécutent depuis le répertoire `deploiement/` de
@@ -1601,7 +1601,7 @@ La description des images, complète :
     },
     "relais": {
       "image": "noortrace/noorcore",
-      "tag": "7761ee0-noortrace",
+      "tag": "08f4060-noortrace",
       "status": "existante",
       "kind": "service",
       "source": "chain/docker/Dockerfile et chain/docker/docker-compose.yml (CT-4 §10.3) ; jamais pour une capture ni une soumission (CT-4 EX-10.5)",
@@ -1958,7 +1958,7 @@ secrets:
 ### 4.3 `deploiement/compose/production.yaml`
 
 Contenu exact (SHA-256
-`e23f69db24a9655b4e26adc9253775a48020899780fb1e592d42ed03c1fafdf2`).
+`1f0fd7f8a2653522dcb81e110ada96b0c708bc1a1e56693404cf829a65c9529c`).
 `NOORTRACE_IP_INTERNE` DOIT être l'adresse unicast d'une interface interne de
 l'hôte, jamais `0.0.0.0` ni `::`, qui publieraient les frontaux sur toutes les
 interfaces ; IP-6 le vérifie en production (`adresse_toutes_interfaces`,
@@ -2236,7 +2236,7 @@ services:
       start_period: 10s
 
   relais:
-    image: noortrace/noorcore:7761ee0-noortrace
+    image: noortrace/noorcore:08f4060-noortrace
     user: "65532:65532"
     profiles: ["relais"]
     command:

@@ -115,31 +115,73 @@ async function grainePourEnvoi(ctx, sortie, cle) {
   if (avant === "liee") return graine;
   if (avant === "autre") sortie.arreter("refuse", "cle_invalide", null, `${from} est lié au registre post-quantique sous une autre clé ML-DSA-65 que celle de sa graine (CT-4 EX-8.15)`);
   const liaison = await R.appelLiaisonPq({ evmChainId: ctx.instance.evmChainId, signataire: cle, graine });
+  await envoyerLiaisonPq(ctx, sortie, { cle, graine, pour: from, data: liaison.data, attendu: R.condenseClePq(graine) });
+  return graine;
+}
+
+/**
+ * Envoie un appel `bind` au registre natif sous l'enveloppe de `cle`
+ * (expéditeur lié, ou compte qui se lie lui-même), attend son reçu, relit
+ * `keyHashOf(pour)` jusqu'à `attendu` et pose le plancher du nonce de
+ * l'expéditeur. La liaison n'écrit ni envoi ni capture.
+ */
+async function envoyerLiaisonPq(ctx, sortie, { cle, graine, pour, data, attendu }) {
+  const from = cle.adresse();
   const n = await nonceASigner(ctx, sortie, from);
   const signee = await R.signerTransaction(R.construireTransaction({
     chain_id: ctx.instance.evmChainId, nonce: n, max_priority_fee_per_gas: 1n, max_fee_per_gas: 1n,
-    gas_limit: ctx.instance.fees.gas_limit, to: liaison.to, value: 0n, data: liaison.data,
+    gas_limit: ctx.instance.fees.gas_limit, to: R.REGISTRE_PQ, value: 0n, data,
   }), cle);
   const reponses = await ctx.rpc.appelerTous("eth_sendRawTransaction", [octetsSoumis(signee.raw_transaction, graine)]);
   if (!reponses.some((r) => !r.panne && !r.erreur)) {
     const refus = reponses.find((r) => r.erreur);
-    if (refus) sortie.arreter("refuse", "transaction_refusee", null, `liaison post-quantique de ${from} : ${refus.point} : ${refus.erreur.code} ${refus.erreur.message}`.slice(0, 1024));
-    sortie.arreter("inutilisable", "noeud_injoignable", null, `liaison post-quantique de ${from} : aucun point n'a reçu la transaction`);
+    if (refus) sortie.arreter("refuse", "transaction_refusee", null, `liaison post-quantique de ${pour} : ${refus.point} : ${refus.erreur.code} ${refus.erreur.message}`.slice(0, 1024));
+    sortie.arreter("inutilisable", "noeud_injoignable", null, `liaison post-quantique de ${pour} : aucun point n'a reçu la transaction`);
   }
   const recu = await attendreRecu(ctx, signee.transaction_hash);
-  if (!recu) sortie.arreter("incertain", "recu_absent", null, `liaison post-quantique de ${from} : aucun reçu pour ${signee.transaction_hash} ; relancer la commande`);
+  if (!recu) sortie.arreter("incertain", "recu_absent", null, `liaison post-quantique de ${pour} : aucun reçu pour ${signee.transaction_hash} ; relancer la commande`);
   // Incluse, la liaison a consommé son nonce : les points en retard d'un bloc rendraient encore ce nonce (EX-8.14).
   if (!PLANCHERS_LIAISON.has(ctx.rpc)) PLANCHERS_LIAISON.set(ctx.rpc, new Map());
   PLANCHERS_LIAISON.get(ctx.rpc).set(from.toLowerCase(), n + 1n);
-  if (recu.resultat.status !== "0x1") sortie.arreter("refuse", "transaction_annulee", null, `liaison post-quantique de ${from} : transaction ${signee.transaction_hash} annulée`);
+  if (recu.resultat.status !== "0x1") sortie.arreter("refuse", "transaction_annulee", null, `liaison post-quantique de ${pour} : transaction ${signee.transaction_hash} annulée`);
   // Le reçu peut venir d'un point en avance sur celui qui sert la lecture.
   const debut = ctx.horloge.monotone();
-  while ((await etat()) !== "liee") {
-    if (ctx.horloge.monotone() - debut >= ctx.delaiMs) sortie.arreter("incertain", "recu_absent", null, `liaison post-quantique de ${from} incluse (${signee.transaction_hash}) mais non relue au registre ; relancer la commande`);
+  while ((await cleLieePq(ctx, sortie, pour)) !== attendu) {
+    if (ctx.horloge.monotone() - debut >= ctx.delaiMs) sortie.arreter("incertain", "recu_absent", null, `liaison post-quantique de ${pour} incluse (${signee.transaction_hash}) mais non relue au registre ; relancer la commande`);
     await ctx.attendre(100);
   }
-  ctx.consigner("liaison_post_quantique", { address: from, transaction_hash: signee.transaction_hash });
-  return graine;
+  ctx.consigner("liaison_post_quantique", { address: pour, transaction_hash: signee.transaction_hash, ...(pour.toLowerCase() === from.toLowerCase() ? {} : { relayed_by: from }) });
+}
+
+/** `keyHashOf(adresse)` au registre natif, en hexadécimal minuscule (32 octets nuls : aucune clé inscrite). */
+async function cleLieePq(ctx, sortie, adresse) {
+  const r = await ctx.rpc.appelerPremier("eth_call", [R.appelCleLieePq(adresse), "latest"]);
+  if (r.erreur || typeof r.resultat !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(r.resultat)) sortie.arreter("inutilisable", "noeud_injoignable", null, `lecture du registre post-quantique refusée : ${String(r.erreur?.message ?? "retour illisible").slice(0, 512)}`);
+  return r.resultat.toLowerCase();
+}
+
+/**
+ * Avant un versement de `cle` vers `vers` sur une chaîne à double signature
+ * (complément du 2026-12-29) : le nœud refuse un versement vers un compte
+ * sans clé post-quantique inscrite, et un compte sans solde ne peut pas
+ * envoyer sa propre liaison. Quand la fiche de la clé porte
+ * `chain_key_pq_binding` (données d'appel `bind` signées par les deux clés
+ * de la clé de chaîne), elles sont vérifiées hors ligne puis relayées par
+ * l'expéditeur du versement ; une clé déjà inscrite sous une autre clé que
+ * celle de la fiche arrête la commande (`cle_invalide`). Sans graine pour
+ * l'expéditeur (signature simple) ou sans `chain_key_pq_binding` : rien, le
+ * nœud décide du versement.
+ */
+export async function relayerLiaisonDestinatairePq(ctx, sortie, { cle, vers, liaison }) {
+  const graine = typeof ctx.grainePq === "function" ? ctx.grainePq(cle.adresse()) : null;
+  if (graine === null || graine === undefined || liaison === undefined || liaison === null) return;
+  const v = R.verifierAppelLiaisonPq({ evmChainId: ctx.instance.evmChainId, adresse: vers, data: liaison });
+  if (!v.ok) sortie.arreter("refuse", "cle_invalide", "OP-4", `chain_key_pq_binding de ${vers} : ${v.detail} (CT-4 EX-8.15)`);
+  const lue = await cleLieePq(ctx, sortie, vers);
+  if (lue === v.condense_cle) return;
+  if (!/^0x0{64}$/.test(lue)) sortie.arreter("refuse", "cle_invalide", "OP-4", `${vers} est inscrit au registre post-quantique sous une autre clé ML-DSA-65 que celle de sa fiche (chain_key_pq_binding) : aucun versement ne part (CT-4 EX-8.15)`);
+  await grainePourEnvoi(ctx, sortie, cle);
+  await envoyerLiaisonPq(ctx, sortie, { cle, graine, pour: vers, data: hexVersOctets(v.data), attendu: v.condense_cle });
 }
 
 /** Octets soumis au nœud : la transaction signée, sous l'enveloppe 0x4E quand l'expéditeur a une graine. */

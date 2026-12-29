@@ -29,6 +29,7 @@ import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { shake256 } from "@noble/hashes/sha3.js";
 import { concatener, entierVersOctets, estOctets, hexVersOctets, octetsVersHex, rlpListe, rlpOctets, utf8Octets, ErreurRlp, decoderRlp } from "./octets.mjs";
 import { hachageSigne } from "./encodage.mjs";
+import { recouvrerSignataire } from "./cle-chaine.mjs";
 import { TAILLE_CLE_PQ, TAILLE_SIGNATURE_PQ } from "./certificat.mjs";
 
 /** Octet de type de l'enveloppe (« N »). */
@@ -255,6 +256,56 @@ export async function appelLiaisonPq({ evmChainId, signataire, graine = null, pq
     mot(tete), mot(tete + q[0].length), mot(tete + q[0].length + q[1].length), ...q,
   );
   return { to: REGISTRE_PQ, data, condense: octetsVersHex(condense), cle_publique: octetsVersHex(cle) };
+}
+
+/** Longueur des données d'appel de `bind` : sélecteur, quatre mots de tête, puis les trois champs d'octets avec leur longueur. */
+export const TAILLE_APPEL_LIAISON_PQ = 4 + 4 * 32 + (32 + TAILLE_CLE_PQ) + (32 + 96) + (32 + 3328);
+
+/**
+ * Lit et vérifie les données d'appel d'une liaison `bind(who, pqPub,
+ * secpSig, pqSig)` qu'un relais porte pour un compte sans solde (complément
+ * du 2026-12-29 : sur une chaîne qui exige l'enveloppe, le nœud refuse un
+ * versement vers un compte sans clé inscrite). Contrôles, hors ligne : forme
+ * exacte de l'encodage (celle d'`appelLiaisonPq`, aucun octet de trop), `who`
+ * égal à `adresse`, signature secp256k1 du condensé de liaison sous EIP-191
+ * recouvrant `who`, signature ML-DSA-65 du même condensé par `pqPub`. Rend
+ * `{ ok: true, to, data, cle_publique, condense_cle }` (`condense_cle` : ce
+ * que `keyHashOf` rendra) ou `{ ok: false, detail }`. Jamais d'exception.
+ */
+export function verifierAppelLiaisonPq({ evmChainId, adresse, data }) {
+  const refus = (detail) => ({ ok: false, detail });
+  let o;
+  try {
+    o = typeof data === "string" ? hexVersOctets(data) : data;
+  } catch {
+    return refus("données d'appel illisibles");
+  }
+  if (!estOctets(o) || o.length !== TAILLE_APPEL_LIAISON_PQ) return refus(`données d'appel : ${TAILLE_APPEL_LIAISON_PQ} octets attendus`);
+  const egal = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  if (!egal(o.subarray(0, 4), SELECTEUR_BIND)) return refus("sélecteur différent de bind(address,bytes,bytes,bytes)");
+  const corps = o.subarray(4);
+  if (!corps.subarray(0, 12).every((x) => x === 0)) return refus("adresse mal encodée");
+  let who;
+  try {
+    who = hexVersOctets(adresse, 20);
+  } catch {
+    return refus("adresse attendue illisible");
+  }
+  if (!egal(corps.subarray(12, 32), who)) return refus("la liaison est celle d'une autre adresse");
+  const cle = corps.subarray(160, 160 + TAILLE_CLE_PQ);
+  const secp = corps.subarray(160 + TAILLE_CLE_PQ + 32, 160 + TAILLE_CLE_PQ + 32 + 65);
+  const debutPq = 160 + TAILLE_CLE_PQ + 32 + 96 + 32;
+  const sigPq = corps.subarray(debutPq, debutPq + TAILLE_SIGNATURE_PQ);
+  // L'encodage attendu se reconstruit et se compare en entier : décalages, longueurs et bourrage compris.
+  const q = [queue(cle), queue(secp), queue(sigPq)];
+  const tete = 4 * 32;
+  const attendu = concatener(SELECTEUR_BIND, new Uint8Array(12), who, mot(tete), mot(tete + q[0].length), mot(tete + q[0].length + q[1].length), ...q);
+  if (!egal(o, attendu)) return refus("encodage différent de celui de bind(who, pqPub, secpSig, pqSig)");
+  const condense = condenseLiaisonPq(evmChainId, adresse, cle);
+  const signataire = recouvrerSignataire(hachageSigne(condense), { r: secp.subarray(0, 32), s: secp.subarray(32, 64), v: secp[64] });
+  if (signataire === null || !egal(hexVersOctets(signataire, 20), who)) return refus("signature secp256k1 du condensé de liaison : elle n'est pas celle de l'adresse");
+  if (!verifierSignaturePq(cle, condense, sigPq)) return refus("signature ML-DSA-65 du condensé de liaison invalide");
+  return { ok: true, to: REGISTRE_PQ, data: octetsVersHex(o), cle_publique: octetsVersHex(cle), condense_cle: octetsVersHex(keccak256(cle)) };
 }
 
 const SELECTEUR_KEY_HASH_OF = keccak256(utf8Octets("keyHashOf(address)")).subarray(0, 4);

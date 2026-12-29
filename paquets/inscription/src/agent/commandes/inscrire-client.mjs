@@ -15,7 +15,7 @@ import * as R from "@noortrace/ancrage/registre";
 import { LecteurJeu } from "@noortrace/approbation";
 import { Sortie } from "../sortie.mjs";
 import { TenueDossier, etape, referenceTransaction } from "../dossier.mjs";
-import { attendreHauteur, attendreRecu, capturerEtRelire, conclure, envoyer, nonceASigner, preparerExpediteur } from "../envoi.mjs";
+import { attendreHauteur, attendreRecu, capturerEtRelire, conclure, envoyer, nonceASigner, preparerExpediteur, relayerLiaisonDestinatairePq } from "../envoi.mjs";
 import * as J from "../jeu.mjs";
 import { lecture, solde } from "../reseau.mjs";
 import { ecrireAtomique, serialiser } from "../donnees.mjs";
@@ -301,6 +301,8 @@ export async function inscrireClient(ctx) {
       continue;
     }
     const value = pK - s;
+    // noorchain 2.1 : aucun versement vers un compte sans clé post-quantique inscrite ; la liaison de la fiche est relayée d'abord (CT-4 EX-8.15).
+    await relayerLiaisonDestinatairePq(ctx, sortie, { cle: tresorerie, vers: r.chain_key, liaison: r.chain_key_pq_binding });
     await op3(ctx, sortie, { expediteur: tresorerie.adresse(), value, destinataire: r.chain_key, provisionK: pK });
     consommerConfirmation(ctx, { operations: ["approvisionnement"], orgId, cleChaine: r.chain_key });
     const res = await envoyer(ctx, sortie, {

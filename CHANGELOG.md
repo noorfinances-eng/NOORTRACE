@@ -6,6 +6,35 @@ is tagged.
 
 ## Unreleased
 
+- Post-quantum chain, 2026-12-29, node moved to the current noorchain: the
+  node is now built from noorchain-core `08f4060d8041d87e501bb9b46760997d8662e05f`
+  (main of 2026-12-29) instead of `7761ee0…`; the private patch applies
+  unchanged (same fingerprint). New image
+  `noortrace/noorcore:08f4060-noortrace@sha256:cb966ed7…6bea4296`, built
+  twice with the same digest. That noorchain adds an entry rule: on a chain
+  that requires the envelope, the node refuses any transfer to an account
+  with no post-quantum key in the registry. A chain key with no balance
+  cannot send its own bind call, so the former order (fund, then let the
+  key bind itself) no longer works: the enrolment of a client failed on the
+  real chain (`transaction_refusee`, "recipient has no post-quantum key in
+  the registry"). Change: the recorder key sheet (`cle_enregistreur` of
+  `inscription-client-v0`) takes an optional member `chain_key_pq_binding`,
+  the call data of `bind(who, pqPub, secpSig, pqSig)` signed by both keys
+  of the chain key; the recorder daemon provides it in the anchoring state
+  (`chain_key_pq_binding`, `next_chain_key_pq_binding`); the reference
+  registry tool and the enrolment agent check it offline, relay it from
+  the funder before the transfer, read the registry back and keep the nonce
+  floor; invalid data or a key already bound to another ML-DSA-65 key stop
+  with `cle_invalide`. The demonstration registry relays the binding of its
+  chain key the same way (`REGISTRE_DEV_LIAISON_PQ`). New functions
+  `verifierAppelLiaisonPq` (anchoring component) and `verifierAppelLiaison`
+  (independent reference). The test nodes reproduce the new refusal. Proven
+  on a separate chain that requires the envelope, with the binary taken
+  from the image: contract deployment, round trip, full TE-4 course (exit
+  code 0, both verifiers). Known limits: the daemon exposes the binding in
+  its state, but the key sheet itself is still assembled by hand (no
+  command prints the whole sheet); the reference vectors of CT-4 and CT-8
+  still describe the October instance.
 - Post-quantum chain, 2026-12-29, nonce after the bind call: the bind
   transaction consumes a nonce but writes no send file, so it was absent from
   the nonce floor of CT-4 EX-8.14. When the point that returned its receipt

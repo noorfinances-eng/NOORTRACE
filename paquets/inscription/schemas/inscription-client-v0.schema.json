@@ -129,7 +129,7 @@
         "backend_type": { "type": "string", "minLength": 1, "maxLength": 64 },
         "created_at": { "$ref": "#/$defs/horodatage" },
         "chain_key": { "$ref": "#/$defs/adresse" },
-        "chain_key_class": { "$ref": "#/$defs/classe_garde" },
+        "chain_key_class": { "$ref": "#/$defs/classe_garde" }, "chain_key_pq_binding": { "type": "string", "pattern": "^0x[0-9a-f]*$", "minLength": 11210, "maxLength": 11210, "description": "Facultatif (complément du 2026-12-29, noorchain 2.1) : données d'appel de bind(who, pqPub, secpSig, pqSig) au registre natif des clés post-quantiques, signées par les deux clés de la clé de chaîne ; l'exploitant les relaie avant l'approvisionnement, le nœud refusant un versement vers un compte sans clé inscrite (CT-4 EX-8.15)." },
         "origin_proof": {
           "oneOf": [
             { "type": "null" },

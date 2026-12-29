@@ -1385,6 +1385,22 @@ l'étape. Le détail est dans `LISEZMOI.md`.
   les graines de l'agent sont lues d'un fichier et non d'un service de
   garde. Épreuve : `test/inscription-agent-pq.test.js`.
 
+- Liaison relayée avant un versement (complément du 2026-12-29, noorchain
+  au commit `08f4060…` ; CT-4 EX-8.15) : un nœud qui exige l'enveloppe
+  refuse tout versement vers un compte sans clé post-quantique inscrite, et
+  une clé de chaîne sans solde ne peut pas envoyer sa propre liaison. Quand
+  la fiche de l'enregistreur (`cles_enregistreur`, `cle_enregistreur` du
+  schéma) porte `chain_key_pq_binding` (données d'appel de `bind`, signées
+  par les deux clés de la clé de chaîne, fournies par l'état de l'ancrage du
+  démon), `inscrire-client` et `approvisionner` les vérifient hors ligne
+  (`verifierAppelLiaisonPq`), les relaient sous l'enveloppe de la trésorerie
+  avant le versement, relisent `keyHashOf` et posent le plancher du nonce ;
+  données invalides ou clé déjà inscrite sous une autre clé : `cle_invalide`,
+  rien ne part, la confirmation hors bande n'est pas consommée. Fiche sans
+  ce membre : rien n'est relayé, le nœud décide (`transaction_refusee`).
+  L'événement d'exploitation `liaison_post_quantique` porte alors
+  `relayed_by`. Même épreuve.
+
 ### 6.2 Interface
 
 - **Configuration** (`noortrace-inscription-web --config <fichier>`) :

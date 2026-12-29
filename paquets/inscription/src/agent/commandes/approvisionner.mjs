@@ -12,7 +12,7 @@
 import * as R from "@noortrace/ancrage/registre";
 import { Sortie } from "../sortie.mjs";
 import { TenueDossier, etape } from "../dossier.mjs";
-import { envoyer } from "../envoi.mjs";
+import { envoyer, relayerLiaisonDestinatairePq } from "../envoi.mjs";
 import { solde } from "../reseau.mjs";
 import { budgetAuDelaDuPlafond, cleRole, confirmationRequise, consommerConfirmation, dossierClient, ecartCompte, prealables, provision } from "./base.mjs";
 import { completerResult } from "./inscrire-client.mjs";
@@ -87,6 +87,8 @@ export async function approvisionner(ctx, travail) {
   if (st < BigInt(ctx.instance.fees.gas_limit) + value) sortie.echec("OP-3", "refuse", "solde_insuffisant", `solde de la trésorerie ${st} wei < ${BigInt(ctx.instance.fees.gas_limit) + value} wei`);
   if (avant + value > pK) sortie.echec("OP-3", "refuse", "provision_excessive", `provision ${pK} dépassée`);
   sortie.reussie("OP-3");
+  // noorchain 2.1 : aucun versement vers un compte sans clé post-quantique inscrite ; la liaison de la fiche est relayée d'abord (CT-4 EX-8.15).
+  await relayerLiaisonDestinatairePq(ctx, sortie, { cle: tresorerie, vers, liaison: d.recorders.find((r) => r.chain_key === vers)?.chain_key_pq_binding });
   const e = etape(d, "approvisionnement", vers);
   outputs.confirmation_sha256 = consommerConfirmation(ctx, critere).piece_sha256;
   const res = await envoyer(ctx, sortie, {

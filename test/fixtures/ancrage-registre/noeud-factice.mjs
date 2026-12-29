@@ -401,6 +401,10 @@ export class NoeudFactice {
           }
           if (!verifierEnveloppePq(cle, enveloppe.interieure, enveloppe.signature)) return erreur(-32000, "invalid post-quantum signature");
         } else if (this.pqExige) return erreur(-32000, "post-quantum envelope required");
+        // noorchain 2.1 depuis le 2026-12-28 (CheckPQRecipient) : sur une chaîne qui exige l'enveloppe, aucun versement vers un compte sans clé inscrite et sans code.
+        if (this.pqExige && tx.to !== null && tx.value > 0n && !this.clesPq.has(tx.to) && !Object.values(this.contrats).some((c) => String(c).toLowerCase() === tx.to)) {
+          return erreur(-32000, "recipient has no post-quantum key in the registry: an account must bind its key before it receives NUR");
+        }
         if (tx.chainId !== BigInt(this.evmChainId)) return erreur(-32000, "invalid chain id");
         const hash = octetsVersHex(tx.hash);
         const compte = this.comptes.get(tx.from) ?? { nonce: 0n };

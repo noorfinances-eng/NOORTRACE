@@ -634,7 +634,7 @@ describe("CT-2 §19 : démonstration de référence, sans moteur de conteneurs (
       expect([...bases].sort()).to.deep.equal(["gcr.io/distroless/cc-debian12", "golang", "node", "noortrace/noorcore"]);
     });
 
-    it("CT-8 EX-3.13, EX-3.6 appliquées aux images de la démonstration : un répertoire de construction par image (Dockerfile, contexte filtré, passwd, group) ; chaque FROM épinglé par étiquette exacte et condensé ; étape finale sans RUN, point d'entrée = le programme en forme exec, compte numérique de compose.yaml ; registre-dev prend le nœud de l'image locale noortrace/noorcore:7761ee0-noortrace et les cinq codes de création de hh-artifacts/", function () {
+    it("CT-8 EX-3.13, EX-3.6 appliquées aux images de la démonstration : un répertoire de construction par image (Dockerfile, contexte filtré, passwd, group) ; chaque FROM épinglé par étiquette exacte et condensé ; étape finale sans RUN, point d'entrée = le programme en forme exec, compte numérique de compose.yaml ; registre-dev prend le nœud de l'image locale noortrace/noorcore:08f4060-noortrace et les cinq codes de création de hh-artifacts/", function () {
       expect([...IMAGES_DEMO]).to.deep.equal(["outils-demo", "modele-demo", "agent-demo", "approbateur-demo", "registre-dev", "verificateur-demo"]);
       const serviceDe = (nom) => Object.entries(COMPOSE.services).find(([, s]) => s.image === `noortrace/${nom}:0.1.0`);
       for (const nom of IMAGES_DEMO) {
@@ -653,7 +653,7 @@ describe("CT-2 §19 : démonstration de référence, sans moteur de conteneurs (
         expect(lire("conteneurs", nom, `${nom}.mjs`).split("\n")[0], nom).to.equal("#!/usr/bin/env node");
       }
       const registre = lire("conteneurs", "registre-dev", "Dockerfile");
-      expect(lignesFrom(registre)[0]).to.deep.equal({ image: "noortrace/noorcore:7761ee0-noortrace@sha256:54319c0a31ffeb4bb814d536c57e0118ee34b7ec38b3fd94d07d0fe9b232f601", etape: "noeud" });
+      expect(lignesFrom(registre)[0]).to.deep.equal({ image: "noortrace/noorcore:08f4060-noortrace@sha256:cb966ed7894ae35de8cf5fbd839479cdb89b1801324feab07607f0376bea4296", etape: "noeud" });
       const ignore = lire("conteneurs", "registre-dev", "Dockerfile.dockerignore");
       for (const f of ARTEFACTS) expect(ignore, f).to.include(`!${f}`);
       // Les répertoires partagés par un volume ont les mêmes droits dans chaque image qui les monte (CT-8 EX-3.5).

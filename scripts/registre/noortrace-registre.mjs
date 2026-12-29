@@ -1138,15 +1138,24 @@ async function assurerLiaisonPq(ctx, { instance, client, cle, delai }) {
   const from = adresseCle(cle);
   const graine = grainePq(instance, from);
   if (graine === null) return;
-  const etat = async () => PQ.etatLiaison(await client.appel("eth_call", [PQ.appelCleLiee(from), "latest"]), graine);
-  const avant = await etat();
+  const avant = PQ.etatLiaison(await client.appel("eth_call", [PQ.appelCleLiee(from), "latest"]), graine);
   if (avant === "liee") return;
   if (avant === "autre") throw new Arret("cle_invalide", null, `${from} est lié au registre post-quantique sous une autre clé ML-DSA-65 que celle de sa graine (CT-4 EX-8.15)`);
+  const liaison = PQ.appelLiaison({ evmChainId: instance.manifeste.evm_chain_id, adresse: from, clePrivee: cle.privateKey, graine });
+  await envoyerLiaisonPq(ctx, { instance, client, cle, graine, pour: from, data: liaison.data, nonce: await nonceDesPoints(client, from), attendu: PQ.condenseCle(graine), delai });
+}
+
+/**
+ * Envoie un appel `bind` au registre natif sous l'enveloppe de `cle`
+ * (expéditeur lié, ou compte qui se lie lui-même), attend son reçu, relit
+ * `keyHashOf(pour)` jusqu'à `attendu` et pose le plancher du nonce de
+ * l'expéditeur. La liaison n'écrit ni envoi ni capture.
+ */
+async function envoyerLiaisonPq(ctx, { instance, client, cle, graine, pour, data, nonce, attendu, delai }) {
+  const from = adresseCle(cle);
   const m = instance.manifeste;
-  const liaison = PQ.appelLiaison({ evmChainId: m.evm_chain_id, adresse: from, clePrivee: cle.privateKey, graine });
   const prix = BigInt(m.fees.max_fee_per_gas_wei);
-  const nonce = await nonceDesPoints(client, from);
-  const signee = C.signerTransaction({ chain_id: m.evm_chain_id, nonce, max_priority_fee_per_gas: prix, max_fee_per_gas: prix, gas_limit: m.fees.gas_limit, to: liaison.to, value: 0n, data: liaison.data }, cle.privateKey);
+  const signee = C.signerTransaction({ chain_id: m.evm_chain_id, nonce, max_priority_fee_per_gas: prix, max_fee_per_gas: prix, gas_limit: m.fees.gas_limit, to: PQ.REGISTRE_PQ, value: 0n, data }, cle.privateKey);
   const erreurs = [];
   let acceptee = 0;
   for (const url of client.urls) {
@@ -1158,7 +1167,7 @@ async function assurerLiaisonPq(ctx, { instance, client, cle, delai }) {
       else erreurs.push(err.message);
     }
   }
-  if (acceptee === 0) throw new Arret("transaction_refusee", null, `liaison post-quantique de ${from} refusée par tous les points : ${erreurs.join(" ; ")}`, { result: "refuse" });
+  if (acceptee === 0) throw new Arret("transaction_refusee", null, `liaison post-quantique de ${pour} refusée par tous les points : ${erreurs.join(" ; ")}`, { result: "refuse" });
   const limite = Date.now() + delai * 1000;
   let recu = null;
   while (Date.now() < limite && !recu) {
@@ -1169,17 +1178,42 @@ async function assurerLiaisonPq(ctx, { instance, client, cle, delai }) {
     }
     if (!recu) await new Promise((r) => setTimeout(r, 100));
   }
-  if (!recu) throw new Arret("recu_absent", null, `liaison post-quantique de ${from} : aucun reçu pour ${signee.transaction_hash} en ${delai} s ; relancer la commande`, { result: "incertain" });
+  if (!recu) throw new Arret("recu_absent", null, `liaison post-quantique de ${pour} : aucun reçu pour ${signee.transaction_hash} en ${delai} s ; relancer la commande`, { result: "incertain" });
   // Incluse, la liaison a consommé son nonce : les points en retard d'un bloc rendraient encore ce nonce (EX-8.14).
   if (!PLANCHERS_LIAISON.has(client)) PLANCHERS_LIAISON.set(client, new Map());
-  PLANCHERS_LIAISON.get(client).set(from.toLowerCase(), nonce + 1n);
-  if (recu.status !== "0x1") throw new Arret("transaction_annulee", null, `liaison post-quantique de ${from} : transaction ${signee.transaction_hash} annulée`);
+  PLANCHERS_LIAISON.get(client).set(from.toLowerCase(), BigInt(nonce) + 1n);
+  if (recu.status !== "0x1") throw new Arret("transaction_annulee", null, `liaison post-quantique de ${pour} : transaction ${signee.transaction_hash} annulée`);
   // Le reçu peut venir d'un point en avance sur celui qui sert la lecture.
-  while ((await etat()) !== "liee") {
-    if (Date.now() >= limite) throw new Arret("recu_absent", null, `liaison post-quantique de ${from} incluse (${signee.transaction_hash}) mais non relue au registre ; relancer la commande`, { result: "incertain" });
+  while (String(await client.appel("eth_call", [PQ.appelCleLiee(pour), "latest"])).toLowerCase() !== attendu) {
+    if (Date.now() >= limite) throw new Arret("recu_absent", null, `liaison post-quantique de ${pour} incluse (${signee.transaction_hash}) mais non relue au registre ; relancer la commande`, { result: "incertain" });
     await new Promise((r) => setTimeout(r, 100));
   }
-  ctx.log(`liaison post-quantique de ${from} incluse (${signee.transaction_hash})`);
+  ctx.log(`liaison post-quantique de ${pour} incluse (${signee.transaction_hash})`);
+}
+
+/**
+ * Avant un versement de `cle` vers `vers` sur une chaîne à double signature
+ * (complément du 2026-12-29) : le nœud refuse un versement vers un compte
+ * sans clé post-quantique inscrite, et un compte sans solde ne peut pas
+ * envoyer sa propre liaison. Quand la fiche de la clé porte
+ * `chain_key_pq_binding` (données d'appel `bind` signées par les deux clés
+ * de la clé de chaîne), elles sont vérifiées hors ligne puis relayées par
+ * l'expéditeur du versement ; une clé déjà inscrite sous une autre clé que
+ * celle de la fiche arrête la commande (`cle_invalide`). Sans graine pour
+ * l'expéditeur (signature simple) ou sans `chain_key_pq_binding` : rien, le
+ * nœud décide du versement.
+ */
+async function relayerLiaisonDestinatairePq(ctx, { instance, client, cle, vers, liaison, repertoire, delai }) {
+  const from = adresseCle(cle);
+  const graine = grainePq(instance, from);
+  if (graine === null || liaison === undefined || liaison === null) return;
+  const v = PQ.verifierAppelLiaison({ evmChainId: instance.manifeste.evm_chain_id, adresse: vers, data: liaison });
+  if (!v.ok) throw new Arret("cle_invalide", "OP-4", `chain_key_pq_binding de ${vers} : ${v.detail} (CT-4 EX-8.15)`);
+  const lue = String(await client.appel("eth_call", [PQ.appelCleLiee(vers), "latest"])).toLowerCase();
+  if (lue === v.condense_cle) return;
+  if (!/^0x0{64}$/.test(lue)) throw new Arret("cle_invalide", "OP-4", `${vers} est inscrit au registre post-quantique sous une autre clé ML-DSA-65 que celle de sa fiche (chain_key_pq_binding) : aucun versement ne part (CT-4 EX-8.15)`);
+  await assurerLiaisonPq(ctx, { instance, client, cle, delai });
+  await envoyerLiaisonPq(ctx, { instance, client, cle, graine, pour: vers, data: v.data, nonce: await nonceASigner(client, from, repertoire), attendu: v.condense_cle, delai });
 }
 
 /** Écrit issue-<hachage>.json (#/$defs/issue) ; un fichier présent n'est réécrit qu'avec `remplacer`. */
@@ -1998,6 +2032,7 @@ async function inscrireClientDossier(ctx) {
     }
     const valeur = P - solde;
     const tre = comptes.tresorerie;
+    await relayerLiaisonDestinatairePq(ctx, { instance, client, cle: tre, vers: rec.chain_key, liaison: rec.chain_key_pq_binding, repertoire: rep, delai });
     await verifierExpediteur(ctx, { client, instance, from: adresseCle(tre), value: valeur, repertoire: rep, destinataire: rec.chain_key, provisionDestinataire: P });
     const r = await envoyer(ctx, {
       instance,
@@ -2139,6 +2174,7 @@ async function cmdApprovisionner(ctx) {
     throw new Arret("examen_requis", null, `consommation ${out.consumption_since_last_funding_wei} wei depuis le dernier approvisionnement (${out.elapsed_seconds} s) au-delà de deux fois le budget de la même durée (${out.twice_budget_wei} wei) : examen par l'exploitant, puis --apres-examen <motif> (EX-8.18)`, { outputs: out });
   }
   const valeur = P - avant;
+  await relayerLiaisonDestinatairePq(ctx, { instance, client, cle: tre, vers, liaison: d?.recorders?.find((x) => x.chain_key === vers)?.chain_key_pq_binding, repertoire: rep, delai: delaiDe(o) });
   await verifierExpediteur(ctx, { client, instance, from: adresseCle(tre), value: valeur, repertoire: rep, destinataire: vers, provisionDestinataire: P });
   const r = await envoyer(ctx, {
     instance,

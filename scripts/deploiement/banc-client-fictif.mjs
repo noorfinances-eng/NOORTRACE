@@ -62,7 +62,7 @@ const USAGE = "Usage : node scripts/deploiement/banc-client-fictif.mjs --travail
 /** Images `noortrace/*` de production.yaml (étiquette 0.1.0) et du relais. */
 export const IMAGES_BANC = Object.freeze([
   "noortrace/enregistreur:0.1.0", "noortrace/attributs:0.1.0", "noortrace/approbation:0.1.0", "noortrace/console:0.1.0", "noortrace/pont-stdio:0.1.0", "noortrace/verificateur:0.1.0",
-  "noortrace/noorcore:7761ee0-noortrace",
+  "noortrace/noorcore:08f4060-noortrace",
 ]);
 const POINT_RPC_LOCAL = "http://127.0.0.1:8645";
 const CHAIN_BFT = "noortrace-2124-dev";
@@ -431,8 +431,8 @@ async function prealables(B, pvb) {
     B.noteArchiveSha256 = sha256Fichier(B.archive);
     const condenses = JSON.parse(fs.readFileSync(B.condensesFichier, "utf8"));
     B.condenses = Object.fromEntries(Object.values(condenses.images).map((i) => [`${i.image}:${i.tag}`, i.condense]));
-    const noor = spawnSync("docker", ["image", "inspect", "-f", "{{.Id}}", "noortrace/noorcore:7761ee0-noortrace"], { encoding: "utf8" }).stdout.trim();
-    B.condenses["noortrace/noorcore:7761ee0-noortrace"] = noor;
+    const noor = spawnSync("docker", ["image", "inspect", "-f", "{{.Id}}", "noortrace/noorcore:08f4060-noortrace"], { encoding: "utf8" }).stdout.trim();
+    B.condenses["noortrace/noorcore:08f4060-noortrace"] = noor;
     fs.writeFileSync(path.join(B.travail, "construction", "note-de-version.json"), `${JSON.stringify({ archive_sha256: B.noteArchiveSha256, images: B.condenses }, null, 2)}\n`);
     p.verifications.push({ quoi: "note de version du banc", ok: true, detail: { archive_sha256: B.noteArchiveSha256, images: B.condenses } });
   });

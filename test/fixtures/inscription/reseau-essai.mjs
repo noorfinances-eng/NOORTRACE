@@ -296,6 +296,10 @@ export async function ouvrirPont(provider, { noorcore = true, bftChainId = BFT_E
             }
             if (!R.verifierEnveloppePq(cle, enveloppe.interieure, enveloppe.signature)) return { erreur: { code: -32000, message: "invalid post-quantum signature" } };
           } else if (etat.pq.exige) return { erreur: { code: -32000, message: "post-quantum envelope required" } };
+          // noorchain 2.1 depuis le 2026-12-28 (CheckPQRecipient) : sur une chaîne qui exige l'enveloppe, aucun versement vers un compte sans clé inscrite et sans code.
+          if (etat.pq.exige && tx.to !== null && tx.value > 0n && !etat.pq.cles.has(tx.to) && (await brut("eth_getCode", [tx.to, "latest"])) === "0x") {
+            return { erreur: { code: -32000, message: "recipient has no post-quantum key in the registry: an account must bind its key before it receives NUR" } };
+          }
           if (liaison && !etat.pq.cles.has(liaison.who) && liaison.secpSig.length === 65) {
             // bind : les deux signatures portent sur le condensé de liaison (secp256k1 sous EIP-191, ML-DSA-65 sans contexte).
             const condense = R.condenseLiaisonPq(BigInt(tx.chainId), liaison.who, liaison.pqPub);

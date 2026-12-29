@@ -20,7 +20,7 @@
 // garde d'une clé de production n'est pas son objet.
 
 import { createHash } from "node:crypto";
-import { Interface, SigningKey, concat, encodeRlp, getBytes, hashMessage, hexlify, keccak256, toBeHex, toUtf8Bytes, zeroPadValue } from "ethers";
+import { Interface, SigningKey, concat, encodeRlp, getAddress, getBytes, hashMessage, hexlify, keccak256, recoverAddress, toBeHex, toUtf8Bytes, zeroPadValue } from "ethers";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 
 export const TYPE_ENVELOPPE_PQ = 0x4e;
@@ -46,6 +46,11 @@ export function clePubliquePq(graine) {
   return paire(graine).publicKey;
 }
 
+/** Ce que `keyHashOf` rend pour un compte lié à la clé de cette graine : keccak256 de la clé publique (hexadécimal). */
+export function condenseCle(graine) {
+  return keccak256(clePubliquePq(graine));
+}
+
 /** Transaction signée (hexadécimal) sous son enveloppe, en hexadécimal. */
 export function envelopperTransaction(rawTransaction, graine) {
   const brute = getBytes(rawTransaction);
@@ -68,6 +73,51 @@ export function appelLiaison({ evmChainId, adresse, clePrivee, graine }) {
   const secp = concat([s.r, s.s, toBeHex(s.v, 1)]);
   const pq = ml_dsa65.sign(getBytes(condense), paire(graine).secretKey);
   return { to: REGISTRE_PQ, data: ABI.encodeFunctionData("bind", [adresse, publique, secp, pq]) };
+}
+
+/**
+ * Vérifie, hors ligne, les données d'appel d'une liaison `bind` qu'un relais
+ * porte pour `adresse` (complément du 2026-12-29) : décodage ABI, réencodage
+ * identique, `who` égal à `adresse`, signature secp256k1 (EIP-191) et
+ * signature ML-DSA-65 du condensé de liaison. Rend `{ ok: true, to, data,
+ * condense_cle }` ou `{ ok: false, detail }`.
+ */
+export function verifierAppelLiaison({ evmChainId, adresse, data }) {
+  const refus = (detail) => ({ ok: false, detail });
+  let who, publique, secp, pq;
+  try {
+    [who, publique, secp, pq] = ABI.decodeFunctionData("bind", data);
+    if (ABI.encodeFunctionData("bind", [who, publique, secp, pq]) !== String(data).toLowerCase()) return refus("encodage différent de celui de bind(who, pqPub, secpSig, pqSig)");
+  } catch {
+    return refus("données d'appel illisibles");
+  }
+  const cle = getBytes(publique);
+  const s = getBytes(secp);
+  const sig = getBytes(pq);
+  if (cle.length !== TAILLE_CLE_PQ || s.length !== 65 || sig.length !== TAILLE_SIGNATURE_PQ) return refus("longueur de la clé ou d'une signature");
+  let attendue;
+  try {
+    attendue = getAddress(adresse);
+  } catch {
+    return refus("adresse attendue illisible");
+  }
+  if (who !== attendue) return refus("la liaison est celle d'une autre adresse");
+  const condense = condenseLiaison(evmChainId, attendue, cle);
+  let signataire;
+  try {
+    signataire = recoverAddress(hashMessage(getBytes(condense)), { r: hexlify(s.subarray(0, 32)), s: hexlify(s.subarray(32, 64)), v: s[64] });
+  } catch {
+    return refus("signature secp256k1 illisible");
+  }
+  if (signataire !== attendue) return refus("signature secp256k1 du condensé de liaison : elle n'est pas celle de l'adresse");
+  let bonne = false;
+  try {
+    bonne = ml_dsa65.verify(sig, getBytes(condense), cle) === true;
+  } catch {
+    bonne = false;
+  }
+  if (!bonne) return refus("signature ML-DSA-65 du condensé de liaison invalide");
+  return { ok: true, to: REGISTRE_PQ, data: String(data).toLowerCase(), condense_cle: keccak256(cle) };
 }
 
 /** `{ to, data }` de la lecture `keyHashOf(adresse)` pour `eth_call`. */

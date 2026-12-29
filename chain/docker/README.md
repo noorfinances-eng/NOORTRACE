@@ -22,15 +22,15 @@ est un emballage du même binaire, pas une autre chaîne.
 ## Construction
 
 ```bash
-# depuis la racine du dépôt ; commit par défaut : 7761ee0b6022e407663907eb58d29779e2c23d47,
+# depuis la racine du dépôt ; commit par défaut : 08f4060d8041d87e501bb9b46760997d8662e05f,
 # plus les correctifs déposés dans chain/patches/ (fournis hors dépôt, voir son LISEZMOI) ; le contexte
 # de construction est chain/ pour que l'image les voie
-docker build -f chain/docker/Dockerfile -t noortrace/noorcore:7761ee0-noortrace chain
+docker build -f chain/docker/Dockerfile -t noortrace/noorcore:08f4060-noortrace chain
 
 # construction reproductible (celle de l'image livrée, voir « Construction vérifiée le 28 décembre 2026 ») :
 # horodatages ramenés à la date du commit épinglé, sans attestation de provenance
-docker build --provenance=false --build-arg SOURCE_DATE_EPOCH=1798326652 \
-  --output type=image,name=noortrace/noorcore:7761ee0-noortrace,rewrite-timestamp=true,unpack=false \
+docker build --provenance=false --build-arg SOURCE_DATE_EPOCH=1798539016 \
+  --output type=image,name=noortrace/noorcore:08f4060-noortrace,rewrite-timestamp=true,unpack=false \
   -f chain/docker/Dockerfile chain
 
 # un autre commit de noorchain-core
@@ -91,8 +91,8 @@ Arguments de construction :
 | Argument | Défaut | Rôle |
 |---|---|---|
 | `NOORCORE_REPO` | `https://github.com/noorfinances-eng/noorchain-core.git` | dépôt cloné |
-| `NOORCORE_COMMIT` | `7761ee0b6022e407663907eb58d29779e2c23d47` | commit de noorchain-core construit, après application des correctifs de `chain/patches/` |
-| `SOURCE_DATE_EPOCH` | — (argument reconnu par BuildKit) | horodatages de l'image ; `1798326652`, date du commit épinglé, pour la construction reproductible |
+| `NOORCORE_COMMIT` | `08f4060d8041d87e501bb9b46760997d8662e05f` | commit de noorchain-core construit, après application des correctifs de `chain/patches/` |
+| `SOURCE_DATE_EPOCH` | — (argument reconnu par BuildKit) | horodatages de l'image ; `1798539016`, date du commit épinglé, pour la construction reproductible |
 
 Secrets BuildKit facultatifs, jamais écrits dans une couche :
 
@@ -106,14 +106,14 @@ Secrets BuildKit facultatifs, jamais écrits dans une couche :
   mandataire, passer aussi `--build-arg HTTPS_PROXY=… --build-arg NO_PROXY=…` et,
   s'il écoute sur la boucle locale de l'hôte, `--network host`.
 
-### Construction vérifiée le 28 décembre 2026 (chaîne post-quantique, avec le correctif)
+### Construction vérifiée le 29 décembre 2026 (chaîne post-quantique, avec le correctif)
 
 Docker 29.10.2 (BuildKit v0.35.2, magasin d'images containerd), derrière le mandataire
 de l'environnement (`--network host --build-arg HTTPS_PROXY=… --secret
 id=ca_bundle,src=…`, dépôt privé cloné sans jeton, le mandataire portant
 l'authentification GitHub).
 
-- Commit construit : `7761ee0b6022e407663907eb58d29779e2c23d47` de noorchain-core
+- Commit construit : `08f4060d8041d87e501bb9b46760997d8662e05f` de noorchain-core
   (noorchain 2.1 : consensus à double signature secp256k1 et ML-DSA-65, FIPS 204).
 - Correctif appliqué : `0001-noor_getCommitCertificate.patch`, SHA-256
   `6c3886d0798733c5bf4efc6f36a30c7a6e725fca898514774aeb7a429f9d7bd8` (nom et
@@ -123,41 +123,41 @@ l'authentification GitHub).
 - Images de base : `golang:1.26.12-bookworm@sha256:d82c8c8d…744adeb0` (créée le
   19 décembre 2026, Go 1.26.12 qu'impose le `go.mod` de ce commit) ; distroless
   `sha256:7f0c72cd…061567e5`, inchangée.
-- Journal de construction : `noorchain-core au commit 7761ee0b6022e407663907eb58d29779e2c23d47, go 1.26.12`,
+- Journal de construction : `noorchain-core au commit 08f4060d8041d87e501bb9b46760997d8662e05f, go 1.26.12`,
   `correctif appliqué : 0001-noor_getCommitCertificate.patch`, `go version go1.26.12
-  linux/amd64`, `go build` en 30,3 s sans cache.
-- Binaire de l'image : `/usr/local/bin/noorcore`, 22 844 384 octets, SHA-256
-  `31c1105cd48f27a6afd0bd669f94ef76381934883cbd6e5e73df567e2d888096`, porte
+  linux/amd64`, `go build` en 35,0 s sans cache.
+- Binaire de l'image : `/usr/local/bin/noorcore`, 22 856 976 octets, SHA-256
+  `e9cfd7d441164a3e876d09131da7f19884942d8c502f81ea27029553fdfb5291`, porte
   `noor_getCommitCertificate`, `keygen` et `-validator-pq-key-file`.
-- **Image livrée** : `noortrace/noorcore:7761ee0-noortrace`, condensé
-  **`sha256:54319c0a31ffeb4bb814d536c57e0118ee34b7ec38b3fd94d07d0fe9b232f601`**
-  (manifeste d'image linux/amd64, sans attestation), 68 272 615 octets sur disque
-  (20 521 984 octets en `docker save`), 17 couches, `User=65532:65532`,
+- **Image livrée** : `noortrace/noorcore:08f4060-noortrace`, condensé
+  **`sha256:cb966ed7894ae35de8cf5fbd839479cdb89b1801324feab07607f0376bea4296`**
+  (manifeste d'image linux/amd64, sans attestation), 68 292 878 octets sur disque
+  (20 530 176 octets en `docker save`), 17 couches, `User=65532:65532`,
   `Entrypoint=["/usr/local/bin/noorcore"]`, `Cmd=null`, volume `/var/lib/noorcore`,
-  `Created=2026-12-26T23:10:52Z` (date du commit épinglé, `SOURCE_DATE_EPOCH`).
+  `Created=2026-12-29T10:10:16Z` (date du commit épinglé, `SOURCE_DATE_EPOCH`).
 - **Reconstruction à l'identique** (CT-4 EX-10.1 b) : la commande reproductible
   ci-dessus, une fois avec le cache et une fois avec `--no-cache` (clone, correctif et
-  `go build` refaits), rend le **même condensé** `sha256:54319c0a…b232f601`.
+  `go build` refaits), rend le **même condensé** `sha256:cb966ed7…6bea4296`.
 - Essai réel, le même jour : le binaire extrait de l'image (`docker cp`) lance par
   `chain/scripts/dev-net.sh` quatre validateurs à double clé (chaîne
-  `noortrace-2124-dev`, 2124) ; les contrats y sont déployés (`npm run
-  deploy:noorcore`), l'aller-retour `npm run e2e:noorcore` réussit, et
-  `scripts/verify/certificat-commit.mjs --en-ligne` déclare valides les certificats
-  des blocs 36, 40 et 67 (trois signataires sur quatre, deux signatures par ligne).
-  Les transactions de cet essai portent la seule signature secp256k1 (profil `dev`).
-- Essai réel du même jour, double signature des transactions **exigée** : même
-  binaire, réseau jetable à part (`NOORTRACE_RUNTIME_DIR`), genèse
-  `NOORTRACE_ALLOC_FILE` où chaque compte doté porte `pqPubKey` (graines de test
-  publiques) et `pqTxRequired: true`, nœuds lancés avec `NOOR_PQ_TX_REQUIRED=1`
-  (`noor_pqTxPolicy` rend `required: true`). Sans seconde signature, `npm run
-  deploy:noorcore` est refusé par le nœud (« post-quantum envelope required »).
-  À travers `scripts/deploy/pont-enveloppe-pq.mjs` (`NOOR_RPC_URL`, graines de
-  `NOORTRACE_GRAINES_PQ`), le déploiement et `npm run e2e:noorcore` réussissent,
-  et la transaction du bloc 48 est sous l'enveloppe `0x4E` dans la proposition.
-  Le parcours TE-4 (`scripts/e2e/parcours-registre.mjs`, outil de référence, les
-  deux vérificateurs) réussit sur ce réseau, ses comptes neufs se liant d'abord
-  au registre natif ; la démonstration de référence (`demo/compose.yaml`, genèse
-  exigée de `registre-dev`) aussi : 12 transactions, toutes sous enveloppe.
+  `noortrace-2124-dev`, 2124), sur un réseau jetable à part ; après le parcours
+  décrit au point suivant, `scripts/verify/certificat-commit.mjs --en-ligne`
+  déclare valides les certificats des blocs 36, 56 et 60 (trois signataires sur
+  quatre, deux signatures par ligne). Aucune transaction à signature simple.
+- Cet essai exige la double signature des transactions (`NOORTRACE_RUNTIME_DIR`,
+  genèse `NOORTRACE_ALLOC_FILE` où chaque compte doté porte `pqPubKey`, graines de
+  test publiques, et `pqTxRequired: true` ; nœuds lancés avec
+  `NOOR_PQ_TX_REQUIRED=1` ; `noor_pqTxPolicy` rend `required: true`). Sans seconde
+  signature, `npm run deploy:noorcore` est refusé par le nœud ; à travers
+  `scripts/deploy/pont-enveloppe-pq.mjs` (`NOOR_RPC_URL`, `NOORTRACE_GRAINES_PQ`),
+  le déploiement et `npm run e2e:noorcore` réussissent. Ce nœud refuse aussi un
+  versement vers un compte sans clé post-quantique inscrite : le parcours TE-4
+  (`scripts/e2e/parcours-registre.mjs`, outil de référence, les deux
+  vérificateurs) y a d'abord échoué, puis réussi une fois la liaison de la clé de
+  chaîne relayée par l'exploitant avant le versement (bloc 56, statut `0x1`,
+  CT-4 EX-8.15). La démonstration de référence (`demo/compose.yaml`, genèse
+  exigée de `registre-dev`, qui relaie de même la liaison de sa clé de chaîne)
+  réussit : 13 transactions, toutes sous enveloppe.
 
 Les sections datées qui suivent décrivent l'image **précédente**,
 `noortrace/noorcore:618fcef-noortrace` (commit `618fcef…`, Go 1.26.9), telle que
@@ -285,7 +285,7 @@ docker run -d --name noorcore-v1 --network host \
   -v "$PWD/chain/runtime/validators.json:/etc/noorcore/validators.json:ro" \
   -v "$PWD/chain/runtime/keys/node1.key:/etc/noorcore/validator.key:ro" \
   -v "$PWD/chain/config/alloc-dev.json:/etc/noorcore/alloc.json:ro" \
-  noortrace/noorcore:7761ee0-noortrace \
+  noortrace/noorcore:08f4060-noortrace \
     -chain-id noortrace-2124-dev -evm-chain-id 2124 \
     -data-dir /var/lib/noorcore \
     -role leader -consensus bft \
@@ -320,7 +320,7 @@ docker run -d --name noorcore-v1 --network host \
 # contre le réseau de développement (validateurs sur 127.0.0.1 de l'hôte)
 docker run -d --name noorcore-suiveur --network host --read-only \
   -v noorcore-suiveur:/var/lib/noorcore \
-  noortrace/noorcore:7761ee0-noortrace \
+  noortrace/noorcore:08f4060-noortrace \
     -chain-id noortrace-2124-dev -evm-chain-id 2124 \
     -data-dir /var/lib/noorcore \
     -role follower -follow-rpc http://127.0.0.1:8645 \

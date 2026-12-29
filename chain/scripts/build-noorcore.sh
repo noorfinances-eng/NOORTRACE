@@ -40,7 +40,7 @@ set -euo pipefail
 export GOTOOLCHAIN=local
 
 NOORCORE_REPO="https://github.com/noorfinances-eng/noorchain-core.git"
-NOORCORE_COMMIT="7761ee0b6022e407663907eb58d29779e2c23d47"
+NOORCORE_COMMIT="08f4060d8041d87e501bb9b46760997d8662e05f"
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"
 chain_dir="$(cd -- "$script_dir/.." >/dev/null 2>&1 && pwd)"

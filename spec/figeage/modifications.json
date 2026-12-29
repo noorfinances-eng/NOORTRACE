@@ -16189,6 +16189,109 @@
           "apres": "8dc4c129b56b7d74c03576481a83ffe5dc7ebc953109c2d45b62d7443dcdb94d"
         }
       ]
+    },
+    {
+      "id": "MC-133",
+      "date": "2026-12-29",
+      "etape": 8,
+      "motif": "Nœud construit depuis noorchain 08f4060 (règle du destinataire post-quantique) : liaison de la clé de chaîne relayée par l'exploitant avant le versement (membre chain_key_pq_binding de la fiche, état de l'ancrage, outil du registre, agent d'inscription, registre de démonstration) ; image, textes et vecteurs CT-8 mis à jour",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "859866f07bbd2a62ff2c271e3827eb8bc70dc8cce526bee8af7cc1f236b7342e",
+          "apres": "7489a5c21c8d66f3bf47cff3455e89085e7d2541f6e99198e5ce9b8d7bd27691"
+        },
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "1160e07d747b069c5b69a1381cbb2ae0f0dc403b4a71bd3b46b041814f711841",
+          "apres": "cfc2d0b620d8c99af5305305ccbe99f6628f6df00ff34c051380b22fe8063ad9"
+        },
+        {
+          "chemin": "spec/CT-8-deploiement-et-exploitation.md",
+          "avant": "34d4d6d5f1d0ee11285d0102df158f62fca169a4a3aa10fb93bdd0013daa2c56",
+          "apres": "8710a5b21f6a6defb21f5d7af4754a52b4bee5a35529f956f669a246f47c3622"
+        },
+        {
+          "chemin": "spec/schemas/inscription-client-v0.schema.json",
+          "avant": "6fd1228be3f6f1250f37c49c5a40de3ad977dd48e2e43ddf81c991723af65c71",
+          "apres": "bca7d02cb920c21a17040145e79d4119c4f9265f287082b06062110167d2d024"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.attendu.json",
+          "avant": "afb9287acb229fd01d3530204fd6995106ac2f5d9312e1b74ff07536353c92e4",
+          "apres": "b671f85897a202fda2ed821bfbe442d09c2572cb3ab014b9690d61450740cfd2"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.yaml",
+          "avant": "87b02671174d08158909d6e5960aea153bc856fc05d9b7c1d95eeeeb7bd9831f",
+          "apres": "14cacddefecc6ba5b4b48b795a84d0c7d2894f521a1ffdde92ab2a541187050a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/images.json",
+          "avant": "2740cbc32f0e17a8126adcc738081d2c08665bedc04b7953e0b5960062f4ee1e",
+          "apres": "7a174e150f484b249ff1c7ac29bc8ee4e36c5b4bae77496fa13fefc89a662969"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/reseau-outils-non-interne.attendu.json",
+          "avant": "c0a27582be77cd1fdd76065c67429729a9894233a1934d70666e1df8e888738a",
+          "apres": "516d81f229dcc9d89bb1e4ce97aad52e178fdb1a510e88d6105d95ed988fbaa0"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/reseau-outils-non-interne.yaml",
+          "avant": "9b09070329e86428bbc7b5b0b73acd689123fbb650d64f477d776f1276252edf",
+          "apres": "4dc5c36161555c8c093cffbd7fff22a3638fad4ecc01d70e6744bd0489c7f7f3"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/secret-partage-entre-comptes.attendu.json",
+          "avant": "eb3f522d094c70b380a46296d7a957d6e4924f2f0992ed89c9c4920217fb3991",
+          "apres": "9bf6a56fe45f36e3bdb7d5bacadfe34900190d28dfeabef4f993a3d1283dc2b7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/secret-partage-entre-comptes.yaml",
+          "avant": "3a292996b92eee6232fdfbd79a7ac6eab6f235709a2bb6f2505a6e8a5a5133c7",
+          "apres": "fa345150fc2f06e9a16098f83eecb0642764d5202a0eb136a53b1c9baa3ea61d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production-condenses.attendu.json",
+          "avant": "ea4f516b5a0a855e947e19fae486be5d2cff43abccd958764397754820836832",
+          "apres": "c1ff9c217ac446961e7c753f1b6804739236055ab3db58054e772ceee0f46972"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production-condenses.yaml",
+          "avant": "98e37b4eccf5656b7cc37483248f63cae1492d77d73421c6eef4100cd4d35965",
+          "apres": "43a5d88774e16db1e9e5d91cea888300362bfb5e617357992678931295643bd1"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production.attendu.json",
+          "avant": "d65db0311f7791030288d307847f96d8024d9734997ba4d31255e186c7a4eb83",
+          "apres": "c21a46c7ae07ca5b95bf3deb9b0f3305def98c050e24aeb355996a3491b4d4ce"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production.yaml",
+          "avant": "e23f69db24a9655b4e26adc9253775a48020899780fb1e592d42ed03c1fafdf2",
+          "apres": "1f0fd7f8a2653522dcb81e110ada96b0c708bc1a1e56693404cf829a65c9529c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "69f28ccbf864372eff9264cbaa8e37beaf2d65699b2b36dea8ea410982b8caff",
+          "apres": "a1a021e9f1e4f16d41e1d7425fb23b3d8b31b059b8306840c228bbfcd2306d1c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "8dc4c129b56b7d74c03576481a83ffe5dc7ebc953109c2d45b62d7443dcdb94d",
+          "apres": "d5a7cc228e41ebe9bc273169150392bd384ca5401439c6f09b2f204664aaba6d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
+          "avant": "126923e0dae6c1be1ddd4a2732ff30f2863a2a2a23ad2e923a1362493d135443",
+          "apres": "0b51f451ce367a534abc02db6ff2f1625d62e0123adda1f2a067a35a498b3802"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
+          "avant": "c5ba2d146013ec27dd83c8ca601d0748335c6d30ebe256c2e547ed6c9ef7f1e9",
+          "apres": "437e5d601a1345f7d2f9f88c085bd49f670dfac388ebb1f36164c6499a049fb3"
+        }
+      ]
     }
   ]
 }

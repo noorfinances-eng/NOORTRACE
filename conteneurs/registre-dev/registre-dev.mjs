@@ -29,7 +29,7 @@ import { createECDH, createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 import { octetsVersHex } from "@noortrace/noyau";
-import { SignataireChaineFichier, adresseCreation, clePubliquePq } from "@noortrace/ancrage/registre";
+import { SignataireChaineFichier, adresseCreation, appelCleLieePq, clePubliquePq, lireCleLieePq, verifierAppelLiaisonPq } from "@noortrace/ancrage/registre";
 import { attendreChaine, clientRpc, rpc, soumettre, attendreRecu, aDuCode, jeuDe, seuilDe, estMembre, selecteur, motAdresse, motEntier, concatener, hexVersOctets, graineDemo } from "../demo-commun/chaine.mjs";
 
 /** Identité de l'instance de développement (CT-4 §10 : 2124 est réservé au développement). */
@@ -204,13 +204,30 @@ async function deployer(o) {
   }
   const jeuAssigne = soumises.length === 0 && (await jeuDe(client, attendues.CuratorSetRegistry, o.orgId)) === attendues.CuratorSet;
   if (!jeuAssigne) await soumettreSuivante({ assignation: o.orgId }, { to: attendues.CuratorSetRegistry, data: concatener(selecteur("setCuratorSet(bytes32,address)"), hexVersOctets(o.orgId, 32), motAdresse(attendues.CuratorSet)), gasLimit: 300000n });
+  const attendreSoumises = async () => {
+    for (const s of soumises.splice(0)) {
+      const r = await attendreRecu(client, s.hash);
+      if (s.quoi.contrat && r.adresseContrat !== attendues[s.quoi.contrat]) throw new Error(`${s.quoi.contrat} déployé à ${r.adresseContrat}, attendu ${attendues[s.quoi.contrat]}`);
+      journal(s.quoi.contrat ? "contrat_deploye" : s.quoi.assignation ? "jeu_assigne" : s.quoi.liaison ? "cle_chaine_liee" : "cle_chaine_approvisionnee", { ...s.quoi, adresse: r.adresseContrat ?? undefined, bloc: Number(BigInt(r.recu.blockNumber)) });
+    }
+  };
   // Provision de la clé de chaîne de l'enregistreur (CT-4 §8.7) : elle paie le gaz de ses ancres et du relais de la clôture.
-  if (BigInt(await rpc(client, "eth_getBalance", [o.cleChaine, "latest"])) < PROVISION_WEI) await soumettreSuivante({ provision: o.cleChaine }, { to: o.cleChaine, value: PROVISION_WEI, gasLimit: 21000n });
-  for (const s of soumises) {
-    const r = await attendreRecu(client, s.hash);
-    if (s.quoi.contrat && r.adresseContrat !== attendues[s.quoi.contrat]) throw new Error(`${s.quoi.contrat} déployé à ${r.adresseContrat}, attendu ${attendues[s.quoi.contrat]}`);
-    journal(s.quoi.contrat ? "contrat_deploye" : s.quoi.assignation ? "jeu_assigne" : "cle_chaine_approvisionnee", { ...s.quoi, adresse: r.adresseContrat ?? undefined, bloc: Number(BigInt(r.recu.blockNumber)) });
+  if (BigInt(await rpc(client, "eth_getBalance", [o.cleChaine, "latest"])) < PROVISION_WEI) {
+    // noorchain 2.1 depuis le 2026-12-28 : le nœud refuse un versement vers un compte sans clé post-quantique inscrite, et
+    // une clé de chaîne sans solde ne peut pas envoyer sa propre liaison. La trésorerie relaie donc d'abord la liaison que
+    // l'enregistreur fournit (REGISTRE_DEV_LIAISON_PQ : données d'appel de bind, signées par les deux clés de la clé de
+    // chaîne ; CT-4 EX-8.15), vérifiée hors ligne ; le versement n'est soumis qu'une fois la liaison incluse.
+    if (lireCleLieePq(await rpc(client, "eth_call", [appelCleLieePq(o.cleChaine), "latest"])) === null) {
+      if (!o.liaisonPq) throw new Error(`REGISTRE_DEV_LIAISON_PQ attendu : ${o.cleChaine} n'a pas de clé post-quantique inscrite, aucun versement ne peut partir`);
+      const v = verifierAppelLiaisonPq({ evmChainId: EVM_CHAIN_ID, adresse: o.cleChaine, data: o.liaisonPq });
+      if (!v.ok) throw new Error(`REGISTRE_DEV_LIAISON_PQ : ${v.detail}`);
+      await soumettreSuivante({ liaison: o.cleChaine }, { to: v.to, data: hexVersOctets(v.data), gasLimit: 400000n });
+      await attendreSoumises();
+      if (lireCleLieePq(await rpc(client, "eth_call", [appelCleLieePq(o.cleChaine), "latest"])) !== v.condense_cle) throw new Error(`liaison post-quantique de ${o.cleChaine} incluse mais non relue au registre`);
+    }
+    await soumettreSuivante({ provision: o.cleChaine }, { to: o.cleChaine, value: PROVISION_WEI, gasLimit: 21000n });
   }
+  await attendreSoumises();
   // Relecture : l'instance est celle que le manifeste décrit.
   if ((await jeuDe(client, attendues.CuratorSetRegistry, o.orgId)) !== attendues.CuratorSet) throw new Error("jeu de l'organisation non assigné");
   if ((await seuilDe(client, attendues.CuratorSet)) !== SEUIL) throw new Error("seuil du jeu différent de celui de la démonstration");
@@ -235,7 +252,8 @@ async function servir() {
   const hauteur = await attendreChaine(client, EVM_CHAIN_ID);
   journal("chaine_en_marche", { bft_chain_id: BFT_CHAIN_ID, evm_chain_id: EVM_CHAIN_ID, hauteur: Number(hauteur), validateurs: 4 });
   const attendues = adressesAttendues();
-  await deployer({ client, tresorerie: SignataireChaineFichier.depuisOctets(CLE_TRESORERIE), codes, attendues, orgId, cleChaine });
+  const liaisonPq = env("REGISTRE_DEV_LIAISON_PQ", "").toLowerCase() || null;
+  await deployer({ client, tresorerie: SignataireChaineFichier.depuisOctets(CLE_TRESORERIE), codes, attendues, orgId, cleChaine, liaisonPq });
   fs.writeFileSync(pret, `${JSON.stringify({ pret: true, contrats: attendues, org_id: orgId, cle_chaine: cleChaine })}\n`);
   journal("pret", { contrats: attendues, org_id: orgId });
 }
