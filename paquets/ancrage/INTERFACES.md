@@ -885,7 +885,7 @@ await composant.arreter({ attendre });
   `anchoring_stop_timeout`, `anchoring_supervision_failed`,
   `provider_qualification_withdrawn`, `period_submitted`,
   `period_close_delegated`, `registry_sent`, `registry_included`,
-  `registry_send_failed`, `registry_replaced`, `registry_capture_resumed`,
+  `registry_send_failed`, `registry_replaced`, `registry_capture_resumed`, `registry_pq_bound`, `registry_pq_bind_failed`,
   `crl_captured`, `crl_indisponible`, `ots_upgrade_refused`,
   `bitcoin_headers_written`, `bitcoin_headers_unavailable`,
   `anchoring_storage_unreadable`, `planificateur_<action>`. Aucune ne porte
@@ -988,7 +988,23 @@ de l'enregistreur). Ce que l'enregistreur fournit au composant, exactement :
   `anchoring.registry.chain_key` selon sa classe (B : AWS KMS
   `ECC_SECG_P256K1` ; C : enveloppe AWS KMS déchiffrée en mémoire ; D :
   `SignataireChaineFichier` ; étape 7, `INTERFACES.md` de l'enregistreur),
-  adresse confrontée à `chain_key.address` ; `null` sans registre ;
+  adresse confrontée à `chain_key.address` ; `null` sans registre ; son
+  membre `signatairePq` (complément du 2026-12-28, chaîne noorchain 2.1) est
+  le détenteur de la clé ML-DSA-65 de la seconde signature des transactions,
+  ou `null` : `SignatairePqKms` quand `chain_key.pq_key` désigne une clé
+  `ML_DSA_65` d'AWS KMS (classes B et C ; la clé privée ne quitte pas le
+  service, qui signe le représentant µ de FIPS 204 calculé par le démon),
+  `SignatairePqGraine` quand `chain_key.pq_seed` donne une graine (classe D,
+  hors production) ; l'`Envoyeur` le reçoit par son option `signatairePq`
+  (adresse → détenteur), lie la clé au registre natif puis enveloppe ;
+  complément du 2026-12-29 : sur une chaîne qui exige l'enveloppe, le nœud
+  refuse un versement vers un compte sans clé inscrite, donc une clé de
+  chaîne sans solde ne se lie pas elle-même : sa liaison (données de
+  `appelLiaisonPq`) est relayée par l'exploitant avant le versement, après
+  contrôle hors ligne par **`verifierAppelLiaisonPq({ evmChainId, adresse,
+  data })`** (`{ ok, to, data, cle_publique, condense_cle }` ou `{ ok:
+  false, detail }` ; longueur `TAILLE_APPEL_LIAISON_PQ`), et l'`Envoyeur`
+  trouve alors la clé déjà liée (`deja_liee`) ;
   accesseur relu à chaque envoi ; **`contexte.cleChainePour(keyId)`** et
   **`contexte.clesChaine()`** après une rotation (étape 7). **`contexte.instance`** :
   `instanceDepuisManifeste` du fichier `instance-registre.json` lu à côté du

@@ -1,0 +1,16 @@
+{
+  "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+  "to": "0x8c04c05b37b040949070af17ed167301cd398d8e",
+  "nonce": 11,
+  "type": 2,
+  "max_fee_per_gas": "1",
+  "max_priority_fee_per_gas": "1",
+  "gas_limit": "3000000",
+  "value": "327000000",
+  "raw_transaction": "0x02f86982084c0b0101832dc6c0948c04c05b37b040949070af17ed167301cd398d8e84137d9fc080c080a0cb25cf1c0214ed121079aedab3dee61201deb4840e95d5fe66678823ec08b06ea00e2ded0c90c410f37dbac1bc08040835654117349a3c27f74bc0bf651248fbf9",
+  "transaction_hash": "0x392e404a1453fe1496a4e420afc9446cda86bedfc43ff5a4126caa2ccdeb9f2d",
+  "submitted_to": [
+    "http://127.0.0.1:8645"
+  ],
+  "submitted_at": "2026-12-28T09:42:35.924Z"
+}

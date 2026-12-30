@@ -1051,7 +1051,7 @@ sonde `eth_blockNumber` à travers lui, pas `/healthz`, qui répond `ok` meneur
 arrêté (CT-4 EX-10.5 ; R8-F35). L'épinglage de ses deux images de base par
 condensé (CT-4 EX-10.1) est fait : `chain/docker/Dockerfile` porte
 `@sha256:` pour chacune ; le fichier Compose de référence désigne l'image par
-son étiquette exacte `618fcef-noortrace` (R9-F34), et la production par son
+son étiquette exacte `08f4060-noortrace` (R9-F34), et la production par son
 condensé publié (IC-6).
 
 Les pas des sections 7 et 8 s'exécutent depuis le répertoire `deploiement/` de
@@ -1601,7 +1601,7 @@ La description des images, complète :
     },
     "relais": {
       "image": "noortrace/noorcore",
-      "tag": "618fcef-noortrace",
+      "tag": "08f4060-noortrace",
       "status": "existante",
       "kind": "service",
       "source": "chain/docker/Dockerfile et chain/docker/docker-compose.yml (CT-4 §10.3) ; jamais pour une capture ni une soumission (CT-4 EX-10.5)",
@@ -1958,7 +1958,7 @@ secrets:
 ### 4.3 `deploiement/compose/production.yaml`
 
 Contenu exact (SHA-256
-`b41fdb782af59b7f19adc6169d825b5ce5796cb4e612446bf7ca9088059a879b`).
+`1f0fd7f8a2653522dcb81e110ada96b0c708bc1a1e56693404cf829a65c9529c`).
 `NOORTRACE_IP_INTERNE` DOIT être l'adresse unicast d'une interface interne de
 l'hôte, jamais `0.0.0.0` ni `::`, qui publieraient les frontaux sur toutes les
 interfaces ; IP-6 le vérifie en production (`adresse_toutes_interfaces`,
@@ -2236,7 +2236,7 @@ services:
       start_period: 10s
 
   relais:
-    image: noortrace/noorcore:618fcef-noortrace
+    image: noortrace/noorcore:08f4060-noortrace
     user: "65532:65532"
     profiles: ["relais"]
     command:
@@ -7475,7 +7475,7 @@ dépôt conservés :
 | `scripts/verify/dossier.mjs` | vérificateur de référence de CT-6 (CT-6 EX-8.1) |
 | `scripts/lib/certificat-commit.mjs`, `console.mjs`, `horodatage.mjs`, `journal.mjs`, `ots.mjs`, `registre.mjs`, `securite.mjs`, `verificateur.mjs` | bibliothèques qu'importent les deux outils, et elles seules |
 | `spec/schemas/` : `ancres-confiance-v0`, `attestation-perimetre-v0`, `dossier-v0`, `entetes-bitcoin-v0`, `evenement-v0`, `manifeste-v0`, `paquet-reviseur-v0`, `point-de-controle-v0`, `rapport-verification-v0`, `registre-v0`, `validateurs-v0` (`.schema.json`) | schémas que les deux outils lisent |
-| `node_modules/ethers/dist/ethers.js`, `node_modules/ethers/LICENSE.md`, `node_modules/ethers/package.json` | la seule bibliothèque tierce (EX-13.21) |
+| `node_modules/ethers/dist/ethers.js`, `node_modules/ethers/LICENSE.md`, `node_modules/ethers/package.json` | bibliothèque tierce (EX-13.21) ; complément du 2026-12-27 : s'y ajoutent `node_modules/@noble/post-quantum/` (`ml-dsa.js`, `utils.js`, `LICENSE`, `package.json`) et `node_modules/@noble/hashes/` (`sha3.js`, `utils.js`, `LICENSE`, `package.json`), pour ML-DSA-65 (EX-13.21) |
 
 Les tailles et les SHA-256 de ces fichiers sont dans le manifeste de chaque
 paquet complet ; `node scripts/paquet-reviseur/verifier.mjs --version` les
@@ -7483,7 +7483,7 @@ imprime pour l'outil exécuté. Paquet complet de B.5, exemple daté du
 2026-10-27 (valeurs qui changent avec le code) : 27 fichiers du vérificateur,
 1 989 648 octets.
 
-**EX-13.21** `ethers` est la seule dépendance des deux outils (importée par
+**EX-13.21** (complément du 2026-12-27 : `certificat-commit.mjs` importe aussi `@noble/post-quantum/ml-dsa.js`, pour la seconde signature, ML-DSA-65, des certificats d'un jeu de validateurs post-quantique, CT-6 EX-11.7 ; le paquet complet porte ce module et la fermeture de ses imports, soit `ml-dsa.js` et `utils.js` de `@noble/post-quantum` et `sha3.js` et `utils.js` de `@noble/hashes`, aux versions que fixe `package-lock.json` (0.8.0 et 2.5.0 le 2026-12-27), chacun avec sa licence MIT et un `package.json` engendré qui n'exporte que ces modules ; `test/paquet-reviseur.test.js` vérifie que le vérificateur joint, extrait seul, contrôle un certificat post-quantique réel.) `ethers` est la seule autre dépendance des deux outils (importée par
 `journal.mjs`, `securite.mjs`, `registre.mjs` et `certificat-commit.mjs`).
 Le paquet complet en porte le fichier `dist/ethers.js` de la distribution
 npm de la version que fixe `package-lock.json` (6.17.0 le 2026-10-27 :

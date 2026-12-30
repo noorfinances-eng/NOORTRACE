@@ -8,6 +8,7 @@
 //   <arbre>/paquets/noyau/{src,package.json,node_modules}
 //   <arbre>/node_modules/@noortrace/<nom> -> ../../paquets/<nom>
 //   <arbre>/node_modules/@noble/hashes
+//   <arbre>/node_modules/@noble/post-quantum (avec ses propres dépendances)
 //
 // Le démon lancé par `<arbre>/paquets/enregistreur/bin/noortrace` a cet arbre
 // pour répertoire d'installation (`racineInstallation`), et son empreinte de
@@ -47,6 +48,8 @@ export function arbreInstallation(dir, o = {}) {
   for (const nom of ["enregistreur", "ancrage", "noyau"]) fs.symlinkSync(`../../paquets/${nom}`, path.join(dir, "node_modules", "@noortrace", nom));
   fs.mkdirSync(path.join(dir, "node_modules", "@noble"), { recursive: true });
   fs.cpSync(path.join(RACINE, "node_modules", "@noble", "hashes"), path.join(dir, "node_modules", "@noble", "hashes"), { recursive: true, dereference: true });
+  // ML-DSA-65 du composant d'ancrage (certificats d'un jeu post-quantique) : le paquet et ses propres dépendances.
+  fs.cpSync(path.join(RACINE, "node_modules", "@noble", "post-quantum"), path.join(dir, "node_modules", "@noble", "post-quantum"), { recursive: true, dereference: true });
   fs.writeFileSync(path.join(dir, "package.json"), `${JSON.stringify({ name: "noortrace-arbre-essai", private: true, workspaces: ["paquets/*"] }, null, 2)}\n`);
   const paquet = path.join(dir, "paquets", "enregistreur");
   return { racine: dir, paquet, bin: (nom = "noortrace") => path.join(paquet, "bin", nom) };

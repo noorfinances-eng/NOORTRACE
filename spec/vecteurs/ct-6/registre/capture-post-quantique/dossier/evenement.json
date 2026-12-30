@@ -1,0 +1,64 @@
+{
+  "version": 0,
+  "seq": 2,
+  "ts": "2026-12-28T08:11:00.000Z",
+  "org_id": "0xc961b993bfef6b4920c06baf77674f6c56ecbdd97d047b67db05c74d3cfe8706",
+  "journal_id": "0x1c085ec2ae5b20dfef4c1b84694fb81a8c553e0a6e7a4fed3e5a6ada4bb9bd0e",
+  "recorder_key_id": "rec-demo-01",
+  "prev_hash": "0x8c21aa53db82d7437013b3e1427047a46c04b7e74f168ff6b47ca634e0ff90c8",
+  "delegation": {
+    "launched_by": "operateur@client-fictif.example",
+    "on_behalf_of": "service-demonstration",
+    "scope": "demonstration:lecture",
+    "run_id": "run-2026122808"
+  },
+  "code": {
+    "model": null,
+    "prompt_version": null,
+    "policy_version": "demonstration-v0",
+    "recorder": "0.1.0"
+  },
+  "intent": "Lire la fiche fictive F-2 du client de démonstration",
+  "policy": {
+    "rule": "lecture de fiche autorisee",
+    "decision": "autorise",
+    "ticket": null,
+    "redaction": null
+  },
+  "approval": null,
+  "execution": {
+    "tool": "demonstration.fiche.lire",
+    "arguments": {
+      "sha256": "0xcd175c6ed0263ac3d1eb55f4e56a2a3cc7b520b581a2bfb45edd0d313c8a3d80",
+      "length": 15,
+      "redacted": false,
+      "value": {
+        "fiche": "F-2"
+      }
+    },
+    "status": "executee",
+    "result": {
+      "sha256": "0xc8a9c5c54e512529e266d4c8ca9eb82fe8e30a4d8c6268768d97eb09d5119d40",
+      "length": 42,
+      "redacted": false,
+      "value": {
+        "fiche": "F-2",
+        "contenu": "contenu fictif"
+      }
+    },
+    "duration_ms": 13,
+    "is_error": false
+  },
+  "effects": [
+    {
+      "system": "DEMONSTRATION",
+      "action": "lecture",
+      "object": "F-2",
+      "amount": null,
+      "currency": null
+    }
+  ],
+  "context": [],
+  "hash": "0x35e7af91d21f58b648ebad17f0293f1cd8c9c20cc7c1ed6c2f389a56c9308214",
+  "sig": "0xe8404b2e2808f777e0496e0af9c6040b652e610a5f788915df6dbd9fb60962565ff5ee9d3b200078164922494ccc06c98854b7c6fdc5470be00ea7695b5b230e"
+}

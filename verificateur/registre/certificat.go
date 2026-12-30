@@ -5,6 +5,13 @@ package registre
 // de validateurs et quorum (EX-11.8), vérification d'un certificat (R-5,
 // EX-11.14).
 //
+// Jeu post-quantique. Quand chaque validateur du jeu de l'ancre porte une
+// clé ML-DSA-65, la chaîne signe sous le domaine « noor/v2/bft » : chaque
+// ligne porte deux signatures du même condensé, sig (secp256k1) et sigPq
+// (ML-DSA-65, FIPS 204, contexte « noor/v2/bft »), toutes deux exigées, et
+// le hachage du jeu lie les deux clés de chaque validateur. ML-DSA-65 vient
+// du paquet crypto/mldsa de la bibliothèque standard.
+//
 // Lecture des lignes. CT-6 EX-11.6 renvoie au décodeur du nœud, et CT-4 §9.2
 // en donne la règle : noms comparés sans la casse, dernière occurrence
 // retenue, membres inconnus ignorés, octets binaires en base64 standard. Le
@@ -16,6 +23,7 @@ package registre
 
 import (
 	"bytes"
+	"crypto/mldsa"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
@@ -36,6 +44,11 @@ const (
 	domaineBFT           = "noor/v1/bft"
 	prefixeSignature     = "noor/v1/bft-sign|"
 	prefixeValset        = "noor/v1/valsethash|"
+	domaineBFTv2         = "noor/v2/bft"
+	prefixeSignatureV2   = "noor/v2/bft-sign|"
+	prefixeValsetV2      = "noor/v2/valsethash|"
+	contextePQ           = "noor/v2/bft"
+	longueurSignaturePQ  = 3309
 	typeProposition      = "CONS_PROPOSAL"
 	typePrecommit        = "CONS_PRECOMMIT"
 	typeVotePrecommit    = 2
@@ -56,6 +69,7 @@ type enveloppe struct {
 	BodyHash    []byte          `json:"bodyHash"`
 	Body        json.RawMessage `json:"body"`
 	Sig         []byte          `json:"sig"`
+	SigPQ       []byte          `json:"sigPq,omitempty"`
 }
 
 // corpsProposition : les membres du corps d'une proposition que R-5 compare
@@ -226,11 +240,16 @@ func lp(b []byte, s string) []byte {
 }
 
 // condenseSigne rend le condensé de EX-11.7 d'une enveloppe dont les
-// hachages ont 32 octets.
+// hachages ont 32 octets ; le préfixe suit le domaine de l'enveloppe, que
+// verifierLigne a déjà comparé à celui du jeu.
 func condenseSigne(e *enveloppe) [32]byte {
 	var b []byte
-	b = append(b, prefixeSignature...)
-	b = lp(b, domaineBFT)
+	if e.Domain == domaineBFTv2 {
+		b = append(b, prefixeSignatureV2...)
+	} else {
+		b = append(b, prefixeSignature...)
+	}
+	b = lp(b, e.Domain)
 	b = lp(b, e.ChainID)
 	b = lp(b, e.Type)
 	b = lp(b, e.ValidatorID)
@@ -288,16 +307,25 @@ func cleNonCompressee(b []byte) ([]byte, bool) {
 }
 
 // hachageJeu rend le hachage d'un jeu de validateurs (EX-11.8) : clés telles
-// que déclarées, identifiants dans l'ordre croissant de leurs octets.
+// que déclarées, identifiants dans l'ordre croissant de leurs octets ; pour
+// un jeu post-quantique, autre préfixe et clé ML-DSA-65 après chaque clé.
 func hachageJeu(jeu *ancres.JeuValidateurs) [32]byte {
 	vs := append([]ancres.Validateur{}, jeu.Validateurs...)
 	sort.SliceStable(vs, func(i, j int) bool { return vs[i].ID < vs[j].ID })
+	pq := jeu.PostQuantique()
 	b := []byte(prefixeValset)
+	if pq {
+		b = []byte(prefixeValsetV2)
+	}
 	for _, v := range vs {
 		b = append(b, v.ID...)
 		b = append(b, 0)
 		b = append(b, v.Cle...)
 		b = append(b, 0)
+		if pq {
+			b = append(b, v.ClePQ...)
+			b = append(b, 0)
+		}
 	}
 	return sha256.Sum256(b)
 }
@@ -331,7 +359,7 @@ type ligneCertificat struct {
 
 // verifierLigne applique EX-11.14 à une ligne d'un certificat, contre le jeu
 // de l'ancre retenu par R-2.
-func verifierLigne(ligne string, attendu string, c *certificat, cles map[string][]byte) ligneCertificat {
+func verifierLigne(ligne string, attendu string, c *certificat, cles map[string][]byte, clesPQ map[string][]byte) ligneCertificat {
 	var r ligneCertificat
 	env, canon, err := lireLigne(ligne)
 	if err != nil {
@@ -343,9 +371,13 @@ func verifierLigne(ligne string, attendu string, c *certificat, cles map[string]
 		r.defaut, r.defautEn = fr, en
 		return r
 	}
+	domaine := domaineBFT
+	if clesPQ != nil {
+		domaine = domaineBFTv2
+	}
 	switch {
-	case env.Domain != domaineBFT:
-		return ko("domaine « "+env.Domain+" » différent de noor/v1/bft", "domain “"+env.Domain+"” differs from noor/v1/bft")
+	case env.Domain != domaine:
+		return ko("domaine « "+env.Domain+" » différent de "+domaine, "domain “"+env.Domain+"” differs from "+domaine)
 	case env.Type != attendu:
 		return ko("type « "+env.Type+" » au lieu de "+attendu, "type “"+env.Type+"” instead of "+attendu)
 	case env.ChainID != c.chainID:
@@ -411,14 +443,38 @@ func verifierLigne(ligne string, attendu string, c *certificat, cles map[string]
 	if !ok {
 		return ko("validateur « "+env.ValidatorID+" » absent du jeu de l'ancre", "validator “"+env.ValidatorID+"” not in the anchor set")
 	}
-	rec, err := recouvrer(condenseSigne(&env), env.Sig)
+	condense := condenseSigne(&env)
+	rec, err := recouvrer(condense, env.Sig)
 	if err != nil {
 		return ko("signature refusée ("+err.Error()+")", "signature refused ("+err.Error()+")")
 	}
 	if !bytes.Equal(rec, cle) {
 		return ko("signature d'une autre clé que celle de "+env.ValidatorID, "signature by another key than that of "+env.ValidatorID)
 	}
+	if clesPQ == nil {
+		if len(env.SigPQ) != 0 {
+			return ko("signature post-quantique inattendue sur une ligne du domaine noor/v1/bft", "unexpected post-quantum signature on a noor/v1/bft line")
+		}
+		return r
+	}
+	// Jeu post-quantique : la seconde signature, ML-DSA-65, du même condensé.
+	if len(env.SigPQ) != longueurSignaturePQ {
+		return ko(fmt.Sprintf("signature post-quantique de %d octets au lieu de 3309", len(env.SigPQ)), fmt.Sprintf("post-quantum signature of %d bytes instead of 3309", len(env.SigPQ)))
+	}
+	if !verifierPQ(condense, env.SigPQ, clesPQ[env.ValidatorID]) {
+		return ko("signature post-quantique (ML-DSA-65) d'une autre clé que celle de "+env.ValidatorID, "post-quantum signature (ML-DSA-65) by another key than that of "+env.ValidatorID)
+	}
 	return r
+}
+
+// verifierPQ vérifie une signature ML-DSA-65 d'un condensé de 32 octets sous
+// le contexte « noor/v2/bft » contre une clé publique de 1952 octets.
+func verifierPQ(condense [32]byte, sig []byte, cle []byte) bool {
+	pk, err := mldsa.NewPublicKey(mldsa.MLDSA65(), cle)
+	if err != nil {
+		return false
+	}
+	return mldsa.Verify(pk, condense[:], sig, &mldsa.Options{Context: contextePQ}) == nil
 }
 
 // resultatR5 : R-5 pour un certificat.
@@ -434,9 +490,16 @@ type resultatR5 struct {
 func verifierCertificat(c *certificat, jeu *ancres.JeuValidateurs) resultatR5 {
 	var r resultatR5
 	cles := map[string][]byte{}
+	var clesPQ map[string][]byte
+	if jeu.PostQuantique() {
+		clesPQ = map[string][]byte{}
+	}
 	for _, v := range jeu.Validateurs {
 		if u, ok := cleNonCompressee(v.Cle); ok {
 			cles[v.ID] = u
+		}
+		if clesPQ != nil {
+			clesPQ[v.ID] = v.ClePQ
 		}
 	}
 	var defauts, defautsEn []string
@@ -448,7 +511,7 @@ func verifierCertificat(c *certificat, jeu *ancres.JeuValidateurs) resultatR5 {
 		if i == 0 {
 			attendu, nom, nomEn = typeProposition, "proposition", "proposal"
 		}
-		lc := verifierLigne(l, attendu, c, cles)
+		lc := verifierLigne(l, attendu, c, cles, clesPQ)
 		lc.indice = i
 		if lc.defaut == "" && !lc.canonique {
 			r.nonCanonique = append(r.nonCanonique, lc)

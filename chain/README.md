@@ -21,11 +21,11 @@ pour le développement des contrats et de l'enregistreur ; rien ici n'est destin
 | Élément | Valeur |
 |---|---|
 | Dépôt | `https://github.com/noorfinances-eng/noorchain-core` |
-| Correctif | `0001-noor_getCommitCertificate.patch`, fourni hors dépôt public et déposé dans `chain/patches/` (voir son LISEZMOI), appliqué sur le commit `618fcef8805ef5b4cb9291a3dd97be710e489297` à la construction ; il ajoute la méthode JSON-RPC `noor_getCommitCertificate` (voir plus bas). Le dépôt noorchain-core n'est pas modifié. Son SHA-256 est inscrit dans le fichier suivi `chain/patches/EMPREINTES` et vérifié par `chain/scripts/verifier-correctifs.sh` avant toute application (CT-4 EX-10.1 d) |
-| Binaire | `chain/runtime/bin/noorcore`, construit le 21 octobre 2026 depuis le commit épinglé plus le correctif : `bash chain/scripts/build-noorcore.sh --force` (Go 1.26.9) |
+| Correctif | `0001-noor_getCommitCertificate.patch`, fourni hors dépôt public et déposé dans `chain/patches/` (voir son LISEZMOI), appliqué sur le commit `08f4060d8041d87e501bb9b46760997d8662e05f` (noorchain 2.1, consensus à double signature secp256k1 et ML-DSA-65) à la construction ; il ajoute la méthode JSON-RPC `noor_getCommitCertificate` (voir plus bas). Le dépôt noorchain-core n'est pas modifié. Son SHA-256 est inscrit dans le fichier suivi `chain/patches/EMPREINTES` et vérifié par `chain/scripts/verifier-correctifs.sh` avant toute application (CT-4 EX-10.1 d) |
+| Binaire | `chain/runtime/bin/noorcore`, construit depuis le commit épinglé plus le correctif : `bash chain/scripts/build-noorcore.sh --force` (Go 1.26.12) ; jusqu'au 27 décembre 2026 le commit épinglé était `618fcef8805ef5b4cb9291a3dd97be710e489297` (Go 1.26.9), celui des captures d'octobre |
 | Binaire précédent | `chain/runtime/bin/noorcore.618fcef` : le binaire construit depuis le commit `618fcef` seul, sans la méthode, conservé pour retour arrière |
 
-Le script `chain/scripts/build-noorcore.sh` clone le commit `618fcef` de noorchain-core,
+Le script `chain/scripts/build-noorcore.sh` clone le commit `08f4060` de noorchain-core,
 vérifie les correctifs de `chain/patches/` contre `chain/patches/EMPREINTES` (empreinte
 de chaque correctif attendu, aucun correctif absent ni fichier non listé ; sans aucun
 correctif, seulement avec `NOORTRACE_SANS_CORRECTIF=1`), les applique avec `git apply`,
@@ -49,10 +49,10 @@ pour le nôtre.
 ## Prérequis
 
 - Linux, `bash` ≥ 4.4, `curl`, `git`.
-- `node` ≥ 18 : la génération des clés de validateur utilise uniquement le module
-  `crypto` intégré (`createECDH("secp256k1")`), aucun paquet.
-- `go` 1.26.9 : nécessaire seulement pour **reconstruire** le binaire. Le `go.mod`
-  de noorchain-core impose `go 1.26.9` ; `build-noorcore.sh` force
+- Les clés de validateur (secp256k1 et ML-DSA-65) sont générées par le binaire
+  lui-même (`noorcore keygen`), au premier `start` ; aucun paquet.
+- `go` 1.26.12 : nécessaire seulement pour **reconstruire** le binaire. Le `go.mod`
+  de noorchain-core impose `go 1.26.12` ; `build-noorcore.sh` force
   `GOTOOLCHAIN=local` : aucune chaîne de compilation n'est téléchargée, une autre
   version de Go fait échouer la construction au lieu de changer de Go en silence.
 - Ports de boucle locale libres (tableau plus bas).
@@ -107,11 +107,11 @@ ne changent que le routage RPC, pas le consensus.
 
 ```
 chain/runtime/
-  bin/noorcore          binaire construit depuis 618fcef plus le correctif déposé dans chain/patches (voir « Source de noorcore »)
+  bin/noorcore          binaire construit depuis 08f4060 plus le correctif déposé dans chain/patches (voir « Source de noorcore »)
   bin/noorcore.618fcef  binaire précédent, construit depuis le commit 618fcef seul
   src/noorchain-core/   clone à profondeur 1 (seulement si build-noorcore.sh a cloné)
-  keys/node{1..4}.key   clés privées secp256k1 des validateurs (mode 0600)
-  validators.json       { "validators": [ { "id": "v1", "pubKeyHex": "0x04…" }, … ] }
+  keys/node{1..4}.key   clés privées secp256k1 des validateurs (mode 0600) ; node{1..4}.pq.key : graines ML-DSA-65
+  validators.json       { "validators": [ { "id": "v1", "pubKeyHex": "0x04…", "pqPubKeyHex": "0x…" }, … ] }
   data/node{1..4}/      base LevelDB et état EVM de chaque nœud
   logs/node{1..4}.log   journaux (ajoutés à chaque démarrage, séparés par une ligne « === dev-net: démarrage … »)
   pids/node{1..4}.pid   pid de chaque nœud

@@ -25,6 +25,10 @@ export {
   construireTransaction, signerTransaction, serialiserTransaction, chargeASignerDe, lireTransaction, verifierRG15,
   fraisRemplacement, adresseCreation, ErreurTransaction, LIMITE_GAZ_MAX, FRAIS_NOMINAUX,
 } from "./transaction.mjs";
+export {
+  TYPE_ENVELOPPE_PQ, CONTEXTE_ENVELOPPE_PQ, DOMAINE_LIAISON_PQ, REGISTRE_PQ, TAILLE_GRAINE_PQ,
+  clePubliquePq, signerEnveloppePq, envelopperTransactionPq, lireEnveloppePq, transactionsInterieuresPq, verifierEnveloppePq, condenseLiaisonPq, appelLiaisonPq, appelCleLieePq, lireCleLieePq, condenseClePq, etatLiaisonPq, sourceGrainesPq, representantMuPq, verifierSignaturePq, SignatairePq, SignatairePqGraine, versSignatairePq, envelopperTransactionAvecPq, verifierAppelLiaisonPq, TAILLE_APPEL_LIAISON_PQ,
+} from "./enveloppe-pq.mjs";
 
 export {
   rlp, rlpOctets, rlpListe, rlpEntier, decoderRlp, entierRlp, ErreurRlp, decoderBase64Noeud, encoderBase64,
@@ -37,7 +41,7 @@ export {
 } from "./trie.mjs";
 
 export {
-  DOMAINE_BFT, BORNES_CERTIFICAT, lireJeu, hachageJeu, hachageJeuHex, quorum, lireJeux, jeuPourHauteur, membresObjetJson, lireLigne,
+  DOMAINE_BFT, DOMAINE_BFT_V2, TAILLE_CLE_PQ, TAILLE_SIGNATURE_PQ, verifierSignaturePQ, BORNES_CERTIFICAT, lireJeu, hachageJeu, hachageJeuHex, quorum, lireJeux, jeuPourHauteur, membresObjetJson, lireLigne,
   condenseEnveloppe, verifierEnveloppe, lireCertificat, verifierCertificat, classerErreurCertificat,
 } from "./certificat.mjs";
 

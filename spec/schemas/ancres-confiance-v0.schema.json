@@ -139,7 +139,8 @@
       "required": [ "id", "pubKeyHex" ],
       "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "pubKeyHex": { "type": "string", "pattern": "^0x([0-9a-f]{66}|[0-9a-f]{128}|[0-9a-f]{130})$", "description": "Clé publique secp256k1 telle que le réseau la configure (65, 64 ou 33 octets) ; le hachage du jeu porte sur ces octets." }
+        "pubKeyHex": { "type": "string", "pattern": "^0x([0-9a-f]{66}|[0-9a-f]{128}|[0-9a-f]{130})$", "description": "Clé publique secp256k1 telle que le réseau la configure (65, 64 ou 33 octets) ; le hachage du jeu porte sur ces octets." },
+        "pqPubKeyHex": { "type": "string", "pattern": "^0x[0-9a-f]*$", "minLength": 3906, "maxLength": 3906, "description": "Clé publique ML-DSA-65 (FIPS 204, 1952 octets) du validateur d'un jeu post-quantique ; présente pour tous les validateurs du jeu ou pour aucun ; le hachage du jeu la couvre (CT-6 EX-11.8)." }
       }
     },
     "jeu_validateurs": {

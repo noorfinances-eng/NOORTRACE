@@ -17,7 +17,7 @@
 //
 // Ce que ce script ajoute :
 //   - avant de construire `registre-dev`, il vérifie que l'image locale du
-//     nœud (`noortrace/noorcore:618fcef-noortrace`, au condensé que nomme le
+//     nœud (`noortrace/noorcore:08f4060-noortrace`, au condensé que nomme le
 //     fichier de construction) et les cinq fichiers de `hh-artifacts/` sont
 //     là ; sinon il le dit et rend 1 sans rien construire de cette image ;
 //   - avec --double, la seconde construction part d'une copie du contexte à

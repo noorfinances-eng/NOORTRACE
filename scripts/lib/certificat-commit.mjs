@@ -46,11 +46,22 @@
 // le détail du contrôle (remarques), sans invalider le certificat. Les vecteurs
 // de référence de ce contrat viennent de core/consensus/signing_vectors_test.go.
 //
-// Ce module ne dépend que de node:crypto et d'ethers (SigningKey) ; il ne
-// touche ni au réseau ni au système de fichiers.
+// Jeu post-quantique (docs/POST_QUANTUM_2.1.md de la chaîne, core/consensus/pq.go) :
+// quand TOUS les validateurs du jeu portent une clé ML-DSA-65 (pqPubKeyHex,
+// 1952 octets), la chaîne signe sous le domaine « noor/v2/bft ». Chaque
+// enveloppe porte alors DEUX signatures du même condensé de 32 octets : sig
+// (secp256k1, comme avant) et sigPq (ML-DSA-65, FIPS 204, 3309 octets, contexte
+// « noor/v2/bft »), et les deux doivent être valides. Le hachage du jeu lie les
+// deux clés de chaque validateur sous le préfixe « noor/v2/valsethash| ». Un
+// jeu mixte est refusé ; une enveloppe du domaine 1 qui porte un sigPq aussi.
+//
+// Ce module ne dépend que de node:crypto, d'ethers (SigningKey) et de
+// @noble/post-quantum (ML-DSA-65) ; il ne touche ni au réseau ni au système de
+// fichiers.
 
 import { createHash } from "node:crypto";
 import { SigningKey } from "ethers";
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
 
 // ---------------------------------------------------------------------------
 // Constantes du protocole (core/consensus/signing.go, wire.go, types.go)
@@ -62,6 +73,16 @@ export const DOMAINE_SIGNATURE = "noor/v1/bft";
 export const PREFIXE_DIGEST = "noor/v1/bft-sign|";
 /** Préfixe du hachage du jeu de validateurs (ValidatorSetHash). */
 export const PREFIXE_HACHAGE_JEU = "noor/v1/valsethash|";
+/** Domaine, préfixes et contexte du jeu post-quantique (SignDomainV2, SignDigestPrefixV2, pqContext). */
+export const DOMAINE_SIGNATURE_V2 = "noor/v2/bft";
+export const PREFIXE_DIGEST_V2 = "noor/v2/bft-sign|";
+export const PREFIXE_HACHAGE_JEU_V2 = "noor/v2/valsethash|";
+export const CONTEXTE_PQ = "noor/v2/bft";
+/** ML-DSA-65 (FIPS 204) : tailles de la clé publique, de la signature et de la graine privée. */
+export const SCHEMA_PQ = "ML-DSA-65";
+export const TAILLE_CLE_PQ = 1952;
+export const TAILLE_SIGNATURE_PQ = 3309;
+export const TAILLE_GRAINE_PQ = 32;
 /** Types de message des enveloppes (WireProposal, WirePrevote, WirePrecommit). */
 export const TYPE_PROPOSITION = "CONS_PROPOSAL";
 export const TYPE_PREVOTE = "CONS_PREVOTE";
@@ -184,12 +205,13 @@ function egauxOctets(a, b) {
 /**
  * Digest signé d'une enveloppe (SigningDigest). Les chaînes sont prises en
  * UTF-8 ; valsetHash et bodyHash font 32 octets ; blockHash absent vaut 32
- * octets nuls. Rend 0x… (32 octets).
+ * octets nuls. Le préfixe suit le domaine : « noor/v2/bft-sign| » pour le
+ * domaine 2, « noor/v1/bft-sign| » pour tout autre. Rend 0x… (32 octets).
  */
 export function digestEnveloppe({ domain, chainId, type, validatorId, valsetHash, height, round, blockHash, bodyHash }) {
   return hex(
     sha256(
-      utf8(PREFIXE_DIGEST),
+      utf8(domain === DOMAINE_SIGNATURE_V2 ? PREFIXE_DIGEST_V2 : PREFIXE_DIGEST), // digestPrefixFor
       lp(utf8(domain ?? "")),
       lp(utf8(chainId ?? "")),
       lp(utf8(type ?? "")),
@@ -228,9 +250,10 @@ function chaineGo(valeur, nom) {
 }
 
 /**
- * Entrées d'un jeu sous une forme commune [{id, pubKey (Buffer brut)}], sans
- * validation, lues comme LoadValidatorSetFile lit validators.json : membres
- * « validators », « id », « pubKeyHex » reconnus sans tenir compte de la casse,
+ * Entrées d'un jeu sous une forme commune [{id, pubKey, pubKeyPQ (Buffers
+ * bruts, pubKeyPQ vide sans clé post-quantique)}], sans validation, lues comme
+ * LoadValidatorSetFile lit validators.json : membres « validators », « id »,
+ * « pubKeyHex », « pqPubKeyHex » reconnus sans tenir compte de la casse,
  * identifiant et clé nettoyés par strings.TrimSpace, préfixe « 0x » (minuscule
  * seulement) retiré, hexadécimal strict. Le synonyme « validateurs » et une
  * clé déjà en octets (pubKey) sont des commodités de ce module.
@@ -255,26 +278,41 @@ function entreesJeu(source) {
       if (pkh.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(pkh)) throw new Error(`validator[${i}] pubKeyHex : hexadécimal invalide`);
       pubKey = Buffer.from(pkh, "hex");
     }
-    return { id, pubKey };
+    let pubKeyPQ;
+    if (v.pubKeyPQ instanceof Uint8Array) pubKeyPQ = Buffer.from(v.pubKeyPQ);
+    else {
+      let pq = trimSpaceGo(chaineGo(proprieteGo(v, "pqPubKeyHex"), `validator[${i}] pqPubKeyHex`));
+      if (pq.startsWith("0x")) pq = pq.slice(2);
+      if (pq.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(pq)) throw new Error(`validator[${i}] pqPubKeyHex : hexadécimal invalide`);
+      pubKeyPQ = Buffer.from(pq, "hex");
+    }
+    return { id, pubKey, pubKeyPQ };
   });
 }
 
 /**
  * Hachage du jeu de validateurs (ValidatorSetHash) : identifiants triés à la
  * Go, chacun suivi d'un octet nul, puis la clé publique BRUTE telle que
- * déclarée (sans normalisation) suivie d'un octet nul. Accepte un tableau
+ * déclarée (sans normalisation) suivie d'un octet nul ; pour un jeu
+ * post-quantique, préfixe « noor/v2/valsethash| » et, après chaque clé, la clé
+ * ML-DSA-65 suivie d'un octet nul. Accepte un tableau
  * [{id, pubKeyHex}], un objet {validators:[…]} (le fichier validators.json)
  * ou le résultat de chargerJeuValidateurs. Rend 0x… (32 octets).
  */
 export function hachageJeuValidateurs(source) {
   const entrees = entreesJeu(source?.validateurs ?? source);
   const parId = new Map();
-  for (const e of entrees) parId.set(e.id, e.pubKey); // comme la map Go : la dernière clé d'un id gagne
+  for (const e of entrees) parId.set(e.id, e); // comme la map Go : la dernière entrée d'un id gagne
+  // PostQuantum() : jeu non vide dont CHAQUE entrée (doublons compris) porte une clé post-quantique.
+  const pq = entrees.length > 0 && entrees.every((e) => e.pubKeyPQ.length > 0);
   // Comme les clés d'une map Go : chaque identifiant une seule fois, trié (EX-11.8 ; un identifiant répété
   // n'est pas haché deux fois, CT-6 EX-11.12).
   const ids = [...parId.keys()].sort(comparerIdsGo);
-  const parties = [utf8(PREFIXE_HACHAGE_JEU)];
-  for (const id of ids) parties.push(utf8(id), Buffer.from([0]), parId.get(id), Buffer.from([0]));
+  const parties = [utf8(pq ? PREFIXE_HACHAGE_JEU_V2 : PREFIXE_HACHAGE_JEU)];
+  for (const id of ids) {
+    parties.push(utf8(id), Buffer.from([0]), parId.get(id).pubKey, Buffer.from([0]));
+    if (pq) parties.push(parId.get(id).pubKeyPQ, Buffer.from([0]));
+  }
   return hex(sha256(...parties));
 }
 
@@ -342,12 +380,25 @@ export function normaliserClePublique(pub) {
 }
 
 /**
+ * Vérifie une signature ML-DSA-65 (FIPS 204) d'un condensé de 32 octets sous
+ * le contexte « noor/v2/bft » (PQVerify). Rend faux pour toute entrée que la
+ * bibliothèque refuse, sans jamais lever.
+ */
+export function verifierSignaturePQ(digest, signature, clePublique) {
+  try {
+    return ml_dsa65.verify(octets(signature, "signature post-quantique"), octetsFixes(digest, 32, "digest"), octets(clePublique, "clé post-quantique"), { context: utf8(CONTEXTE_PQ) }) === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Charge un jeu de validateurs comme LoadValidatorSetFile : identifiants et
  * clés nettoyés, hexadécimal strict, jeu non vide, identifiants non vides et
  * uniques, clé non vide et exploitable pour chacun, aucune clé partagée (après
  * normalisation), tri par identifiant. Accepte le contenu de validators.json
- * (objet, tableau ou texte JSON). Rend {validateurs:[{id, pubKey, cle}],
- * taille, quorum, hachage} où cle est la forme 0x04… et pubKey les octets bruts.
+ * (objet, tableau ou texte JSON). Rend {validateurs:[{id, pubKey, pubKeyPQ, cle}],
+ * taille, quorum, postQuantique, hachage} où cle est la forme 0x04… et pubKey les octets bruts.
  */
 export function chargerJeuValidateurs(source) {
   const entrees = entreesJeu(source);
@@ -368,10 +419,22 @@ export function chargerJeuValidateurs(source) {
     }
     if (cles.has(cle)) throw new Error(`validateurs ${cles.get(cle)} et ${e.id} : même clé publique`);
     cles.set(cle, e.id);
-    validateurs.push({ id: e.id, pubKey: e.pubKey, cle });
+    validateurs.push({ id: e.id, pubKey: e.pubKey, pubKeyPQ: e.pubKeyPQ, cle });
   }
+  // Clés post-quantiques (ValidateForProduction) : 1952 octets, aucune partagée, toutes ou aucune.
+  let avecPQ = 0;
+  const clesPQ = new Map();
+  for (const v of validateurs) {
+    if (v.pubKeyPQ.length === 0) continue;
+    avecPQ++;
+    if (v.pubKeyPQ.length !== TAILLE_CLE_PQ) throw new Error(`validateur ${v.id} : clé post-quantique de ${v.pubKeyPQ.length} octets au lieu de ${TAILLE_CLE_PQ} (${SCHEMA_PQ})`);
+    const k = v.pubKeyPQ.toString("hex");
+    if (clesPQ.has(k)) throw new Error(`validateurs ${clesPQ.get(k)} et ${v.id} : même clé post-quantique`);
+    clesPQ.set(k, v.id);
+  }
+  if (avecPQ !== 0 && avecPQ !== validateurs.length) throw new Error(`jeu mixte : ${avecPQ} validateur(s) avec une clé post-quantique et ${validateurs.length - avecPQ} sans ; toutes ou aucune`);
   validateurs.sort((a, b) => comparerIdsGo(a.id, b.id));
-  return { validateurs, taille: validateurs.length, quorum: quorum(validateurs.length), hachage: hachageJeuValidateurs(validateurs) };
+  return { validateurs, taille: validateurs.length, quorum: quorum(validateurs.length), postQuantique: avecPQ !== 0, hachage: hachageJeuValidateurs(validateurs) };
 }
 
 // ---------------------------------------------------------------------------
@@ -589,7 +652,7 @@ function noterGraphies(m, noms, remarques) {
   }
 }
 
-const MEMBRES_ENVELOPPE = ["domain", "chainId", "type", "validatorId", "valsetHash", "height", "round", "blockHash", "bodyHash", "body", "sig"];
+const MEMBRES_ENVELOPPE = ["domain", "chainId", "type", "validatorId", "valsetHash", "height", "round", "blockHash", "bodyHash", "body", "sig", "sigPq"];
 
 /**
  * Analyse une ligne brute d'enveloppe signée (SignedEnvelope en JSON) sans
@@ -616,6 +679,7 @@ export function analyserEnveloppe(ligne) {
     bodyHash: base64Brut(brut("bodyHash"), "bodyHash", remarques),
     corpsBrut: brut("body"),
     sig: base64Brut(brut("sig"), "sig", remarques),
+    sigPq: base64Brut(brut("sigPq"), "sigPq", remarques, false) ?? Buffer.alloc(0),
     remarques,
   };
   if (env.corpsBrut === undefined) throw new Error("body : absent");
@@ -712,7 +776,8 @@ export function verifierLigne(ligne, att) {
     return echec(`enveloppe illisible : ${err.message}`);
   }
   const qui = env.validatorId;
-  if (env.domain !== DOMAINE_SIGNATURE) return echec(`domaine « ${env.domain} » au lieu de « ${DOMAINE_SIGNATURE} »`, qui);
+  const domaineAttendu = att.jeu.postQuantique ? DOMAINE_SIGNATURE_V2 : DOMAINE_SIGNATURE;
+  if (env.domain !== domaineAttendu) return echec(`domaine « ${env.domain} » au lieu de « ${domaineAttendu} »`, qui);
   if (env.chainId !== att.chainId) return echec(`chainId « ${env.chainId} » au lieu de « ${att.chainId} »`, qui);
   if (env.type !== att.type) return echec(`type « ${env.type} » au lieu de « ${att.type} »`, qui);
   if (env.valsetHash.length !== 32) return echec(`valsetHash de ${env.valsetHash.length} octets`, qui);
@@ -802,7 +867,17 @@ export function verifierLigne(ligne, att) {
     return echec(`recouvrement de la clé impossible : ${err.message}`, qui);
   }
   if (cle !== validateur.cle) return echec(`la signature recouvre ${cle}, pas la clé de « ${qui} » (${validateur.cle})`, qui);
-  const detail = `signé par « ${qui} » (${cle.slice(0, 14)}…), digest ${digest}${remarques.length ? ` ; forme non canonique acceptée comme par le nœud : ${remarques.join(", ")}` : ""}`;
+  let pq = "";
+  if (env.domain === DOMAINE_SIGNATURE_V2) {
+    // PQPubKeyFromValidator puis PQVerify : longueurs d'abord, signature ML-DSA-65 du même condensé ensuite.
+    if (validateur.pubKeyPQ.length !== TAILLE_CLE_PQ) return echec(`« ${qui} » : clé post-quantique de ${validateur.pubKeyPQ.length} octets au lieu de ${TAILLE_CLE_PQ}`, qui);
+    if (env.sigPq.length !== TAILLE_SIGNATURE_PQ) return echec(`signature post-quantique de ${env.sigPq.length} octets au lieu de ${TAILLE_SIGNATURE_PQ}`, qui);
+    if (!verifierSignaturePQ(digest, env.sigPq, validateur.pubKeyPQ)) return echec(`la signature post-quantique (${SCHEMA_PQ}) ne correspond pas à la clé post-quantique de « ${qui} »`, qui);
+    pq = ` et ${SCHEMA_PQ}`;
+  } else if (env.sigPq.length !== 0) {
+    return echec("signature post-quantique inattendue sur une enveloppe du domaine 1", qui);
+  }
+  const detail = `signé par « ${qui} » (${cle.slice(0, 14)}…${pq}), digest ${digest}${remarques.length ? ` ; forme non canonique acceptée comme par le nœud : ${remarques.join(", ")}` : ""}`;
   return { ok: true, detail, validatorId: qui, cle, remarques };
 }
 
@@ -1077,17 +1152,20 @@ export function signerDigest(digest, clePrivee) {
  * EncodeSignedEnvelope(signEnvelope(…)) : ordre des champs du Go, []byte en
  * base64, blockHash omis s'il est nul, corps inséré tel quel.
  * `env` : {type, chainId, valsetHash, validatorId, height, round, blockHash, body}.
+ * Avec `grainePQ` (graine ML-DSA-65 de 32 octets), l'enveloppe est celle d'un
+ * jeu post-quantique : domaine « noor/v2/bft » et membre sigPq après sig.
  */
-export function signerEnveloppe(env, clePrivee) {
+export function signerEnveloppe(env, clePrivee, grainePQ) {
+  const domaine = grainePQ === undefined || grainePQ === null ? DOMAINE_SIGNATURE : DOMAINE_SIGNATURE_V2;
   const valsetHash = octetsFixes(env.valsetHash, 32, "valsetHash");
   const blockHash = hachage32(env.blockHash, "blockHash");
   const blocNul = blockHash.every((o) => o === 0);
   const corps = typeof env.body === "string" ? env.body : JSON.stringify(env.body);
   const bodyHash = sha256(utf8(corps));
-  const digest = digestEnveloppe({ domain: DOMAINE_SIGNATURE, chainId: env.chainId, type: env.type, validatorId: env.validatorId, valsetHash, height: env.height, round: env.round, blockHash, bodyHash });
+  const digest = digestEnveloppe({ domain: domaine, chainId: env.chainId, type: env.type, validatorId: env.validatorId, valsetHash, height: env.height, round: env.round, blockHash, bodyHash });
   const sig = signerDigest(digest, clePrivee);
   const parties = [
-    `"domain":${chaineJSONGo(DOMAINE_SIGNATURE)}`,
+    `"domain":${chaineJSONGo(domaine)}`,
     `"chainId":${chaineJSONGo(env.chainId)}`,
     `"type":${chaineJSONGo(env.type)}`,
     `"validatorId":${chaineJSONGo(env.validatorId)}`,
@@ -1097,22 +1175,39 @@ export function signerEnveloppe(env, clePrivee) {
   ];
   if (!blocNul) parties.push(`"blockHash":${chaineJSONGo(blockHash.toString("base64"))}`);
   parties.push(`"bodyHash":${chaineJSONGo(bodyHash.toString("base64"))}`, `"body":${corps}`, `"sig":${chaineJSONGo(sig.toString("base64"))}`);
+  if (domaine === DOMAINE_SIGNATURE_V2) parties.push(`"sigPq":${chaineJSONGo(signerDigestPQ(digest, grainePQ).toString("base64"))}`);
   return `{${parties.join(",")}}`;
 }
 
 /** Ligne d'un vote signé (SignVoteEnvelope) : le type d'enveloppe découle de vote.type. */
-export function signerVote(vote, { chainId, valsetHash, validatorId }, clePrivee) {
+export function signerVote(vote, { chainId, valsetHash, validatorId }, clePrivee, grainePQ) {
   const type = vote.type === VOTE_PRECOMMIT ? TYPE_PRECOMMIT : vote.type === VOTE_PREVOTE ? TYPE_PREVOTE : null;
   if (!type) throw new Error(`type de vote inconnu : ${vote.type}`);
-  return signerEnveloppe({ type, chainId, valsetHash, validatorId, height: vote.height, round: vote.round, blockHash: vote.blockHash, body: encoderVote(vote) }, clePrivee);
+  return signerEnveloppe({ type, chainId, valsetHash, validatorId, height: vote.height, round: vote.round, blockHash: vote.blockHash, body: encoderVote(vote) }, clePrivee, grainePQ);
 }
 
 /** Ligne d'une proposition signée (SignProposalEnvelope). */
-export function signerProposition(proposition, { chainId, valsetHash, validatorId }, clePrivee) {
+export function signerProposition(proposition, { chainId, valsetHash, validatorId }, clePrivee, grainePQ) {
   return signerEnveloppe(
     { type: TYPE_PROPOSITION, chainId, valsetHash, validatorId, height: proposition.height, round: proposition.round, blockHash: proposition.blockHash, body: encoderProposition(proposition) },
     clePrivee,
+    grainePQ,
   );
+}
+
+/** Paire ML-DSA-65 d'une graine de 32 octets (PQKeyFromSeed). */
+function pairePQ(graine) {
+  return ml_dsa65.keygen(octetsFixes(graine, TAILLE_GRAINE_PQ, "graine post-quantique"));
+}
+
+/** Signature ML-DSA-65 déterministe (3309 octets) d'un condensé de 32 octets sous le contexte « noor/v2/bft » (PQSign). */
+export function signerDigestPQ(digest, graine) {
+  return Buffer.from(ml_dsa65.sign(octetsFixes(digest, 32, "digest"), pairePQ(graine).secretKey, { context: utf8(CONTEXTE_PQ), extraEntropy: false }));
+}
+
+/** Clé publique ML-DSA-65 0x… (1952 octets) d'une graine (PQPubKeyHexFromPriv). */
+export function clePubliquePQDe(graine) {
+  return hex(Buffer.from(pairePQ(graine).publicKey));
 }
 
 /** Clé publique 0x04… d'une clé privée (PubKeyHexFromPriv). */

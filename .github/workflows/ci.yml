@@ -72,7 +72,9 @@ jobs:
           # une ressource que ce travail n'a pas et tournent ailleurs, sans attente admise : un dans
           # test/verificateur.test.js (binaire Go, travail du vérificateur Go), trois dans
           # test/verification-page-presentation.test.js (Playwright, travail de la page de vérification).
-          node scripts/tests/attentes.mjs "$RUNNER_TEMP/npm-test.txt" --reussis-min 5566 --attente-max 583
+          # Plafond porté à 584 le 28 décembre 2026 : un essai ajouté dans test/verificateur.test.js (capture d'une
+          # chaîne post-quantique) attend ici le binaire Go et tourne dans le travail du vérificateur Go.
+          node scripts/tests/attentes.mjs "$RUNNER_TEMP/npm-test.txt" --reussis-min 5566 --attente-max 584
           node scripts/tests/temporaires.mjs comparer "$RUNNER_TEMP/temporaires-avant.txt"
       # Audit du 2026-12-01, constat T-4 : les rapports du travail sont remis au
       # travail `execution`, qui exige que chaque essai cité par le catalogue de

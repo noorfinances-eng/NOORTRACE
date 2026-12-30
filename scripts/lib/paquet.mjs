@@ -462,6 +462,16 @@ export function paquetEthers(version) {
   return Buffer.from(JSON.stringify({ name: "ethers", version, type: "module", main: "./dist/ethers.js", exports: { ".": "./dist/ethers.js" }, license: "MIT", description: "Copie de dist/ethers.js de la distribution npm d'ethers, jointe au vérificateur de référence (CT-8 §13)" }, null, 2) + "\n");
 }
 
+/** Modules de @noble/post-quantum et de @noble/hashes joints au vérificateur : ml-dsa.js et ce qu'il importe, rien d'autre (EX-13.21). */
+export const MODULES_POST_QUANTIQUE = Object.freeze(["ml-dsa.js", "utils.js"]);
+export const MODULES_HACHAGES = Object.freeze(["sha3.js", "utils.js"]);
+
+/** package.json engendré pour la copie partielle d'un paquet @noble (EX-13.21) : seuls les modules joints sont exportés. */
+export function paquetNoble(nom, version, modules) {
+  const exportes = Object.fromEntries(modules.map((m) => [`./${m}`, `./${m}`]));
+  return Buffer.from(JSON.stringify({ name: nom, version, type: "module", exports: exportes, license: "MIT", description: `Copie des modules ${modules.join(", ")} de la distribution npm de ${nom}, jointe au vérificateur de référence (CT-8 §13)` }, null, 2) + "\n", "utf8");
+}
+
 /**
  * Ce que l'outil exécuté joindrait comme vérificateur : chemin dans le paquet
  * -> octets. Sert à la construction et à PR-11.
@@ -474,5 +484,18 @@ export function fichiersVerificateur(racine = RACINE_OUTIL) {
   r.set("verificateur/node_modules/ethers/package.json", paquetEthers(version));
   r.set("verificateur/node_modules/ethers/dist/ethers.js", fs.readFileSync(path.join(ethers, "dist", "ethers.js")));
   r.set("verificateur/node_modules/ethers/LICENSE.md", fs.readFileSync(path.join(ethers, "LICENSE.md")));
+  // ML-DSA-65 (jeu de validateurs post-quantique, CT-6 EX-11.8) : les seuls modules qu'importe
+  // certificat-commit.mjs, soit ml-dsa.js et sa fermeture d'imports, avec leur licence (EX-13.21).
+  const pq = path.join(racine, "node_modules", "@noble", "post-quantum");
+  const hachages = [path.join(pq, "node_modules", "@noble", "hashes"), path.join(racine, "node_modules", "@noble", "hashes")].find((d) => fs.existsSync(path.join(d, "package.json")));
+  for (const [nom, dossier, modules] of [
+    ["@noble/post-quantum", pq, MODULES_POST_QUANTIQUE],
+    ["@noble/hashes", hachages, MODULES_HACHAGES],
+  ]) {
+    const v = JSON.parse(fs.readFileSync(path.join(dossier, "package.json"), "utf8")).version;
+    r.set(`verificateur/node_modules/${nom}/package.json`, paquetNoble(nom, v, modules));
+    for (const m of modules) r.set(`verificateur/node_modules/${nom}/${m}`, fs.readFileSync(path.join(dossier, m)));
+    r.set(`verificateur/node_modules/${nom}/LICENSE`, fs.readFileSync(path.join(dossier, "LICENSE")));
+  }
   return r;
 }

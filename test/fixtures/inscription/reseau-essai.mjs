@@ -28,6 +28,8 @@ import path from "node:path";
 import { network } from "hardhat";
 import { sha256, sha256Hex, utf8, octetsVersHex, hexVersOctets, keccak256 } from "@noortrace/noyau";
 import * as R from "@noortrace/ancrage/registre";
+import { ml_dsa65 } from "@noble/post-quantum/ml-dsa.js";
+import { lireLiaisonPq } from "../ancrage-registre/noeud-factice.mjs";
 
 export const RACINE = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..", "..", "..");
 export const EVM_ESSAI = 31337;
@@ -139,6 +141,8 @@ export async function demarrerReseau() {
  * le réseau comme un validateur noorcore (en-têtes BFT, certificats signés par
  * le jeu d'essai, `noor_txindexStatus`). Rend `{ url, fermer, appels, ... }`.
  */
+const SELECTEUR_KEY_HASH_OF_PQ = octetsVersHex(keccak256(utf8("keyHashOf(address)")).subarray(0, 4));
+
 export async function ouvrirPont(provider, { noorcore = true, bftChainId = BFT_ESSAI } = {}) {
   const jeu = jeuEssai();
   const jeuLu = R.lireJeu({ validators: jeu.validators });
@@ -159,6 +163,14 @@ export async function ouvrirPont(provider, { noorcore = true, bftChainId = BFT_E
     /** Message d'erreur JSON-RPC rendu à tout `eth_getLogs` (null : journaux servis), comme un nœud qui borne la plage. */
     refuserJournaux: null,
     envoisRecus: [],
+    /**
+     * Double signature des transactions de noorchain 2.1 (null : chaîne sans registre post-quantique). `{ exige, cles }` :
+     * `cles` (adresse → clé publique ML-DSA-65) tient lieu du registre natif NOORPQREG ; `exige` refuse toute transaction nue.
+     * Le pont vérifie l'enveloppe 0x4E et la liaison comme le nœud, puis relaie la transaction intérieure à Hardhat.
+     */
+    pq: null,
+    /** Octets reçus par `eth_sendRawTransaction`, tels que soumis (enveloppe comprise). */
+    soumis: [],
     /** Chaque requête reçue, méthode et paramètres, telle que le nœud la lit (complément du 2026-11-19 : rien d'une note interne n'en part). */
     requetesRecues: [],
   };
@@ -262,10 +274,40 @@ export async function ouvrirPont(provider, { noorcore = true, bftChainId = BFT_E
     } else if (m.startsWith("noor_")) {
       return { erreur: { code: -32601, message: "method not found" } };
     }
+    if (m === "eth_call" && etat.pq && String(p[0]?.to ?? "").toLowerCase() === R.REGISTRE_PQ && String(p[0]?.data ?? "").startsWith(SELECTEUR_KEY_HASH_OF_PQ)) {
+      const cle = etat.pq.cles.get("0x" + String(p[0].data).slice(34, 74).toLowerCase());
+      return { resultat: cle ? octetsVersHex(keccak256(cle)) : ZERO32 };
+    }
     if (m === "eth_sendRawTransaction") {
       let tx;
       try {
-        tx = R.lireTransaction(p[0]);
+        const enveloppe = etat.pq ? R.lireEnveloppePq(hexVersOctets(p[0])) : null;
+        if (etat.pq && enveloppe === null) return { erreur: { code: -32000, message: "invalid post-quantum envelope" } };
+        tx = R.lireTransaction(enveloppe ? octetsVersHex(enveloppe.interieure) : p[0]);
+        etat.soumis.push(p[0]);
+        if (etat.pq) {
+          const liaison = tx.to === R.REGISTRE_PQ ? lireLiaisonPq(tx.data) : null;
+          if (enveloppe.enveloppee) {
+            // Clé du registre ; pour un compte non lié, seule sa propre liaison est admise, vérifiée avec la clé de l'appel.
+            let cle = etat.pq.cles.get(tx.from) ?? null;
+            if (cle === null) {
+              if (!liaison || liaison.who !== tx.from) return { erreur: { code: -32000, message: "sender has no post-quantum key in the registry: the first transaction must be its bind call" } };
+              cle = liaison.pqPub;
+            }
+            if (!R.verifierEnveloppePq(cle, enveloppe.interieure, enveloppe.signature)) return { erreur: { code: -32000, message: "invalid post-quantum signature" } };
+          } else if (etat.pq.exige) return { erreur: { code: -32000, message: "post-quantum envelope required" } };
+          // noorchain 2.1 depuis le 2026-12-28 (CheckPQRecipient) : sur une chaîne qui exige l'enveloppe, aucun versement vers un compte sans clé inscrite et sans code.
+          if (etat.pq.exige && tx.to !== null && tx.value > 0n && !etat.pq.cles.has(tx.to) && (await brut("eth_getCode", [tx.to, "latest"])) === "0x") {
+            return { erreur: { code: -32000, message: "recipient has no post-quantum key in the registry: an account must bind its key before it receives NUR" } };
+          }
+          if (liaison && !etat.pq.cles.has(liaison.who) && liaison.secpSig.length === 65) {
+            // bind : les deux signatures portent sur le condensé de liaison (secp256k1 sous EIP-191, ML-DSA-65 sans contexte).
+            const condense = R.condenseLiaisonPq(BigInt(tx.chainId), liaison.who, liaison.pqPub);
+            const sig = { r: octetsVersHex(liaison.secpSig.subarray(0, 32)), s: octetsVersHex(liaison.secpSig.subarray(32, 64)), v: liaison.secpSig[64] };
+            if (R.recouvrerSignataire(R.hachageSigne(condense), sig) === liaison.who && ml_dsa65.verify(liaison.pqSig, condense, liaison.pqPub) === true) etat.pq.cles.set(liaison.who, Uint8Array.from(liaison.pqPub));
+          }
+          p[0] = octetsVersHex(enveloppe.interieure);
+        }
       } catch {
         return { erreur: { code: -32602, message: "invalid params: invalid raw tx" } };
       }

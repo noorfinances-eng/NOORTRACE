@@ -14,7 +14,7 @@
       },
       {
         "file": "spec/CT-2-enregistreur.md",
-        "sha256": "c6fa61f92b5e6157d730da4f9ff39abb0cebe000984a886f82a5fa6a0a8faeb1"
+        "sha256": "7489a5c21c8d66f3bf47cff3455e89085e7d2541f6e99198e5ce9b8d7bd27691"
       },
       {
         "file": "spec/CT-3-approbations.md",
@@ -22,15 +22,15 @@
       },
       {
         "file": "spec/CT-4-registre.md",
-        "sha256": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8"
+        "sha256": "cfc2d0b620d8c99af5305305ccbe99f6628f6df00ff34c051380b22fe8063ad9"
       },
       {
         "file": "spec/CT-5-ancrage.md",
-        "sha256": "be1be56ed1bd62c1f0bf0df853fe56019afee53fe5662399425f775333da7620"
+        "sha256": "22bb04081c0539f85d0df61623ad7c35f0b66cc9968b73123542aa597dd255fa"
       },
       {
         "file": "spec/CT-6-verificateur.md",
-        "sha256": "40a924a57cc2ed1d8da0e481afa9c374ef53190067ebfb55f23d1e7e97f596ad"
+        "sha256": "cac7473078a7edd70a3bfeaeff3d24be56799394a44e2fae183a740301e350b8"
       },
       {
         "file": "spec/CT-7-securite-et-conformite.md",
@@ -38,7 +38,7 @@
       },
       {
         "file": "spec/CT-8-deploiement-et-exploitation.md",
-        "sha256": "d25747abb2ad1b88d6eee8a288d32025c67a4685140e222e88f2817432331063"
+        "sha256": "8710a5b21f6a6defb21f5d7af4754a52b4bee5a35529f956f669a246f47c3622"
       }
     ],
     "catalogue": {
@@ -97,6 +97,10 @@
       {
         "file": "test/ancrage-empreinte-squattee.test.js",
         "sha256": "497836f33e0e528282b1663fce89047af052dc6e8d9638a931f62a0a7b23dc58"
+      },
+      {
+        "file": "test/ancrage-enveloppe-pq.test.js",
+        "sha256": "059c16a9ca4c65ae127f6babb8643a1b262bb19771499033b3a9f0c4a53de398"
       },
       {
         "file": "test/ancrage-exportateur.test.js",
@@ -172,7 +176,7 @@
       },
       {
         "file": "test/ancrage-registre-capture.test.js",
-        "sha256": "298f26a87428426ddf691a2f6a636e22fe23381224d336b0b7fb5c1e280e8501"
+        "sha256": "b2e59d729d5460577ac21859016994bdf073bf6be04597d639e6eeb3f7e76508"
       },
       {
         "file": "test/ancrage-registre-cle-manifeste.test.js",
@@ -181,6 +185,10 @@
       {
         "file": "test/ancrage-registre-encodage.test.js",
         "sha256": "dd1d6797ebfec72c0ed44e19734b1e2bc8b1d62fbc7a4fb0a9631078205fe258"
+      },
+      {
+        "file": "test/ancrage-registre-envoyeur-pq.test.js",
+        "sha256": "8c7131f9a037450f0cbd54b476fc41b4f807527fc0d455af0b0ac814035e73cb"
       },
       {
         "file": "test/ancrage-registre-envoyeur.test.js",
@@ -244,7 +252,7 @@
       },
       {
         "file": "test/ancrage-revue-registre-certificat.test.js",
-        "sha256": "9975f8bcdab8d8703f772fd112e7640e6229330f922b96c5f655b6fa5f186dfa"
+        "sha256": "6932e36e734a70b2e2136e3dc601ccbd546fb985873585f445e516e73b0ba9a9"
       },
       {
         "file": "test/ancrage-revue-registre.test.js",
@@ -396,7 +404,7 @@
       },
       {
         "file": "test/certificatCommit.test.js",
-        "sha256": "f793072596437acd85c803717d370c05b96700f8ab150af695d812f5cdff8772"
+        "sha256": "eab27d6467df3d660c6ac9cdff838fe5646254e87d8e763f247e3e708adf60e6"
       },
       {
         "file": "test/conformite.test.js",
@@ -432,7 +440,7 @@
       },
       {
         "file": "test/demonstration.test.js",
-        "sha256": "4d7b66fa1d62830f196e51f08a957ec2392032252c2c462342edd77b3b85930e"
+        "sha256": "f241df1c2e723e2506b12afb267e7fd775a4a7035e67758d7f37e55f484c6b95"
       },
       {
         "file": "test/deploiement-images.test.js",
@@ -496,7 +504,11 @@
       },
       {
         "file": "test/enregistreur-cle-chaine-etape7.test.js",
-        "sha256": "3879bdff733f6e6909b3f6aae49dfad8b828744ec6566bfd056c16be51fe84a7"
+        "sha256": "cf7a89949be8968e8eade1d938481bf8331cd237a849ff5fcea122a55ad34d1b"
+      },
+      {
+        "file": "test/enregistreur-cle-chaine-pq-kms.test.js",
+        "sha256": "78aefe85a6e82a0f1df43c5d5169a4bd55ea5d62d177d6190b8b0c586490ad4b"
       },
       {
         "file": "test/enregistreur-coeur-annexe-a.test.js",
@@ -852,7 +864,11 @@
       },
       {
         "file": "test/inscription-agent-nonce-plancher.test.js",
-        "sha256": "e316a808fe454ad1cbb8187a899ffe893b4cf44fb8f6630d8d29e899b7969913"
+        "sha256": "b8bf640f793dcce1761c511eb2ac238e1ef16baa2b48df9c7e9cf1b64a3d1153"
+      },
+      {
+        "file": "test/inscription-agent-pq.test.js",
+        "sha256": "4d28abb49c6d62c9c3c67f7d0416479de030f9feaca6e0a077eb849fdd07b2b4"
       },
       {
         "file": "test/inscription-agent.test.js",
@@ -952,7 +968,7 @@
       },
       {
         "file": "test/paquet-reviseur.test.js",
-        "sha256": "13cb1b3bb14d79478f71120954dcc1f354faa351edf3844f4197a928f4556cdf"
+        "sha256": "2d822d81219448358b443a8c0c18f65712b50b4a43d6d4beb6cd1cea6b5b91ac"
       },
       {
         "file": "test/periodRegistry.test.js",
@@ -988,7 +1004,7 @@
       },
       {
         "file": "test/registre-chaine-revue.test.js",
-        "sha256": "4997436b551ff633c8e9727e17eb172e59ce01a421fb5bc0493c42d6094cbc43"
+        "sha256": "346084d587c87e17888c1a207d7bcf56960013e62b3e05b8b92cdf5e99b478ad"
       },
       {
         "file": "test/registre-dev.test.js",
@@ -1064,7 +1080,7 @@
       },
       {
         "file": "test/verificateur.test.js",
-        "sha256": "5adac5f13c9f15d2d5998d8e4bfb97cdd38892fc70fc6e264c260af55ff6330b"
+        "sha256": "bb785367504a3e1670eecf61b18c25ddd52e1504f2547a26b89f52777189c481"
       },
       {
         "file": "test/verification-page-chromium.test.js",

@@ -8363,7 +8363,7 @@ date de création, l'**adresse de la clé de chaîne** (`chainKey`, 20 octets,
 hexadécimal `0x`) et sa classe de garde, et, quand le backend la produit, la
 **preuve d'origine**
 (certificat d'attestation YubiHSM, PKC Luna, bundle `nfkmattest` nShield, R3
-F-58 à F-61) que le registre PEUT consigner (CT-4).
+F-58 à F-61) que le registre PEUT consigner (CT-4). Complément du 2026-12-29 : quand la clé de chaîne a une clé ML-DSA-65 (EX-11.19), le démon fournit aussi sa **liaison post-quantique** (`chain_key_pq_binding` de l'état de l'ancrage, `next_chain_key_pq_binding` pour la clé suivante : données d'appel de `bind` signées par les deux clés là où elles sont gardées), que l'exploitant relaie avant d'approvisionner la clé (CT-4 EX-8.15).
 
 **EX-11.14** La révocation d'une clé est un acte du registre (CT-4), qui
 révoque la **clé de chaîne** sous laquelle la clé Ed25519 est inscrite
@@ -8395,7 +8395,7 @@ peut être inscrite sous une nouvelle. En conséquence :
    refusée en production, comme pour la clé Ed25519 ; le support de
    secp256k1 par chaque backend de la table de 11.2 n'a pas été recherché
    pour cette spécification (non vérifié) et se vérifie à la cérémonie
-   (CT-7). Révision 0.10, constats du banc de l'étape 7 de la
+   (CT-7). Complément du 2026-12-28 (chaîne noorchain 2.1 à double signature des transactions) : `chain_key` et `next_chain_key` admettent deux membres facultatifs et exclusifs l'un de l'autre, références de secret (15.2) ou `null`, qui désignent la clé ML-DSA-65 (FIPS 204) de la seconde signature des transactions de cette clé (CT-4 EX-8.15). `pq_key`, classes B et C : l'ARN d'une clé AWS KMS de spécification `ML_DSA_65`, d'usage `SIGN_VERIFY`, de la région de `service_url` ; la clé privée naît et reste dans le service, le démon lit la clé publique (`GetPublicKey`), calcule le représentant µ de 64 octets de FIPS 204 (contexte compris) et le fait signer (`Sign`, `ML_DSA_SHAKE_256`, `MessageType` `EXTERNAL_MU`) ; au démarrage une signature d'essai est demandée et vérifiée. `pq_seed`, classe D seulement, donc jamais en production (EX-11.19 : la classe D y est refusée) : une graine de 32 octets lue du secret, tenue en mémoire et effacée avec la clé. Les deux absents ou `null`, les transactions partent à signature simple. Refusent le démarrage (`cle_chaine`) : `pq_seed` avec la classe B ou C, `pq_key` avec la classe D, les deux ensemble, une graine non résolue ou d'une autre taille, un ARN mal formé ou d'une autre région, une clé du service d'une autre spécification, d'un autre usage ou sans `ML_DSA_SHAKE_256`, une signature d'essai qui ne se vérifie pas. Limite connue : ce chemin est éprouvé contre un service local qui parle le protocole d'AWS KMS, pas contre le service réel d'AWS. Révision 0.10, constats du banc de l'étape 7 de la
    construction, sur les signataires des essais : Vault 1.20.4 et
    OpenBao 2.4.3 (moteur Transit) refusent tout type de clé secp256k1 ; le
    TPM 2.0 simulé (swtpm, libtpms) ne connaît pas la courbe

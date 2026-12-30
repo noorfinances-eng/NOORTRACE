@@ -383,6 +383,9 @@ export class ComposantAncrage {
       this.envoyeur = new Envoyeur({
         rpc, repertoireEnvois: r.repertoireEnvois, instance, horloge: this.horloge, attendre: (ms) => this.#attendre(ms), delais: r.delais ?? {},
         journal: (niveau, evenement, champs) => this.#consignerRegistre(niveau, evenement, champs),
+        // Seconde signature des transactions (noorchain 2.1) : le détenteur de la clé ML-DSA-65 est celui que porte la clé de
+        // chaîne du contexte (`signatairePq`), relu à chaque demande parce que le démon bascule ses clés ; aucun, signature simple.
+        signatairePq: r.signatairePq ?? ((adresse) => this.#clesChaineDuContexte().find((c) => c.adresse().toLowerCase() === adresse)?.signatairePq ?? null),
       });
     }
     if (this.envoyeur && !this.contexte.cleChaine) throw new TypeError("contexte.cleChaine (SignataireChaine) attendu avec un registre");
@@ -1366,6 +1369,12 @@ export class ComposantAncrage {
    * démon qui tient une clé de chaîne courante et une suivante) ; sinon
    * `contexte.cleChaine`, relue à chaque envoi (le démon peut la basculer).
    */
+  /** Clés de chaîne que le contexte sait donner (courante, suivante, ancienne), sans doublon. */
+  #clesChaineDuContexte() {
+    const f = this.contexte.clesChaine;
+    return (typeof f === "function" ? f() : [this.contexte.cleChaine]).filter(Boolean);
+  }
+
   #cleChainePour(keyId) {
     const f = this.contexte.cleChainePour;
     return (typeof f === "function" && typeof keyId === "string" ? f(keyId) : null) ?? this.contexte.cleChaine;
