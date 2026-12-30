@@ -88,6 +88,7 @@ import { fileURLToPath } from "node:url";
 import { SigningKey, Wallet, computeAddress } from "ethers";
 import * as J from "../lib/journal.mjs";
 import * as C from "../lib/conventions-registre.mjs";
+import * as PQ from "../lib/enveloppe-pq.mjs";
 import { executer } from "../registre/noortrace-registre.mjs";
 import { deploymentsDir } from "../lib/noortrace.mjs";
 import { RACINE, RPC_DEV, arreterReseau, assurerReseau, binaireAvecCertificat, hauteurTete, lancer, repertoireExecution, verificateurGo } from "./reseau-dev.mjs";
@@ -157,6 +158,14 @@ function ecrireClesPubliees(rep, journalId, slug) {
   ecrire(`${KEY_ID}.graine`, graine + "\n");
   const pub = J.cleEd25519DepuisGraine(graine).clePublique;
   const cle = { key_id: KEY_ID, journal_id: journalId, algorithm: "ed25519", public_key: pub, custody_class: "D", backend_type: "fichier", created_at: new Date().toISOString(), chain_key: adresses[`cle-chaine-${KEY_ID}`], chain_key_class: "D", origin_proof: null };
+  // Chaîne à double signature (noorchain 2.1, CT-4 EX-8.15) : la fiche porte la liaison post-quantique de la clé de
+  // chaîne, signée par ses deux clés, que l'exploitant relaie avant le versement (le nœud refuse un versement vers un
+  // compte sans clé inscrite). Graine de TEST du fichier que désigne NOORTRACE_GRAINES_PQ ; variable absente : rien.
+  if (process.env.NOORTRACE_GRAINES_PQ) {
+    const graines = PQ.lireGraines(JSON.parse(fs.readFileSync(process.env.NOORTRACE_GRAINES_PQ, "utf8")), { developpement: true });
+    const grainePq = graines(cle.chain_key);
+    if (grainePq) cle.chain_key_pq_binding = PQ.appelLiaison({ evmChainId: C.RESEAU_DEVELOPPEMENT.evm_chain_id, adresse: cle.chain_key, clePrivee: secretPublie(`${slug}/cle-chaine-${KEY_ID}`), graine: grainePq }).data;
+  }
   ecrire(`${KEY_ID}.json`, J.texteJSON(cle));
   const publiques = {
     version: 0,
@@ -479,7 +488,7 @@ export async function parcours(argv = process.argv.slice(2), { stdout = process.
         registry: {
           chain_id: etat.outputs.bft_chain_id,
           contracts: { period_registry: d.instance.contracts.period_registry, attestation_registry: d.instance.contracts.attestation_registry, recorder_registry: d.instance.contracts.recorder_registry },
-          validator_sets: [{ from_height: 1, to_height: null, validators: val.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex })), source: "validators.json du réseau de développement, clés publiques, publié par l'exploitant" }],
+          validator_sets: [{ from_height: 1, to_height: null, validators: val.validators.map((v) => ({ id: v.id, pubKeyHex: v.pubKeyHex, ...(v.pqPubKeyHex ? { pqPubKeyHex: v.pqPubKeyHex } : {}) })), source: "validators.json du réseau de développement, clés publiques, publié par l'exploitant" }],
           source: "réseau de développement noortrace-2124-dev ; adresses du dossier d'inscription (CT-4 §7.10) ; publication de l'exploitant, pas une ancre indépendante (CT-6 §12.5)",
         },
         recorders: [{ org_id: d.organisation.org_id, journal_id: rec.journal_id, key_id: rec.key_id, public_key: rec.public_key, chain_key: rec.chain_key, source: "dossier d'inscription du parcours du registre (CT-4 §7.10)" }],

@@ -37,16 +37,31 @@ const ADMISES = [
   /la machine n'offre pas d'IPv6/,
 ];
 
+// Planchers (audit du 2026-12-01, constat T-3) : `--reussis-min <n>` est
+// obligatoire, `--attente-max <n>` facultatif. Moins d'essais réussis que le
+// plancher, ou plus d'attentes que le plafond : code 1.
 function principal(argv) {
-  if (argv.length !== 1) {
-    process.stderr.write("usage : node scripts/tests/attentes-ancrage.mjs <sortie de hardhat test>\n");
+  const entier = (v) => (typeof v === "string" && /^(0|[1-9][0-9]{0,8})$/.test(v) ? Number(v) : null);
+  let fichier = null;
+  let reussisMin = null;
+  let attenteMax = null;
+  let usage = false;
+  for (let k = 0; k < argv.length; k++) {
+    const a = argv[k];
+    if (a === "--reussis-min" && reussisMin === null) reussisMin = entier(argv[++k]) ?? NaN;
+    else if (a === "--attente-max" && attenteMax === null) attenteMax = entier(argv[++k]) ?? NaN;
+    else if (!a.startsWith("--") && fichier === null) fichier = a;
+    else usage = true;
+  }
+  if (usage || fichier === null || !(reussisMin >= 1) || Number.isNaN(attenteMax)) {
+    process.stderr.write("usage : node scripts/tests/attentes-ancrage.mjs <sortie de hardhat test> --reussis-min <n> [--attente-max <n>]\n");
     return 2;
   }
   let texte;
   try {
-    texte = fs.readFileSync(argv[0], "utf8");
+    texte = fs.readFileSync(fichier, "utf8");
   } catch (e) {
-    process.stderr.write(`attentes-ancrage : ${argv[0]} illisible (${e.message})\n`);
+    process.stderr.write(`attentes-ancrage : ${fichier} illisible (${e.message})\n`);
     return 2;
   }
   // Codes de couleur éventuels retirés avant la lecture.
@@ -74,6 +89,14 @@ function principal(argv) {
     return 1;
   }
   if (nEchecs > 0) return 1;
+  if (Number(reussis[1]) < reussisMin) {
+    process.stderr.write(`attentes-ancrage : ${reussis[1]} essais réussis, plancher ${reussisMin} : des essais ont disparu du rapport\n`);
+    return 1;
+  }
+  if (attenteMax !== null && nAttente > attenteMax) {
+    process.stderr.write(`attentes-ancrage : ${nAttente} essais en attente, plafond ${attenteMax} : des essais ne tournent plus\n`);
+    return 1;
+  }
   if (nonAdmises.length) {
     for (const t of nonAdmises) process.stderr.write(`attentes-ancrage : attente non admise : ${t}\n`);
     return 1;

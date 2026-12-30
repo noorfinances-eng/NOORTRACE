@@ -55,7 +55,7 @@ function nouvelleMachine(o = {}) {
   // le membre reçu ; `m.couple` est ce que chaque réponse evaluer de V1 reporte.
   const approval = { rules: o.rules ?? politiqueParcours(o), mode: o.mode ?? "erreur", expire_after_ms: o.E ?? 3600000, timeout_ms: 2000 };
   m.couple = coupleCharge({ policy_version: V1, policy_sha256: messageCharger({ policy_version: V1, rules: {} }).policy_sha256, approval });
-  m.ajouterVersion({ ...m.couple, approval });
+  m.ajouterVersion({ ...m.couple, approval, ...(o.environment ? { environment: o.environment } : {}) });
   m.fixerEnVigueur(V1);
   m.journal = journal;
   return m;
@@ -1184,6 +1184,21 @@ describe("service d'approbation : exigences de CT-3", function () {
         const ctx = { org_id: ORG_ID, journal_id: JOURNAL_ID, retained: [{ seq: 5, ticket: id, hash: t.request.request_hash, ts: t.request.request_ts, launched_by: DEMANDEUR }], decided: [], expire_after_ms: 3600000, separation: politiqueParcours().separation, write_at: at(2 * MIN) };
         expect(verifierRemise(remise, ctx)).to.include({ result: "refuse", reason: "auto_approbation" });
       },
+    });
+
+    it("EX-9.7 (complément du 2026-12-27 ; audit du 2026-12-01, constat W-4) : sous une version chargée en production, un vote signé sur les 32 octets de D_A est refusé (signature_invalide) et le même vote signé sur le texte lisible est reçu ; en développement, les deux formes sont reçues", function () {
+      const texte = (i, id, decision) => N.signerApprobationTexte(N.hexVersOctets(CONSTANTES.accounts[i - 1].private_key, 32), { decision, journal_id: JOURNAL_ID, org_id: ORG_ID, request_hash: hashDemande(id), ticket: id });
+      const prod = nouvelleMachine({ environment: "production" });
+      const id = ouvrirTicket(prod, paiement("7400.00"));
+      const condense = voter(prod, id, 1, "approuve", MIN);
+      expect([condense.accepted, condense.reason], "production, D_A").to.deep.equal([false, "signature_invalide"]);
+      expect(prod.tickets.get(id).votes, "aucun vote inscrit").to.deep.equal([]);
+      expect(voter(prod, id, 1, "approuve", MIN + 1, null, { signature: texte(1, id, "approuve") }).accepted, "production, texte").to.equal(true);
+      expect(voter(prod, id, 2, "approuve", MIN + 2, null, { signature: texte(2, id, "refuse") }).reason, "production, texte d'une autre décision").to.equal("signature_invalide");
+      const dev = nouvelleMachine({ environment: "developpement" });
+      const id2 = ouvrirTicket(dev, paiement("7400.00"));
+      expect(voter(dev, id2, 1, "approuve", MIN).accepted, "développement, D_A").to.equal(true);
+      expect(voter(dev, id2, 2, "approuve", MIN + 1, null, { signature: texte(2, id2, "approuve") }).accepted, "développement, texte").to.equal(true);
     });
   });
 

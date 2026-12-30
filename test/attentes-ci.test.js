@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { controler, ADMISES, admise, conditionPrincipale } from "../scripts/tests/attentes.mjs";
+import { controler, ADMISES, admise, conditionPrincipale, lireArguments } from "../scripts/tests/attentes.mjs";
 
 const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const OUTIL = path.join(RACINE, "scripts", "tests", "attentes.mjs");
@@ -29,12 +29,12 @@ const rapport = ({ reussis = 3, attentes = [], echecs = 0 }) =>
     "",
   ].join("\n");
 
-function lancer(texte) {
+function lancer(texte, options = ["--reussis-min", "1"]) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), "noortrace-attentes-"));
   try {
     const f = path.join(d, "sortie.txt");
     fs.writeFileSync(f, texte);
-    return spawnSync(process.execPath, [OUTIL, f], { encoding: "utf8" });
+    return spawnSync(process.execPath, [OUTIL, f, ...options], { encoding: "utf8" });
   } finally {
     fs.rmSync(d, { recursive: true, force: true });
   }
@@ -173,8 +173,44 @@ describe("scripts/tests/attentes.mjs : garde des essais en attente du travail te
     // Sur un rapport : les mêmes conditions en suffixe de titre (« — en attente : »), code 0.
     const r = lancer(rapport({ attentes: legitimes.map((c, k) => `essai ${k} — en attente : ${c}`) }));
     expect(r.status, r.stderr).to.equal(0);
-    // Chaque attente admise est ancrée au début de la condition principale.
-    for (const a of ADMISES) expect(a.source.startsWith("^"), a.source).to.equal(true);
+    // Chaque attente admise est ancrée au début et à la fin de la condition principale (audit du 2026-12-01, constat T-3).
+    for (const a of ADMISES) expect(a.source.startsWith("^") && a.source.endsWith("$"), a.source).to.equal(true);
+  });
+
+  it("constat T-3 : une condition admise suivie d'autre chose est refusée (« Docker absent pour rien », « compte 0 facultatif »), code 1", function () {
+    for (const c of [
+      "Docker absent pour rien",
+      "Docker absent sans motif",
+      "compte 0 facultatif",
+      "compte 0 jamais",
+      "le démon doit être lancé par le superutilisateur pour rien",
+      "réseau de développement ne répond pas toujours",
+      "le réseau de développement n'est pas debout et l'essai est vide",
+    ]) {
+      expect(admise(c), c).to.equal(false);
+      const r = lancer(rapport({ attentes: [`essai — en attente : ${c}`] }));
+      expect(r.status, c).to.equal(1);
+      expect(r.stderr, c).to.include("attente non admise");
+    }
+  });
+
+  it("constat T-3 : le plancher des essais réussis est obligatoire ; un rapport réduit à « 1 passing » sous le plancher, ou plus d'attentes que le plafond, fait échouer (code 1)", function () {
+    // Sans plancher : usage incorrect.
+    expect(lancer(rapport({}), []).status).to.equal(2);
+    expect(lancer(rapport({}), ["--reussis-min", "0"]).status).to.equal(2);
+    expect(lancer(rapport({}), ["--reussis-min", "x"]).status).to.equal(2);
+    expect(lancer(rapport({}), ["--reussis-min", "3", "--attente-max"]).status).to.equal(2);
+    expect(lireArguments(["f", "--reussis-min", "5566", "--attente-max", "579"])).to.deep.equal({ fichier: "f", reussisMin: 5566, attenteMax: 579 });
+    // Le faux rapport de l'audit.
+    const un = lancer("  1 passing (1s)\n", ["--reussis-min", "5566", "--attente-max", "579"]);
+    expect(un.status).to.equal(1);
+    expect(un.stderr).to.include("1 essais réussis, plancher 5566");
+    // Au plancher : conforme ; une attente de plus que le plafond : refus.
+    const attente = "x — en attente : Docker absent ou démon dockerd injoignable";
+    expect(lancer(rapport({ reussis: 3, attentes: [attente] }), ["--reussis-min", "3", "--attente-max", "1"]).status).to.equal(0);
+    const trop = lancer(rapport({ reussis: 3, attentes: [attente, attente] }), ["--reussis-min", "3", "--attente-max", "1"]);
+    expect(trop.status).to.equal(1);
+    expect(trop.stderr).to.include("2 essais en attente, plafond 1");
   });
 
   it("la suite entière se charge : le lanceur d'essai de l'agent d'inscription et l'agent OpenTelemetry (fichiers JavaScript de test/, chargés par Hardhat) ne terminent pas le processus et ne se connectent à rien au chargement ; un rapport coupé, sans « N passing », fait échouer la garde", function () {

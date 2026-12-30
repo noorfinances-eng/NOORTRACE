@@ -39,8 +39,8 @@ import { decouperLignes } from "./fichiers.mjs";
 import { listerSegments, relireSegment } from "./segments.mjs";
 import { nomSerie } from "./points.mjs";
 import { nomsManifeste } from "./periodes.mjs";
-import { chargerCleChaine, ErreurCleChaine, CLASSES_CLE_CHAINE_SERVIES } from "./cle-chaine.mjs";
-import { ClientRpc, recorderOf } from "@noortrace/ancrage/registre";
+import { chargerCleChaine, chargerClePq, ErreurCleChaine, CLASSES_CLE_CHAINE_SERVIES } from "./cle-chaine.mjs";
+import { ClientRpc, appelLiaisonPq, recorderOf } from "@noortrace/ancrage/registre";
 
 /** Nom du manifeste d'instance du registre (CT-4 §4.8) lu à côté du document `ancrage-v0` (lecture 6 du branchement du LISEZMOI). */
 export const FICHIER_INSTANCE_REGISTRE = "instance-registre.json";
@@ -186,11 +186,35 @@ export async function cleChaineDepuisConfiguration(config, secrets, o = {}) {
   const ck = config.anchoring?.registry?.[membre] ?? null;
   if (!ck) return null;
   try {
-    return await chargerCleChaine(ck, {
+    const cle = await chargerCleChaine(ck, {
       secret: secrets.get(`/anchoring/registry/${membre}/secret`) ?? null,
       org_id: config.recorder.org_id, journal_id: config.recorder.journal_id,
       env: o.env ?? process.env, delaiMs: config.signer?.timeout_ms ?? 5000, ca: o.ca ?? null, membre,
     });
+    // Seconde signature des transactions (noorchain 2.1) : le détenteur de la clé ML-DSA-65 accompagne la clé de chaîne.
+    // SEUL point où la configuration le donne : `pq_key` (clé gardée par AWS KMS, classes B et C) ou `pq_seed` (graine,
+    // classe D, jamais en production) ; le composant d'ancrage le lit sur la clé (`signatairePq`) ; sans l'un ni l'autre,
+    // les transactions partent à signature simple.
+    let pq;
+    try {
+      pq = await chargerClePq(ck, {
+        cle: secrets.get(`/anchoring/registry/${membre}/pq_key`) ?? null, graine: secrets.get(`/anchoring/registry/${membre}/pq_seed`) ?? null,
+        env: o.env ?? process.env, delaiMs: config.signer?.timeout_ms ?? 5000, ca: o.ca ?? null, membre,
+      });
+    } catch (e) {
+      cle.effacer?.();
+      throw e;
+    }
+    if (pq) {
+      cle.signatairePq = pq;
+      const effacer = cle.effacer?.bind(cle);
+      cle.effacer = () => {
+        pq.effacer();
+        cle.signatairePq = null;
+        effacer?.();
+      };
+    }
+    return cle;
   } catch (e) {
     if (e instanceof ErreurCleChaine) throw new ErreurBranchementAncrage(e.raison, e.message);
     throw e;
@@ -472,6 +496,9 @@ export class BranchementAncrage {
    */
   async lier(coeur) {
     this.coeur = coeur;
+    // Avant tout refus : la liaison post-quantique ne dépend que de l'instance et des clés de chaîne, et l'exploitant en
+    // a besoin pour approvisionner la clé alors même que l'ancrage n'a pas démarré.
+    await this.#calculerLiaisonsPq();
     // CT-2 EX-15.13 point 4 : dossier_reexport_due à chaque ancre arrivée (lignes du composant).
     if (typeof coeur.journal?.abonner === "function") this.#suivreReexports(coeur);
     const refuser = (raison, data = {}) => {
@@ -794,13 +821,40 @@ export class BranchementAncrage {
     for (const c of [this.cleChaine, this.cleChaineSuivante, this.cleChaineAncienne]) c?.effacer?.();
   }
 
+  /**
+   * Liaison post-quantique de la clé de chaîne et de la suivante (CT-2 EX-11.13, complément du 2026-12-29) : données
+   * d'appel de `bind(who, pqPub, secpSig, pqSig)`, signées par les deux clés là où elles sont gardées. Sur une chaîne
+   * qui exige l'enveloppe, le nœud refuse un versement vers un compte sans clé inscrite, et une clé de chaîne sans
+   * solde ne peut pas envoyer sa propre liaison : l'exploitant la relaie avant de la financer (CT-4 EX-8.15). Le
+   * démon la fournit par `etat()` (`chain_key_pq_binding`), pour la fiche de la clé. Un échec n'arrête rien : la
+   * liaison manque à l'état, et la ligne d'exploitation le dit.
+   */
+  async #calculerLiaisonsPq() {
+    this.liaisonsPq = new Map();
+    if (!this.instance) return;
+    for (const cle of [this.cleChaine, this.cleChaineSuivante]) {
+      if (!cle?.signatairePq) continue;
+      try {
+        const appel = await appelLiaisonPq({ evmChainId: this.instance.evmChainId, signataire: cle, pq: cle.signatairePq });
+        this.liaisonsPq.set(cle.adresse().toLowerCase(), octetsVersHex(appel.data));
+      } catch (e) {
+        this.#journal("warning", "registry_pq_binding_unavailable", { address: cle.adresse(), detail: String(e?.message ?? e).slice(0, 200) });
+      }
+    }
+  }
+
   /** État exposé à l'exploitation (`noortrace-ctl ancrage etat`). */
   etat() {
     const e = this.composant ? this.composant.etat() : { demarre: false, arrete: false };
     return {
       ...e, attached: this.composant !== null, reason: this.raison, document: path.basename(this.chemin), registry: Boolean(this.composant?.envoyeur),
       chain_key: this.cleChaine?.adresse() ?? null, chain_key_class: this.cleChaine?.classe ?? null, next_chain_key: this.cleChaineSuivante?.adresse() ?? null,
+      chain_key_pq_binding: this.#liaisonPqDe(this.cleChaine), next_chain_key_pq_binding: this.#liaisonPqDe(this.cleChaineSuivante),
     };
+  }
+
+  #liaisonPqDe(cle) {
+    return cle ? (this.liaisonsPq?.get(cle.adresse().toLowerCase()) ?? null) : null;
   }
 
   /** Métriques d'EX-8.15 au format d'exposition, ou chaîne vide. */

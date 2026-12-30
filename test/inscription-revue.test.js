@@ -583,4 +583,116 @@ describe("inscription : corrections de la revue de l'étape 8 (paquets/inscripti
       expect(codes(await m4.importer("commun/paquet.mjs")), "mutant : la réponse retirée, aucune borne du nombre d'entrées").to.not.include("trop_de_fichiers");
     });
   });
+
+  describe("confirmation de la fiche par le client (audit du 2026-12-01, constat W-1)", function () {
+    it("CT-4 EX-7.26 (complément du 2026-12-27) : une confirmation datée dans le futur ou d'empreinte nulle est refusée ; la signature de chaque approbateur sur la fiche est vérifiée à la remise (adresse manquante, signature d'un autre portefeuille : refus) et gardée au registre ; en production, seule une confirmation qui porte ces signatures autorise le jeu d'approbateurs ; mutants (instant futur admis, signatures non vérifiées, déclaration seule admise en production) : tués", async function () {
+      this.timeout(120000);
+      const { Wallet } = await import("ethers");
+      const F = await livre("commun/fiche-controle.mjs");
+      const portefeuilles = [Wallet.createRandom(), Wallet.createRandom()];
+      const membres = portefeuilles.map((w) => w.address.toLowerCase()).sort();
+      const intrus = Wallet.createRandom();
+      const scenario = async (racinePaquet) => {
+        const dirInstance = tmp("noortrace-revue-w1-");
+        const manifeste = copierVecteur("developpement", dirInstance);
+        const a = await O.demarrerAgentEssai({ manifeste, rpc: "http://127.0.0.1:9", comptes: {}, delai_s: 1, racinePaquet });
+        try {
+          // Le dossier d'un client préparé (vecteur de CT-4), ses approbateurs remplacés par deux portefeuilles tirés
+          // au hasard : aucun nœud n'est joint, l'agent lit le dossier dans ses données.
+          const dossier = JSON.parse(fs.readFileSync(path.join(RACINE, "spec", "vecteurs", "ct-4", "inscription", "valides", "relecteur-exemple-0-prepare.json"), "utf8"));
+          dossier.approvers = { ...dossier.approvers, members: membres, threshold: 2 };
+          const slug = dossier.organisation.slug;
+          fs.mkdirSync(a.client(slug).dir, { recursive: true, mode: 0o750 });
+          fs.writeFileSync(a.client(slug).dossier, JSON.stringify(dossier, null, 2));
+          const objet = { org_id: dossier.organisation.org_id, fiche_sha256: F.empreinteFiche(dossier, {}) };
+          const base = { operation: "jeu_approbateurs", objet, personne_client: "Responsable de l'essai (personne fictive)", canal: "fiche renvoyée signée", instant: "2026-12-27T09:00:00.000Z", piece_sha256: objet.fiche_sha256 };
+          // Chaque approbateur signe le TEXTE que son portefeuille lui affiche (personal_sign), jamais un condensé opaque.
+          const signer = async (w, adresse = w.address) => ({ adresse, signature: await w.signMessage(F.textePreuveFiche(objet, adresse)) });
+          const signatures = await Promise.all(portefeuilles.map((w) => signer(w)));
+          const r = {};
+          r.futur = await a.confirmation(X, { ...base, instant: "2099-01-01T00:00:00.000Z" });
+          r.pieceNulle = await a.confirmation(X, { ...base, piece_sha256: "0x" + "00".repeat(32) });
+          r.ficheNulle = await a.confirmation(X, { ...base, objet: { ...objet, fiche_sha256: "0x" + "00".repeat(32) } });
+          r.unSeul = await a.confirmation(X, { ...base, signatures: [signatures[0]] });
+          r.autrePortefeuille = await a.confirmation(X, { ...base, signatures: [signatures[0], await signer(intrus, portefeuilles[1].address)] });
+          r.intrus = await a.confirmation(X, { ...base, signatures: [...signatures, await signer(intrus)] });
+          // Signatures « aveugles » : sur un condensé de 32 octets (SHA-256 du texte), ou sur le texte d'un autre approbateur.
+          const { createHash } = await import("node:crypto");
+          const aveugle = async (w) => ({ adresse: w.address, signature: await w.signMessage(createHash("sha256").update(F.textePreuveFiche(objet, w.address)).digest()) });
+          r.aveugles = await a.confirmation(X, { ...base, signatures: await Promise.all(portefeuilles.map(aveugle)) });
+          r.texteDUnAutre = await a.confirmation(X, { ...base, signatures: [signatures[0], { adresse: portefeuilles[1].address, signature: await portefeuilles[1].signMessage(F.textePreuveFiche(objet, portefeuilles[0].address)) }] });
+          r.autreFiche = await a.confirmation(X, { ...base, signatures: await Promise.all(portefeuilles.map(async (w) => ({ adresse: w.address, signature: await w.signMessage(F.textePreuveFiche({ ...objet, fiche_sha256: "0x" + "ab".repeat(32) }, w.address)) }))) });
+          r.texte = F.textePreuveFiche(objet, portefeuilles[0].address);
+          r.adresse0 = portefeuilles[0].address;
+          r.objet = objet;
+          r.declaration = await a.confirmation(X, base);
+          r.signee = await a.confirmation(X, { ...base, signatures });
+          r.registre = fs.readFileSync(path.join(a.donnees, "confirmations.ndjson"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+          // Ce que l'admission d'une instance de production retient, d'après le registre de l'agent.
+          const B = await importer(racinePaquet ?? PAQUET, "agent/commandes/base.mjs");
+          const ctx = { donnees: { confirmations: path.join(a.donnees, "confirmations.ndjson") } };
+          const demande = { operations: ["jeu_approbateurs"], orgId: objet.org_id, ficheSha256: objet.fiche_sha256 };
+          r.developpement = B.confirmationsPour(ctx, demande).map((c) => c.id);
+          r.production = B.confirmationsPour(ctx, { ...demande, membresFiche: membres }).map((c) => c.id);
+          r.autresMembres = B.confirmationsPour(ctx, { ...demande, membresFiche: [membres[0], intrus.address.toLowerCase()] }).map((c) => c.id);
+          r.message = B.messageConfirmationAbsente({ orgId: objet.org_id, ficheSha256: objet.fiche_sha256, membresFiche: membres });
+          return r;
+        } finally {
+          await a.arreter();
+          fs.rmSync(a.base, { recursive: true, force: true });
+        }
+      };
+      const r = await scenario(PAQUET);
+      expect(r.futur).to.deep.include({ accepte: false, code: "requete_invalide" });
+      expect(r.futur.message).to.match(/instant dans le futur/);
+      for (const k of ["pieceNulle", "ficheNulle"]) {
+        expect(r[k], k).to.deep.include({ accepte: false, code: "requete_invalide" });
+        expect(r[k].message, k).to.match(/empreinte nulle refusée/);
+      }
+      expect(r.unSeul).to.deep.include({ accepte: false, code: "requete_invalide" });
+      expect(r.unSeul.message).to.match(/ne sont pas exactement celles des approbateurs de la fiche/);
+      expect(r.autrePortefeuille).to.deep.include({ accepte: false, code: "requete_invalide" });
+      expect(r.autrePortefeuille.message).to.match(/ne recouvre pas cette adresse sur cette fiche/);
+      expect(r.intrus).to.deep.include({ accepte: false, code: "requete_invalide" });
+      // Ce que l'approbateur signe est un texte lisible, que son portefeuille affiche : cinq lignes ASCII, sans saut de
+      // ligne final, qui disent ce qui est confirmé, pour quelle organisation, quelle fiche et quelle adresse.
+      expect(r.texte.split("\n")).to.deep.equal([
+        "noortrace/fiche-controle/v0",
+        "Je confirme que l'adresse ci-dessous est la mienne et que je l'ai comparee a ma ligne de la fiche de controle. Ce message n'est pas un vote et n'engage aucun paiement.",
+        `Identifiant d'organisation: ${r.objet.org_id}`,
+        `Empreinte de la fiche: ${r.objet.fiche_sha256}`,
+        `Adresse: ${r.adresse0.toLowerCase()}`,
+      ]);
+      expect(r.texte).to.match(/^[\x20-\x7e\n]+$/);
+      expect(() => F.textePreuveFiche({ ...r.objet, org_id: "0xZZ" }, r.adresse0)).to.throw(TypeError);
+      expect(() => F.textePreuveFiche(r.objet, "0x12")).to.throw(TypeError);
+      expect(F).to.not.have.property("condensePreuveFiche");
+      // Une signature sur un condensé opaque, sur le texte d'un autre approbateur ou sur une autre fiche ne vaut rien.
+      for (const k of ["aveugles", "texteDUnAutre", "autreFiche"]) {
+        expect(r[k], k).to.deep.include({ accepte: false, code: "requete_invalide" });
+        expect(r[k].message, k).to.match(/ne recouvre pas cette adresse sur cette fiche/);
+      }
+      expect(r.declaration.accepte, JSON.stringify(r.declaration)).to.equal(true);
+      expect(r.signee.accepte, JSON.stringify(r.signee)).to.equal(true);
+      // Le registre ne garde que les deux confirmations admises ; la seconde porte les signatures, triées par adresse.
+      expect(r.registre.map((l) => l.id)).to.deep.equal([r.declaration.id, r.signee.id]);
+      expect(r.registre[0]).to.not.have.property("signatures");
+      expect(r.registre[1].signatures.map((x) => x.adresse)).to.deep.equal(membres);
+      // En développement, les deux comptent ; en production, seule celle que les approbateurs ont signée.
+      expect(r.developpement).to.deep.equal([r.declaration.id, r.signee.id]);
+      expect(r.production).to.deep.equal([r.signee.id]);
+      expect(r.autresMembres).to.deep.equal([]);
+      expect(r.message).to.match(/^confirmation hors bande absente pour le jeu d'approbateurs de 0x[0-9a-f]{64} \(fiche de contrôle 0x[0-9a-f]{64}\) \(EX-7\.26\) : en production, elle doit porter la signature de chaque approbateur sur cette fiche$/);
+      // Mutants.
+      const m1 = mutant("w1-instant-futur", [{ fichier: "agent/index.mjs", ancien: "if (Date.parse(c.instant) > horloge.murale() + TOLERANCE_INSTANT_MS) {", nouveau: "if (false) {" }]);
+      expect((await scenario(m1.racine)).futur.accepte, "mutant : l'instant futur est admis").to.equal(true);
+      const m2 = mutant("w1-signatures-remise", [{ fichier: "agent/index.mjs", ancien: "        if (c.signatures) {", nouveau: "        if (false) {" }]);
+      const mute2 = await scenario(m2.racine);
+      expect([mute2.unSeul.accepte, mute2.autrePortefeuille.accepte], "mutant : des signatures fausses sont gardées au registre").to.deep.equal([true, true]);
+      expect(mute2.production, "mutant : mais l'admission de production les revérifie").to.deep.equal([mute2.signee.id]);
+      const m3 = mutant("w1-production", [{ fichier: "agent/commandes/base.mjs", ancien: "const prouvee = (c) => membresFiche === null || ecartPreuveFiche(c, membresFiche) === null;", nouveau: "const prouvee = () => true;" }]);
+      const mute3 = await scenario(m3.racine);
+      expect(mute3.production, "mutant : la déclaration de l'exploitant suffit en production").to.deep.equal([mute3.declaration.id, mute3.signee.id]);
+    });
+  });
 });

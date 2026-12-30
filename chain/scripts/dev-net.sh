@@ -10,7 +10,7 @@
 # validateurs de taille < 4 (« bft: validator set size < 4 not supported »).
 # Quorum 2f+1 = 3, donc une faute tolérée.
 #
-# Matériel de validateur (clés secp256k1, validators.json) et données de chaîne
+# Matériel de validateur (clés secp256k1 et ML-DSA-65, validators.json) et données de chaîne
 # vivent sous chain/runtime/ (gitignoré). Le matériel est généré UNE fois au
 # premier start et réutilisé aux redémarrages : un jeu de clés neuf à chaque
 # lancement ferait refuser la chaîne existante.
@@ -48,7 +48,10 @@ chain_dir="$(cd -- "$script_dir/.." >/dev/null 2>&1 && pwd)"
 RUNTIME_DIR="${NOORTRACE_RUNTIME_DIR:-$chain_dir/runtime}"
 case "$RUNTIME_DIR" in /*) ;; *) RUNTIME_DIR="$PWD/$RUNTIME_DIR" ;; esac
 BIN="$RUNTIME_DIR/bin/noorcore"
-ALLOC_FILE="$chain_dir/config/alloc-dev.json"
+# NOORTRACE_ALLOC_FILE : autre genèse, pour un réseau jetable à part (avec NOORTRACE_RUNTIME_DIR), par exemple celle
+# où la double signature des transactions est exigée (pqTxRequired, avec NOOR_PQ_TX_REQUIRED=1 dans l'environnement).
+ALLOC_FILE="${NOORTRACE_ALLOC_FILE:-$chain_dir/config/alloc-dev.json}"
+case "$ALLOC_FILE" in /*) ;; *) ALLOC_FILE="$PWD/$ALLOC_FILE" ;; esac
 KEYS_DIR="$RUNTIME_DIR/keys"
 VALIDATORS_FILE="$RUNTIME_DIR/validators.json"
 DATA_DIR="$RUNTIME_DIR/data"
@@ -97,30 +100,34 @@ role_de() { [[ "$1" == "1" ]] && echo leader || echo follower; }
 
 # --- matériel de validateur (une seule fois) ------------------------------------
 generer_materiel() {
-  command -v node >/dev/null 2>&1 || { echo "dev-net: node introuvable (nécessaire pour générer les clés secp256k1)" >&2; exit 1; }
+  [[ -x "$BIN" ]] || { echo "dev-net: binaire introuvable : $BIN (nécessaire pour générer les clés : noorcore keygen)" >&2; exit 1; }
+  local tmp i
   mkdir -p "$KEYS_DIR"
   chmod 700 "$KEYS_DIR"
-  echo "dev-net: génération des quatre identités de validateur (secp256k1) sous $RUNTIME_DIR…"
-  # Clés via le module crypto intégré à node (aucun paquet) : clé privée de 32
-  # octets en hexadécimal, clé publique non compressée de 65 octets (préfixe
-  # 04), le format que core/consensus/valset.go et signing.go attendent.
-  # validators.json est écrit en DERNIER : sa présence atteste un matériel complet.
-  KEYS_DIR="$KEYS_DIR" VALIDATORS_FILE="$VALIDATORS_FILE" node -e '
-    const crypto = require("node:crypto");
-    const fs = require("node:fs");
-    const validators = [];
-    for (let i = 1; i <= 4; i++) {
-      const ecdh = crypto.createECDH("secp256k1");
-      ecdh.generateKeys();
-      const priv = ecdh.getPrivateKey("hex").padStart(64, "0");
-      const pub = ecdh.getPublicKey("hex");
-      if (priv.length !== 64 || pub.length !== 130 || !pub.startsWith("04")) throw new Error("clé secp256k1 inattendue");
-      fs.writeFileSync(`${process.env.KEYS_DIR}/node${i}.key`, priv + "\n", { mode: 0o600 });
-      validators.push({ id: `v${i}`, pubKeyHex: "0x" + pub });
-    }
-    fs.writeFileSync(process.env.VALIDATORS_FILE, JSON.stringify({ validators }, null, 2) + "\n");
-  '
-  echo "dev-net: matériel écrit : $VALIDATORS_FILE, $KEYS_DIR/node{1..4}.key"
+  echo "dev-net: génération des quatre identités de validateur (secp256k1 et ML-DSA-65) sous $RUNTIME_DIR…"
+  # Clés par le binaire lui-même (`noorcore keygen`) : pour chaque validateur,
+  # une clé privée secp256k1 de 32 octets et une graine ML-DSA-65 de 32 octets,
+  # en hexadécimal, et un validators.json qui porte pubKeyHex et pqPubKeyHex.
+  # Un jeu dont tous les validateurs portent une clé post-quantique fait signer
+  # le consensus sous le domaine « noor/v2/bft », avec deux signatures par
+  # ligne (docs/POST_QUANTUM_2.1.md de noorchain-core).
+  # validators.json est déplacé en DERNIER : sa présence atteste un matériel complet.
+  tmp="$(mktemp -d "$RUNTIME_DIR/keygen.XXXXXX")"
+  chmod 700 "$tmp"
+  if ! "$BIN" keygen -out "$tmp" -count "${#NODES[@]}" >/dev/null; then
+    rm -rf "$tmp"
+    echo "dev-net: noorcore keygen a échoué" >&2
+    exit 1
+  fi
+  for i in "${NODES[@]}"; do
+    [[ -s "$tmp/keys/node$i.key" && -s "$tmp/keys/node$i.pq.key" ]] || { rm -rf "$tmp"; echo "dev-net: noorcore keygen n'a pas écrit les deux clés de node$i" >&2; exit 1; }
+    install -m 600 "$tmp/keys/node$i.key" "$KEYS_DIR/node$i.key"
+    install -m 600 "$tmp/keys/node$i.pq.key" "$KEYS_DIR/node$i.pq.key"
+  done
+  grep -q '"pqPubKeyHex"' "$tmp/validators.json" || { rm -rf "$tmp"; echo "dev-net: le validators.json de noorcore keygen ne porte pas de clé post-quantique" >&2; exit 1; }
+  install -m 644 "$tmp/validators.json" "$VALIDATORS_FILE"
+  rm -rf "$tmp"
+  echo "dev-net: matériel écrit : $VALIDATORS_FILE, $KEYS_DIR/node{1..4}.key, $KEYS_DIR/node{1..4}.pq.key"
 }
 verifier_materiel() {
   local i
@@ -130,7 +137,17 @@ verifier_materiel() {
       echo "  Pour repartir d'une chaîne neuve : stop, puis supprimer $KEYS_DIR, $VALIDATORS_FILE et $DATA_DIR." >&2
       exit 1
     }
+    [[ -s "$KEYS_DIR/node$i.pq.key" ]] || {
+      echo "dev-net: $KEYS_DIR/node$i.pq.key manque : ce matériel date d'avant le jeu post-quantique (clés secp256k1 seules)." >&2
+      echo "  Une chaîne existante ne change pas de jeu de validateurs : stop, puis supprimer $KEYS_DIR, $VALIDATORS_FILE et $DATA_DIR pour repartir d'une chaîne neuve." >&2
+      exit 1
+    }
   done
+  grep -q '"pqPubKeyHex"' "$VALIDATORS_FILE" || {
+    echo "dev-net: $VALIDATORS_FILE ne porte pas de clé post-quantique (pqPubKeyHex) : matériel d'avant le jeu post-quantique." >&2
+    echo "  Stop, puis supprimer $KEYS_DIR, $VALIDATORS_FILE et $DATA_DIR pour repartir d'une chaîne neuve." >&2
+    exit 1
+  }
 }
 
 # --- lancement d'un nœud --------------------------------------------------------
@@ -162,6 +179,7 @@ lancer_noeud() {
     -validator-id "v$i" \
     -validators-file "$VALIDATORS_FILE" \
     -validator-key-file "$KEYS_DIR/node$i.key" \
+    -validator-pq-key-file "$KEYS_DIR/node$i.pq.key" \
     -boot-peers "$peers" \
     -network-profile dev \
     "${RECOVERY_FLAG[@]}" \

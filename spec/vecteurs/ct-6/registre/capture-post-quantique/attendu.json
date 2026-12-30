@@ -1,0 +1,93 @@
+{
+  "version": 0,
+  "description": "Attendus communs aux deux vérificateurs de CT-6 (référence JavaScript et binaire Go) sur dossier/ avec ancres.json : relevé du 2026-12-28, parcours TE-4 sur une chaîne réelle à double signature exigée. Les contrôles 4, 5 et 7 ne s'exécutent pas : le parcours TE-4 ne produit ni décision d'approbation ni preuve de date.",
+  "exit_code": 3,
+  "controls": [
+    {
+      "number": 1,
+      "status": "reussi",
+      "reason": null
+    },
+    {
+      "number": 2,
+      "status": "reussi",
+      "reason": null
+    },
+    {
+      "number": 3,
+      "status": "reussi",
+      "reason": null
+    },
+    {
+      "number": 4,
+      "status": "non_execute",
+      "reason": "partie_absente"
+    },
+    {
+      "number": 5,
+      "status": "non_execute",
+      "reason": "partie_absente"
+    },
+    {
+      "number": 6,
+      "status": "reussi",
+      "reason": null
+    },
+    {
+      "number": 7,
+      "status": "non_execute",
+      "reason": "partie_absente"
+    },
+    {
+      "number": 8,
+      "status": "reussi",
+      "reason": null
+    }
+  ],
+  "checks_r": [
+    {
+      "id": "R-1",
+      "status": "reussi"
+    },
+    {
+      "id": "R-2",
+      "status": "reussi"
+    },
+    {
+      "id": "R-3",
+      "status": "reussi"
+    },
+    {
+      "id": "R-4",
+      "status": "reussi"
+    },
+    {
+      "id": "R-5",
+      "status": "reussi"
+    },
+    {
+      "id": "R-6",
+      "status": "reussi"
+    },
+    {
+      "id": "R-7",
+      "status": "reussi"
+    },
+    {
+      "id": "R-8",
+      "status": "reussi"
+    },
+    {
+      "id": "R-9",
+      "status": "reussi"
+    },
+    {
+      "id": "R-10",
+      "status": "reussi"
+    }
+  ],
+  "verdict": "incomplet",
+  "incomplete_reasons": [
+    "piece_essai"
+  ]
+}

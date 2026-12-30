@@ -195,6 +195,19 @@ export function messageEip191(condense) {
 }
 
 /**
+ * Message EIP-191 (version 0x45, `personal_sign`) d'un texte de longueur
+ * quelconque : M = keccak256("\x19Ethereum Signed Message:\n" || longueur
+ * décimale || octets) (CT-1 §6.3, forme lisible). C'est ce que signe un
+ * portefeuille à qui l'on passe un texte : il l'affiche tel quel.
+ * @param {Uint8Array} octets octets du texte (au moins un)
+ * @returns {Uint8Array} 32 octets
+ */
+export function messageEip191Texte(octets) {
+  if (!(octets instanceof Uint8Array) || octets.length === 0) throw new TypeError("octets du texte attendus");
+  return keccak256(concatener(utf8(`\x19Ethereum Signed Message:\n${octets.length}`), octets));
+}
+
+/**
  * Adresse Ethereum (20 octets, hexadécimal minuscule) d'une clé privée
  * secp256k1.
  * @param {Uint8Array} clePrivee 32 octets
@@ -214,7 +227,22 @@ export function adresseDepuisClePrivee(clePrivee) {
  * @returns {Uint8Array} 65 octets
  */
 export function signerEip191(clePrivee, condense) {
-  const recouvrable = secp256k1.sign(messageEip191(condense), clePrivee, { prehash: false, lowS: true, format: "recovered" });
+  return signerMessage(clePrivee, messageEip191(condense));
+}
+
+/**
+ * Signe un texte en EIP-191 (`personal_sign`), RFC 6979, forme canonique :
+ * `signer.signMessage(texte)` d'ethers.
+ * @param {Uint8Array} clePrivee 32 octets
+ * @param {Uint8Array} octets octets du texte
+ * @returns {Uint8Array} 65 octets
+ */
+export function signerEip191Texte(clePrivee, octets) {
+  return signerMessage(clePrivee, messageEip191Texte(octets));
+}
+
+function signerMessage(clePrivee, message) {
+  const recouvrable = secp256k1.sign(message, clePrivee, { prehash: false, lowS: true, format: "recovered" });
   // Forme « recovered » de @noble/curves 2 : octet de recouvrement en tête.
   return concatener(recouvrable.subarray(1, 65), Uint8Array.of(27 + recouvrable[0]));
 }
@@ -228,6 +256,21 @@ export function signerEip191(clePrivee, condense) {
  * @returns {{adresse: string|null, canonique: boolean, raison: string|null}}
  */
 export function recouvrerAdresseEip191(condense, signature) {
+  return recouvrerAdresseMessage(() => messageEip191(condense), signature);
+}
+
+/**
+ * Recouvre l'adresse qui a signé un texte en EIP-191, avec les mêmes refus
+ * que `recouvrerAdresseEip191`.
+ * @param {Uint8Array} octets octets du texte signé
+ * @param {Uint8Array} signature 65 octets
+ * @returns {{adresse: string|null, canonique: boolean, raison: string|null}}
+ */
+export function recouvrerAdresseEip191Texte(octets, signature) {
+  return recouvrerAdresseMessage(() => messageEip191Texte(octets), signature);
+}
+
+function recouvrerAdresseMessage(message, signature) {
   if (!(signature instanceof Uint8Array) || signature.length !== 65) {
     return { adresse: null, canonique: false, raison: "signature de 65 octets attendue" };
   }
@@ -239,7 +282,7 @@ export function recouvrerAdresseEip191(condense, signature) {
   if (s > DEMI_N) return { adresse: null, canonique: false, raison: "s dans la moitié haute de l'ordre (forme non canonique)" };
   try {
     const sig = new secp256k1.Signature(r, s, v - 27);
-    const point = sig.recoverPublicKey(messageEip191(condense));
+    const point = sig.recoverPublicKey(message());
     const publique = point.toBytes(false);
     return { adresse: octetsVersHex(keccak256(publique.subarray(1)).subarray(12)), canonique: true, raison: null };
   } catch {

@@ -1651,7 +1651,7 @@ nominatif :
 | Preuve OpenTimestamps d'un point par période (`mi_periode`) | PEUT | réduit `W_bitcoin` pour la première moitié de l'heure (3.3) ; coût nul (section 12) |
 | Serveur RFC 3161 interne (section 7) | PEUT | points intermédiaires sans jeton payant ; jamais une preuve qualifiée (R1-F55) |
 | Fichier d'en-têtes Bitcoin joint au dossier (6.6) | DEVRAIT | CT-6 EX-13.7 ; sans lui, O-5 n'est pas exécutée tant que le réviseur ne produit pas le sien |
-| Copie WORM des points, jetons, preuves et enregistrements d'acquisition (5.5) | DOIT quand `storage.seal.worm` est configuré (CT-2 §12.6) | P-6 |
+| Copie WORM des points, jetons, preuves et enregistrements d'acquisition (5.5) | DOIT quand `storage.seal.worm` est configuré (CT-2 §12.6) | P-6 ; complément du 2026-12-27 (audit du 2026-12-01, constat E-2) : une configuration de production sans ancre au registre ni copie WORM est refusée au démarrage (CT-2 EX-15.4, pas 3), et l'absence d'un seul des deux, ou du composant d'ancrage, est un avertissement |
 
 ### 4.6 Comptages
 
@@ -3182,7 +3182,7 @@ transitoire.
 |---|---|---|
 | `cle_chaine_non_inscrite` (OP-9) | refus définitif | la clé de chaîne n'est pas inscrite et active sous l'organisation, ou la clé Ed25519 du document est inscrite sous une autre clé de chaîne : seule une inscription (CT-4, pas 6) ou une correction de la configuration y remédie ; un renvoi rend le même refus |
 | `cle_chaine_autre_organisation`, `cle_deja_active`, `cle_revoquee`, `cle_ed25519_active`, `cle_inconnue`, `organisation_inconnue` (OP-8) | refus définitif | état de la clé au registre, qu'aucun renvoi ne change ; une clé révoquée n'est jamais réinscrite ; remède : une nouvelle clé de chaîne (CT-4 8.4) |
-| `cle_invalide` (OP-4) | refus définitif | clé de classe de garde D sur une instance de production : le remède est dans la configuration |
+| `cle_invalide` (OP-4) | refus définitif | clé de classe de garde D sur une instance de production : le remède est dans la configuration ; complément du 2026-12-28 : aussi rendu, avant tout envoi, quand la clé de chaîne est liée au registre post-quantique de la chaîne sous une autre clé ML-DSA-65 que celle de sa graine (CT-4 EX-8.15 ; CT-2 EX-11.19, `pq_seed`) |
 | `signature_non_canonique`, `signataire_hors_jeu` (OP-7) | refus définitif | la signature de la clé de chaîne est refusée, ou son signataire n'est pas l'émetteur de l'ancre : défaut de la clé ou de sa configuration, que le renvoi reproduit |
 | `empreinte_squattee` (OP-9) | refus, conduite propre | `refusee` sans nouvel essai, pour une période comme pour un point (EX-9.7) ; code inchangé |
 | `noeud_injoignable`, `noeud_suiveur` (OP-2, CP-1), `nonce_incoherent` | transitoire | panne ou désaccord des nœuds : un autre point, ou le même plus tard, répond |

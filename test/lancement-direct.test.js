@@ -195,7 +195,7 @@ describe("Lancement direct des outils : la garde « ce module est le programme l
     it("scripts/tests/attentes.mjs sur une sortie d'essais en échec : code 1", function () {
       const fautive = path.join(travail, "sortie-fautive.txt");
       fs.writeFileSync(fautive, "  2 passing (1s)\n  1 failing\n\n  1) suite\n       essai :\n     AssertionError: x\n");
-      const r = deuxFois(RACINE, lienDepot, "scripts/tests/attentes.mjs", [fautive]);
+      const r = deuxFois(RACINE, lienDepot, "scripts/tests/attentes.mjs", [fautive, "--reussis-min", "1"]);
       expect(r.code, r.erreur).to.equal(1);
       expect(r.sortie).to.include("1 échec(s)");
     });

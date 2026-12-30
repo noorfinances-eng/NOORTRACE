@@ -234,8 +234,9 @@ type Rapport struct {
 	Verdict            string          `json:"verdict"`
 	ExitCode           int             `json:"exit_code"`
 	// IncompleteReasons : pourquoi le verdict est incomplet (EX-8.12,
-	// complément du 2026-11-23) : exigence_non_remplie, piece_essai, dans
-	// cet ordre ; vide pour valide et invalide.
+	// complément du 2026-11-23) : exigence_non_remplie, piece_essai, puis
+	// (complément du 2026-12-27, EX-6.26) confiance_non_ancree, dans cet
+	// ordre ; vide pour valide et invalide.
 	IncompleteReasons []string `json:"incomplete_reasons"`
 	Statement         Enonce   `json:"statement"`
 	Bound             *string  `json:"bound"`

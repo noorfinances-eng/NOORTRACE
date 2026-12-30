@@ -5,11 +5,11 @@
 // `policy_sha256` recopiés du `charger`), tient un état de ticket minimal
 // (nouveau, en attente, approuvé, refusé, expiré, consommé)
 // et fabrique des remises signées par des clés d'approbateurs données
-// (EIP-191, CT-1 §6.3). Il n'évalue aucune règle de CT-3 §6 : la décision
+// (EIP-191 sur le texte lisible de la décision, CT-1 §6.3). Il n'évalue aucune règle de CT-3 §6 : la décision
 // d'un appel est fixée par une fonction du test. Jamais en production.
 
 import http from "node:http";
-import { adresseDepuisClePrivee, hexVersOctets, signerApprobation, sha256Hex, utf8 } from "@noortrace/noyau";
+import { adresseDepuisClePrivee, hexVersOctets, signerApprobationTexte, sha256Hex, utf8 } from "@noortrace/noyau";
 import { ErreurServiceApprobation, ServiceApprobation } from "./approbations.mjs";
 import { analyserJsonIntegral, jcsIntegral } from "./jcs-integral.mjs";
 
@@ -125,7 +125,7 @@ export class ServiceApprobationFactice extends ServiceApprobation {
         request_hash: t.request.request_hash,
         threshold: { ...this.jeu.threshold },
         approvers: idx.map((k) => adresseDepuisClePrivee(this.cles[k])),
-        signatures: idx.map((k) => signerApprobation(this.cles[k], A)),
+        signatures: idx.map((k) => signerApprobationTexte(this.cles[k], A)),
         reason: o.reason === undefined ? null : o.reason,
       },
       approver_set: o.jeu ?? this.jeu,

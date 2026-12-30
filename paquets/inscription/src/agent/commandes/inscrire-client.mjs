@@ -15,7 +15,7 @@ import * as R from "@noortrace/ancrage/registre";
 import { LecteurJeu } from "@noortrace/approbation";
 import { Sortie } from "../sortie.mjs";
 import { TenueDossier, etape, referenceTransaction } from "../dossier.mjs";
-import { attendreHauteur, attendreRecu, capturerEtRelire, conclure, envoyer, nonceASigner } from "../envoi.mjs";
+import { attendreHauteur, attendreRecu, capturerEtRelire, conclure, envoyer, nonceASigner, preparerExpediteur, relayerLiaisonDestinatairePq } from "../envoi.mjs";
 import * as J from "../jeu.mjs";
 import { lecture, solde } from "../reseau.mjs";
 import { ecrireAtomique, serialiser } from "../donnees.mjs";
@@ -187,10 +187,12 @@ export async function inscrireClient(ctx) {
       }
       // L'adresse CREATE dépend du nonce : il est retenu une fois (recoupement des points et plancher d'EX-8.14 de CT-4),
       // puis imposé à l'envoi, comme le fait l'outil de référence pour le déploiement du jeu.
+      await preparerExpediteur(ctx, sortie, deployeur);
       const n = await nonceASigner(ctx, sortie, deployeur.adresse());
       set = R.adresseCreation(deployeur.adresse(), n);
       // La fiche de contrôle confirmée par le client, pour ce dossier tel qu'il est (complément du 2026-11-25).
-      consommerConfirmation(ctx, { operations: ["jeu_approbateurs"], orgId, ficheSha256: empreinteFiche(d, etatNotes(lireLignes(ctx.donnees.notes), orgId).nomsApprobateurs) });
+      // En production (audit du 2026-12-01, constat W-1), elle doit porter la signature de chaque approbateur.
+      consommerConfirmation(ctx, { operations: ["jeu_approbateurs"], orgId, ficheSha256: empreinteFiche(d, etatNotes(lireLignes(ctx.donnees.notes), orgId).nomsApprobateurs), membresFiche: ctx.instance.nature === "production" ? d.approvers.members : null });
       await envoyer(ctx, sortie, {
         tenue, etape: eJeu, cle: deployeur, objet: "deploiement", to: null, donnees: J.donneesDeploiement(code, setAdmin, membres, seuil), nonce: n,
         role: "jeu_approbateurs", contrat: set, contratCree: set, op11: op11Jeu(set), op12: op12Jeu(set),
@@ -299,6 +301,8 @@ export async function inscrireClient(ctx) {
       continue;
     }
     const value = pK - s;
+    // noorchain 2.1 : aucun versement vers un compte sans clé post-quantique inscrite ; la liaison de la fiche est relayée d'abord (CT-4 EX-8.15).
+    await relayerLiaisonDestinatairePq(ctx, sortie, { cle: tresorerie, vers: r.chain_key, liaison: r.chain_key_pq_binding });
     await op3(ctx, sortie, { expediteur: tresorerie.adresse(), value, destinataire: r.chain_key, provisionK: pK });
     consommerConfirmation(ctx, { operations: ["approvisionnement"], orgId, cleChaine: r.chain_key });
     const res = await envoyer(ctx, sortie, {

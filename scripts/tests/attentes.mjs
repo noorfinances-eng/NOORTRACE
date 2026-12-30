@@ -7,14 +7,23 @@
 // en attente sans condition nommée, ou pour une condition hors de la liste,
 // fait échouer le travail : un essai vidé ou sauté ne reste pas vert en silence.
 //
-//   node scripts/tests/attentes.mjs <sortie de hardhat test>
+//   node scripts/tests/attentes.mjs <sortie de hardhat test> --reussis-min <n> [--attente-max <n>]
+//
+// Planchers (audit du 2026-12-01, constat T-3) : `--reussis-min` est
+// obligatoire. Un rapport qui compte moins d'essais réussis que le plancher,
+// ou plus d'essais en attente que `--attente-max`, fait échouer le travail :
+// un rapport réduit à « 1 passing » n'est plus conforme. Les planchers du
+// travail `tests` sont écrits dans .github/workflows/ci.yml ; ils viennent du
+// dernier rapport vert de la branche principale et ne se relèvent ou ne
+// s'abaissent que par un commit qui dit pourquoi.
 //
 // Condition principale : le texte qui suit le dernier « en attente : » du
 // titre, jusqu'au premier « ; », « : » ou « ( » précédé d'une espace (ou
 // jusqu'à la fin), sans crochet fermant final. Les détails qui suivent
 // (variable, commande, motif, renvoi) ne sont pas lus. Chaque attente admise
-// est une expression ancrée au début de la condition principale, qui nomme une
-// ressource et son absence : un texte qui cite une ressource au passage
+// est une expression ancrée au début ET à la fin de la condition principale
+// (constat T-3 : « Docker absent pour rien » n'est pas « Docker absent »), qui
+// nomme une ressource et son absence : un texte qui cite une ressource au passage
 // (« chemin B éprouvé par … (…, Docker) ») n'est pas une condition admise.
 // Les essais écrivent donc d'abord la ressource absente, puis le détail.
 //
@@ -58,7 +67,7 @@ import { fileURLToPath } from "node:url";
 
 export const ADMISES = Object.freeze([
   // Docker, images, banc client fictif
-  /^Docker absent\b/,
+  /^Docker absent( ou démon dockerd injoignable)?$/,
   /^démon Docker injoignable$/,
   /^(Docker Compose|greffon docker compose) absent$/,
   /^images? absentes? du magasin local$/,
@@ -88,15 +97,15 @@ export const ADMISES = Object.freeze([
   // python-opentimestamps (travail `ancrage`)
   /^python-opentimestamps absent$/,
   // Compte 0
-  /^compte 0\b/,
+  /^compte 0( requis( pour chown)?| et setpriv requis)?$/,
   /^setpriv absent$/,
   /^superutilisateur requis$/,
   /^superutilisateur exigé$/,
   /^l'essai sous un second compte exige le superutilisateur$/,
-  /^le démon doit être lancé par le superutilisateur pour /,
+  /^le démon doit être lancé par le superutilisateur pour (lancer le serveur stdio sous un utilisateur distinct|changer d'utilisateur)$/,
   /^essai hors du compte root$/,
   // Réseau de développement, prestataires et calendriers publics, machine vierge
-  /^(le )?réseau de développement( 2124)? (absent|arrêté|n'est pas debout|ne répond pas\b)/,
+  /^(le )?réseau de développement( 2124)? (absent|arrêté|n'est pas debout|ne répond pas( eth_chainId 0x84c sur \S+)?)$/,
   /^le validateur \S+ ne répond pas( eth_chainId 0x84c)?$/,
   /^le binaire noorcore ne sert pas noor_getCommitCertificate$/,
   /^binaire noorcore absent$/,
@@ -157,16 +166,41 @@ export function controler(texte) {
   return { reussis, nEchecs, nAttente, titres, nonAdmises, complet: lignes.some((l) => /^\s+\d+ passing\b/.test(l)) };
 }
 
+/** Options de la ligne de commande : fichier, plancher des réussis, plafond des attentes ; null si l'usage est incorrect. */
+export function lireArguments(argv) {
+  const entier = (v) => (typeof v === "string" && /^(0|[1-9][0-9]{0,8})$/.test(v) ? Number(v) : null);
+  let fichier = null;
+  let reussisMin = null;
+  let attenteMax = null;
+  for (let k = 0; k < argv.length; k++) {
+    const a = argv[k];
+    if (a === "--reussis-min" || a === "--attente-max") {
+      const n = entier(argv[++k]);
+      if (n === null) return null;
+      if (a === "--reussis-min") {
+        if (reussisMin !== null || n < 1) return null;
+        reussisMin = n;
+      } else {
+        if (attenteMax !== null) return null;
+        attenteMax = n;
+      }
+    } else if (a.startsWith("--") || fichier !== null) return null;
+    else fichier = a;
+  }
+  return fichier === null || reussisMin === null ? null : { fichier, reussisMin, attenteMax };
+}
+
 function principal(argv) {
-  if (argv.length !== 1) {
-    process.stderr.write("usage : node scripts/tests/attentes.mjs <sortie de hardhat test>\n");
+  const o = lireArguments(argv);
+  if (o === null) {
+    process.stderr.write("usage : node scripts/tests/attentes.mjs <sortie de hardhat test> --reussis-min <n> [--attente-max <n>]\n");
     return 2;
   }
   let texte;
   try {
-    texte = fs.readFileSync(argv[0], "utf8");
+    texte = fs.readFileSync(o.fichier, "utf8");
   } catch (e) {
-    process.stderr.write(`attentes : ${argv[0]} illisible (${e.message})\n`);
+    process.stderr.write(`attentes : ${o.fichier} illisible (${e.message})\n`);
     return 2;
   }
   const r = controler(texte);
@@ -180,6 +214,14 @@ function principal(argv) {
     return 1;
   }
   if (r.nEchecs > 0) return 1;
+  if (r.reussis < o.reussisMin) {
+    process.stderr.write(`attentes : ${r.reussis} essais réussis, plancher ${o.reussisMin} : des essais ont disparu du rapport\n`);
+    return 1;
+  }
+  if (o.attenteMax !== null && r.nAttente > o.attenteMax) {
+    process.stderr.write(`attentes : ${r.nAttente} essais en attente, plafond ${o.attenteMax} : des essais ne tournent plus\n`);
+    return 1;
+  }
   for (const t of r.nonAdmises) {
     const c = conditionDuTitre(t);
     process.stderr.write(`attentes : attente non admise : ${t}${c === null ? "" : ` (condition principale : « ${conditionPrincipale(c)} »)`}\n`);

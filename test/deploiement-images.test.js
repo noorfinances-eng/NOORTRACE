@@ -855,9 +855,12 @@ describe("Étape 7 : images noortrace/* et construction reproductible (CT-8 §3.
       const exp = dcOk(["exec", "-T", "enregistreur", "/usr/local/bin/noortrace-ctl", "dossier", "exporter", "--dernier", "--vers", "/var/lib/noortrace-exports/premier"]);
       expect(exp).to.include('"event":"dossier_exported"');
       const conteneur = dc(["--profile", "outils", "run", "--rm", "verificateur", "/var/lib/noortrace-exports/premier"]);
-      expect(conteneur.status, conteneur.stdout.slice(-1500)).to.equal(0);
+      // Sans fichier d'ancres, rien n'échoue mais le verdict est « incomplet », code 3, raison « confiance_non_ancree »
+      // (CT-6 EX-6.26, complément du 2026-12-27 ; audit du 2026-12-01, constats V-1 et V-2).
+      expect(conteneur.status, conteneur.stdout.slice(-1500)).to.equal(3);
       mesurer("ir8");
-      // Réviseur : CRL republiée après genTime (T-10) et fichier d'ancres qui porte l'AC du serveur interne.
+      // Réviseur : CRL republiée après genTime (T-10) et fichier d'ancres qui porte l'AC du serveur interne et la clé de
+      // l'enregistreur.
       dcOk(["--profile", "outils", "run", "--rm", "-T", "horodatage-init", "crl", "--repertoire", "/var/lib/noortrace-tsa"]);
       const crl = dcOk(["--profile", "outils", "run", "--rm", "-T", "horodatage-init", "ac", "--crl", "--repertoire", "/var/lib/noortrace-tsa"]);
       const ancres = path.join(T, "ancres.json");
@@ -867,6 +870,13 @@ describe("Étape 7 : images noortrace/* et construction reproductible (CT-8 §3.
       dockerOk(["run", "--rm", "--network", "none", "--user", "0:0", "-v", `noortrace-essai-rapide-${suffixe}_exports:/e:ro`, "-v", `${dossier}:/c`, "--entrypoint", "/usr/local/bin/node", `noortrace/enregistreur:${VERSION}`, "-e", `const fs=require("fs");fs.cpSync("/e/premier","/c",{recursive:true});for(const f of fs.readdirSync("/c"))fs.chownSync("/c/"+f,${process.getuid?.() ?? 0},${process.getgid?.() ?? 0});fs.chownSync("/c",${process.getuid?.() ?? 0},${process.getgid?.() ?? 0})`]);
       const fichiersDossier = fs.readdirSync(dossier).sort();
       expect(fichiersDossier).to.include("jeton-rfc3161.der").and.not.include("preuve.ots");
+      // Clé de l'enregistreur dans les ancres : l'essai joue l'exploitant et le réviseur, et la lit dans le dossier qu'il
+      // vient d'exporter lui-même ; un réviseur réel la tient de l'exploitant par un autre canal que le dossier (N-3).
+      const clesDossier = JSON.parse(fs.readFileSync(path.join(dossier, "cles.json"), "utf8"));
+      const ancresObjet = JSON.parse(fs.readFileSync(ancres, "utf8"));
+      ancresObjet.recorders = clesDossier.keys.map((k) => ({ org_id: clesDossier.org_id, journal_id: clesDossier.journal_id, key_id: k.key_id, public_key: k.public_key, chain_key: null, source: "clé de l'enregistreur de l'installation rapide, relevée par l'exploitant" }));
+      expect(ancresObjet.recorders).to.have.length.greaterThan(0);
+      fs.writeFileSync(ancres, `${JSON.stringify(ancresObjet, null, 2)}\n`);
       const verifs = [["référence", process.execPath, [path.join(RACINE, "scripts", "verify", "dossier.mjs")]]];
       if (process.env.NOORTRACE_VERIFIER_BIN) verifs.push(["noortrace-verifier", process.env.NOORTRACE_VERIFIER_BIN, []]);
       for (const [nom, prog, avant] of verifs) {

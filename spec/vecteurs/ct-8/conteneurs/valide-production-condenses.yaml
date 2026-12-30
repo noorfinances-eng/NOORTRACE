@@ -267,7 +267,7 @@ services:
       start_period: 10s
 
   relais:
-    image: noortrace/noorcore:618fcef-noortrace@sha256:abababababababababababababababababababababababababababababababab
+    image: noortrace/noorcore:08f4060-noortrace@sha256:abababababababababababababababababababababababababababababababab
     user: "65532:65532"
     profiles: ["relais"]
     command:

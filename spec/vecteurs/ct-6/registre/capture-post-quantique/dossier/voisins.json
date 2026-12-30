@@ -1,0 +1,131 @@
+{
+  "version": 0,
+  "previous": {
+    "version": 0,
+    "seq": 1,
+    "ts": "2026-12-28T08:10:00.000Z",
+    "org_id": "0xc961b993bfef6b4920c06baf77674f6c56ecbdd97d047b67db05c74d3cfe8706",
+    "journal_id": "0x1c085ec2ae5b20dfef4c1b84694fb81a8c553e0a6e7a4fed3e5a6ada4bb9bd0e",
+    "recorder_key_id": "rec-demo-01",
+    "prev_hash": "0x0000000000000000000000000000000000000000000000000000000000000000",
+    "delegation": {
+      "launched_by": "operateur@client-fictif.example",
+      "on_behalf_of": "service-demonstration",
+      "scope": "demonstration:lecture",
+      "run_id": "run-2026122808"
+    },
+    "code": {
+      "model": null,
+      "prompt_version": null,
+      "policy_version": "demonstration-v0",
+      "recorder": "0.1.0"
+    },
+    "intent": "Lire la fiche fictive F-1 du client de démonstration",
+    "policy": {
+      "rule": "lecture de fiche autorisee",
+      "decision": "autorise",
+      "ticket": null,
+      "redaction": null
+    },
+    "approval": null,
+    "execution": {
+      "tool": "demonstration.fiche.lire",
+      "arguments": {
+        "sha256": "0x4e50a21f9c6ca4266b8b9460234d2cbb169e7f3eac3965dbd6d65875b4e5d633",
+        "length": 15,
+        "redacted": false,
+        "value": {
+          "fiche": "F-1"
+        }
+      },
+      "status": "executee",
+      "result": {
+        "sha256": "0x5aa7dfc15740b673c9c86d57814f778613fc33c565c8c5c26d60ae5affdbb178",
+        "length": 42,
+        "redacted": false,
+        "value": {
+          "fiche": "F-1",
+          "contenu": "contenu fictif"
+        }
+      },
+      "duration_ms": 12,
+      "is_error": false
+    },
+    "effects": [
+      {
+        "system": "DEMONSTRATION",
+        "action": "lecture",
+        "object": "F-1",
+        "amount": null,
+        "currency": null
+      }
+    ],
+    "context": [],
+    "hash": "0x8c21aa53db82d7437013b3e1427047a46c04b7e74f168ff6b47ca634e0ff90c8",
+    "sig": "0xdda7e98b74b480714378a154549bc334c0839e05d8d08ada53051d698aa2353e15676391dfa064a889594845e92e65845647eeefbd1b640b885ae41400f51505"
+  },
+  "next": {
+    "version": 0,
+    "seq": 3,
+    "ts": "2026-12-28T08:12:00.000Z",
+    "org_id": "0xc961b993bfef6b4920c06baf77674f6c56ecbdd97d047b67db05c74d3cfe8706",
+    "journal_id": "0x1c085ec2ae5b20dfef4c1b84694fb81a8c553e0a6e7a4fed3e5a6ada4bb9bd0e",
+    "recorder_key_id": "rec-demo-01",
+    "prev_hash": "0x35e7af91d21f58b648ebad17f0293f1cd8c9c20cc7c1ed6c2f389a56c9308214",
+    "delegation": {
+      "launched_by": "operateur@client-fictif.example",
+      "on_behalf_of": "service-demonstration",
+      "scope": "demonstration:lecture",
+      "run_id": "run-2026122808"
+    },
+    "code": {
+      "model": null,
+      "prompt_version": null,
+      "policy_version": "demonstration-v0",
+      "recorder": "0.1.0"
+    },
+    "intent": "Lire la fiche fictive F-3 du client de démonstration",
+    "policy": {
+      "rule": "lecture de fiche autorisee",
+      "decision": "autorise",
+      "ticket": null,
+      "redaction": null
+    },
+    "approval": null,
+    "execution": {
+      "tool": "demonstration.fiche.lire",
+      "arguments": {
+        "sha256": "0x9170c54100db51ed5b311063938ef06f9a30db5e5a9287bb3c1483f22c09fec0",
+        "length": 15,
+        "redacted": false,
+        "value": {
+          "fiche": "F-3"
+        }
+      },
+      "status": "executee",
+      "result": {
+        "sha256": "0x3e3587a1b07407ba5858e1bc9acad02db24e18aeb319941ea6cc1a52e26036f5",
+        "length": 42,
+        "redacted": false,
+        "value": {
+          "fiche": "F-3",
+          "contenu": "contenu fictif"
+        }
+      },
+      "duration_ms": 14,
+      "is_error": false
+    },
+    "effects": [
+      {
+        "system": "DEMONSTRATION",
+        "action": "lecture",
+        "object": "F-3",
+        "amount": null,
+        "currency": null
+      }
+    ],
+    "context": [],
+    "hash": "0x8a16a6c70c65710bd24dfc1b66f7a34e56d29aff9d3b75db68881fb388aa866b",
+    "sig": "0xf6a501be0b4dc1e2393f4a4dab5aebe057c3c31b3bead34318edc3caf4bedbf359d3175ff07a1bbb3b2619dbeb13d3a1bb54f838b08f9e735f422cc9f1a9ac06"
+  }
+}

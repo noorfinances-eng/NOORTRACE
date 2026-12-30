@@ -664,7 +664,7 @@ describe("CT-9 TE-17 : supervision en charge — démon réel de l'enregistreur 
     expect(ecarts).to.deep.equal([]);
   });
 
-  it("TE-17, dossier : un appel d'écriture relayé pendant la fenêtre de charge, exporté après la clôture de sa période (noortrace-ctl close-period --now, développement), est vérifié par les deux vérificateurs de CT-6 : aucune vérification en échec, clé d'enregistreur d'essai : verdict incomplet, code 3, raison piece_essai seule, énoncé identique", async function () {
+  it("TE-17, dossier : un appel d'écriture relayé pendant la fenêtre de charge, exporté après la clôture de sa période (noortrace-ctl close-period --now, développement), est vérifié par les deux vérificateurs de CT-6 : aucune vérification en échec, clé d'enregistreur d'essai et dossier vérifié sans ancres : verdict incomplet, code 3, raisons piece_essai et confiance_non_ancree, énoncé identique", async function () {
     await s.hote.arreter();
     const env = { ...process.env, ...s.m.env };
     const ctl = (args) => spawnSync(process.execPath, [BIN_CTL, ...args, "--configuration", s.m.chemin], { encoding: "utf8", env });
@@ -681,10 +681,10 @@ describe("CT-9 TE-17 : supervision en charge — démon réel de l'enregistreur 
     expect(JSON.parse(exporte.stdout.trim().split("\n").at(-1))).to.deep.include({ event: "dossier_exported" });
     const js = spawnSync(process.execPath, [path.join(RACINE, "scripts", "verify", "dossier.mjs"), destination, "--json"], { cwd: RACINE, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : le montage signe avec la clé d'essai rec-test-01 (pièce d'essai,
-    // EX-6.24) : rien n'échoue, mais le verdict est « incomplet », code 3, pour la seule raison « piece_essai » (EX-8.12).
+    // EX-6.24) : rien n'échoue, mais le verdict est « incomplet », code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).
     expect(js.status, js.stdout + js.stderr).to.equal(3);
     const rapportJs = JSON.parse(js.stdout);
-    expect([rapportJs.verdict, rapportJs.incomplete_reasons, rapportJs.failed_checks]).to.deep.equal(["incomplet", ["piece_essai"], []]);
+    expect([rapportJs.verdict, rapportJs.incomplete_reasons, rapportJs.failed_checks]).to.deep.equal(["incomplet", ["piece_essai", "confiance_non_ancree"], []]);
     expect(rapportJs.statement.fr).to.include(`seq ${choisi.seq} `);
     const bin = [process.env.NOORTRACE_VERIFIER_BIN, process.env.NOORTRACE_GO_BIN, path.join(RACINE, "verificateur", "dist", "noortrace-verifier-linux-amd64")].find((x) => x && fs.existsSync(x));
     executions.push({ dossier: { seq: choisi.seq, verificateur_js: { code: js.status, verdict: rapportJs.verdict }, verificateur_go: bin ? "lancé" : "absent" } });
@@ -692,7 +692,7 @@ describe("CT-9 TE-17 : supervision en charge — démon réel de l'enregistreur 
     const go = spawnSync(bin, [destination, "--json"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
     expect(go.status, go.stdout + go.stderr).to.equal(3);
     const rapportGo = JSON.parse(go.stdout);
-    expect([rapportGo.verdict, rapportGo.incomplete_reasons, rapportGo.failed_checks]).to.deep.equal(["incomplet", ["piece_essai"], []]);
+    expect([rapportGo.verdict, rapportGo.incomplete_reasons, rapportGo.failed_checks]).to.deep.equal(["incomplet", ["piece_essai", "confiance_non_ancree"], []]);
     expect(rapportGo.statement).to.deep.equal(rapportJs.statement);
     expect(Object.fromEntries(rapportGo.checks.map((x) => [x.id, x.status]))).to.deep.equal(Object.fromEntries(rapportJs.checks.map((x) => [x.id, x.status])));
   });
@@ -802,7 +802,12 @@ describe("CT-9 TM-34 et TM-35 : outil des campagnes de mesure de la supervision 
     const declenchees = brut.nominal.faux_positifs.map((x) => x.regle);
     expect(declenchees.filter((x) => x !== "noortrace_latence"), r.err).to.deep.equal([]);
     expect(parNom.get("supervision_faux_positifs")).to.include({ value: declenchees.length, target: 0, n: REGLES.length, connections: 4 });
-    expect(parNom.get("supervision_faux_positifs").conditions.at(-1)).to.equal(declenchees.length ? "règles déclenchées en nominal : noortrace_latence (1 transition(s))" : "règles déclenchées en nominal : aucune");
+    // Sous charge, la règle de latence peut être déjà déclenchée quand la fenêtre s'ouvre : le relevé compte alors zéro transition et le dit.
+    // Les deux cas sont le même résultat nominal ; la phrase du rapport doit égaler celle que donne le relevé brut.
+    const latence = brut.nominal.faux_positifs.find((x) => x.regle === "noortrace_latence");
+    if (latence) expect([[1, false], [0, true]].some(([t, d]) => latence.transitions === t && Boolean(latence.declenchee_au_debut) === d), JSON.stringify(latence)).to.equal(true);
+    const phraseLatence = latence ? `règles déclenchées en nominal : noortrace_latence (${latence.transitions} transition(s)${latence.declenchee_au_debut ? ", déclenchée au début" : ""})` : "règles déclenchées en nominal : aucune";
+    expect(parNom.get("supervision_faux_positifs").conditions.at(-1)).to.equal(phraseLatence);
     expect(parNom.get("supervision_faux_negatifs")).to.include({ value: null, target: 0 });
     expect(lu.results.filter((l) => l.name.startsWith("supervision_nominal_")).map((l) => `noortrace_${l.name.slice("supervision_nominal_".length)}`)).to.deep.equal(REGLES.map((x) => x.alert));
     // Règles régénérées depuis la configuration du montage (pending_max_ms 400 000 ms : seuil 200 000 ms).

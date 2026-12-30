@@ -358,8 +358,16 @@ func TestVecteursCT1(t *testing.T) {
 					t.Fatalf("attendu incohérent : exit_code %d, valide %v", *att.ExitCode, att.Valide)
 				}
 				if att.Valide {
-					if r := res.Rapport; r == nil || strings.Join(r.IncompleteReasons, ",") != "piece_essai" {
-						t.Errorf("incomplete_reasons attendu [piece_essai]")
+					// Complément du 2026-12-27 (EX-6.26) : sans ancres, les clés
+					// de l'enregistreur viennent du dossier seul ; la confiance
+					// non ancrée s'ajoute. Avec ancres-test.json, qui porte les
+					// clés du journal de CT-1, la pièce d'essai reste seule.
+					voulu := "piece_essai"
+					if !avec {
+						voulu = "piece_essai,confiance_non_ancree"
+					}
+					if r := res.Rapport; r == nil || strings.Join(r.IncompleteReasons, ",") != voulu {
+						t.Errorf("incomplete_reasons attendu [%s]", voulu)
 					}
 					essai := false
 					for _, w := range res.Avertissements {

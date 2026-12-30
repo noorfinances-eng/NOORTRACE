@@ -251,6 +251,14 @@ export async function monter({ repertoire, configuration = CONFIGURATION_PUBLIEE
       }
     }
   };
+  /**
+   * Attend que l'enregistreur ait chargé sa politique auprès du service
+   * d'approbation (ligne `approval_candidates` du journal d'exploitation, depuis
+   * `depuis` octets). Avant cela tout appel d'outil est bloqué (raison « approbation ») :
+   * une campagne qui appelle un outil l'attend après son premier démarrage.
+   * Hors de `demarrerEnregistreur` : la durée de reprise (TM-8) ne la compte pas.
+   */
+  m.attendrePolitique = (depuis = 0, delaiMs = 60000) => attendre(() => m.lignesExploitation(depuis).some((l) => l.event === "approval_candidates"), delaiMs, 20, "politique chargée auprès du service d'approbation");
   m.arreterEnregistreur = async () => {
     await arreter(m.enregistreur);
     m.enregistreur = null;

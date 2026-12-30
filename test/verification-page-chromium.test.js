@@ -466,15 +466,20 @@ for (const moteur of ["chromium", "firefox", "webkit"]) {
       //    deux codes diffèrent (0 et 3). Le dossier est construit au moment de l'essai avec des clés tirées au hasard :
       //    depuis la décision du porteur du 2026-11-23 (CT-6 EX-6.26), un dossier publié des vecteurs rend 3 sans --exiger
       //    aussi (pièces d'essai), et les deux codes ne différeraient plus.
+      //    Depuis le complément du 2026-12-27 d'EX-6.26, ce dossier rend 3 aussi sans les ancres du réviseur (confiance non
+      //    ancrée) : la page reçoit donc ses ancres (code 0), et la seconde exécution exige le contrôle 5, que ces ancres
+      //    sans Bitcoin ne permettent pas (code 3).
       const alea = ecrireDossier(dossierAleatoire(), fs.mkdtempSync(path.join(dir, "aleatoire-")));
       const travailleur = fs.readFileSync(path.join(construit.page, "travailleur.js"), "utf8");
       const seconde = 'executions.push(await executer([...lisible, "--json"]));';
       expect(travailleur.split(seconde)).to.have.length(2);
-      const m = await ouvrir(navigateur, construit.page, { remplacements: { "travailleur.js": Buffer.from(travailleur.replace(seconde, 'executions.push(await executer([...lisible, "--json", "--exiger", "4"]));')) } });
+      const m = await ouvrir(navigateur, construit.page, { remplacements: { "travailleur.js": Buffer.from(travailleur.replace(seconde, 'executions.push(await executer([...lisible, "--json", "--exiger", "5"]));')) } });
       try {
         await m.page.goto("https://verification.example/index.html");
         await attendreArtefact(m.page);
         await choisirRepertoire(m.page, alea.dossier);
+        await deplierOptions(m.page);
+        await m.page.setInputFiles("#entree-ancres", alea.ancres);
         await lancerVerification(m.page);
         const r = await lireResultat(m.page);
         expect(r.nonFaite).to.equal(LIBELLES.non_faite);

@@ -18,6 +18,9 @@ LISEZMOI.md, the files it takes and what was changed.
 A complete reviewer package built by scripts/paquet-reviseur/construire.mjs
 (CT-8 §13) redistributes dist/ethers.js from the npm distribution of ethers,
 under the MIT license, together with its LICENSE.md.
+It also redistributes the modules ml-dsa.js and utils.js of
+@noble/post-quantum and sha3.js and utils.js of @noble/hashes, from their npm
+distributions, under the MIT license, each together with its LICENSE file.
 
 The noortrace-verifier binary built from verificateur/ (CT-6 §14) contains
 code from the Go standard library and runtime (BSD-3-Clause, with PATENTS),

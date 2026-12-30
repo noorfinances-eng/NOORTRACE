@@ -158,7 +158,9 @@ func TestExemplesLisibles(t *testing.T) {
 	comparerExemple(t, exempleSpec(t, "node scripts/verify/dossier.mjs spec/vecteurs/ct-1/dossiers/invalide-hash-faux"), o)
 
 	// EX-8.6, point 11 : l'exigence non remplie d'abord, puis les pièces d'essai, un couple par vérification.
-	pieces := "repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5)"
+	// Complément du 2026-12-27 (EX-6.26) : vérifié sans ancres, le dossier
+	// dit aussi que ses clés d'enregistreur viennent de lui seul.
+	pieces := "repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5) ; confiance non ancrée par le réviseur : clé d'enregistreur prise dans le dossier, non dans les ancres"
 	code, o, _ = executer(ct1+"valide-seq-7", "--exiger", "4,5,8")
 	if code != 3 || !strings.Contains(o, "\nRésultat      : INCOMPLET — contrôle(s) exigé(s) non réussi(s) : 4, 5, 8 ; "+pieces+"\n") {
 		t.Errorf("--exiger 4,5,8 : code %d\n%s", code, o)
@@ -179,7 +181,7 @@ func TestExemplesLisibles(t *testing.T) {
 		t.Errorf("--exiger 1,2,3,6,7 : code %d\n%s", code, o)
 	}
 	code, o, _ = executer(ct1+"valide-seq-7", "--langue", "en", "--detail")
-	if code != 3 || !strings.Contains(o, "Offline verification") || !strings.Contains(o, "\nChecks:\n") || !strings.Contains(o, "Statement     : Event seq 7") || !strings.Contains(o, "\nResult        : INCOMPLETE — rests on test pieces: AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5)\n") {
+	if code != 3 || !strings.Contains(o, "Offline verification") || !strings.Contains(o, "\nChecks:\n") || !strings.Contains(o, "Statement     : Event seq 7") || !strings.Contains(o, "\nResult        : INCOMPLETE — rests on test pieces: AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5); trust not anchored by the reviewer: recorder key taken from the folder, not from the anchors\n") {
 		t.Errorf("anglais, --detail : %d\n%s", code, o)
 	}
 }
@@ -254,7 +256,8 @@ func TestEntreesAPart(t *testing.T) {
 	// fait échouer E-6.
 	pieces := t.TempDir()
 	if code, o, _ := executer(rep, "--pieces", pieces, "--json"); code != 3 || !strings.Contains(o, `"files": 0`) || !strings.Contains(o, `"incomplete_reasons": [
-    "piece_essai"
+    "piece_essai",
+    "confiance_non_ancree"
   ]`) {
 		t.Errorf("répertoire de pièces vide : %d", code)
 	}

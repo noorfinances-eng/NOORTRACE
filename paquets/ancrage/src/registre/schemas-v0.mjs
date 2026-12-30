@@ -1421,6 +1421,13 @@ export const SCHEMA_VALIDATEURS = Object.freeze({
         "pubKeyHex": {
           "type": "string",
           "pattern": "^0x([0-9a-f]{66}|[0-9a-f]{128}|[0-9a-f]{130})$"
+        },
+        "pqPubKeyHex": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]*$",
+          "minLength": 3906,
+          "maxLength": 3906,
+          "description": "Clé publique ML-DSA-65 (FIPS 204, 1952 octets) du validateur d'un jeu post-quantique ; présente pour tous les validateurs du jeu ou pour aucun ; le hachage du jeu la couvre (CT-6 EX-11.8)."
         }
       }
     },
@@ -1912,6 +1919,13 @@ export const SCHEMA_INSTANCE_REGISTRE = Object.freeze({
           "type": "string",
           "pattern": "^0x([0-9a-f]{66}|[0-9a-f]{128}|[0-9a-f]{130})$",
           "description": "Clé publique secp256k1 telle que validators.json la déclare ; le hachage du jeu porte sur ces octets (CT-6 EX-11.8)."
+        },
+        "pqPubKeyHex": {
+          "type": "string",
+          "pattern": "^0x[0-9a-f]*$",
+          "minLength": 3906,
+          "maxLength": 3906,
+          "description": "Clé publique ML-DSA-65 (FIPS 204, 1952 octets) du validateur d'un jeu post-quantique ; présente pour tous les validateurs du jeu ou pour aucun ; le hachage du jeu la couvre (CT-6 EX-11.8)."
         }
       }
     },

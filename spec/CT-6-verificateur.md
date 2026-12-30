@@ -198,7 +198,7 @@ EX-8.4, EX-8.6, EX-8.7 et EX-18.9, et les textes de 6.10, 7.1, 7.5, 8.3 et
 18 ; la décision du porteur prise ensuite le même jour (l'énoncé nomme les
 pièces d'essai) complète en place EX-6.8, EX-6.16, EX-6.19, EX-6.24,
 EX-9.20, EX-10.15, EX-11.22 et les textes de 6.10, 7.1 et 10.7 ; aucune
-règle n'est retirée ni renumérotée (section 16).
+règle n'est retirée ni renumérotée (section 16). Le complément du 2026-12-27 (confiance non ancrée ; audit du 2026-12-01, constats V-1 et V-2) n'ajoute ni ne retire aucune règle ; il complète en place, en le disant, EX-6.7, EX-6.26 et EX-8.12, l'exemple de 8.5 et la table de 8.6.
 
 Les vérifications élémentaires portent l'identifiant de leur famille :
 
@@ -1529,7 +1529,7 @@ traite une ancre absente comme un succès.
    dont le statut n'est pas `reussi`, ou (complément du 2026-11-19) un
    contrôle `reussi` sans valeur de preuve (EX-6.25), ou (complément du
    2026-11-23) si le rapport porte au moins un avertissement de pièce d'essai
-   d'EX-6.24, quelle que soit sa vérification (EX-6.26) ;
+   d'EX-6.24, quelle que soit sa vérification (EX-6.26), ou (complément du 2026-12-27) si la confiance n'est pas ancrée par le réviseur (EX-6.26, complément du 2026-12-27) ;
 3. sinon `valide`.
 
 Le rapport liste dans `failed_checks` les vérifications en échec et dans
@@ -1543,7 +1543,7 @@ L'énoncé dit ce qui a été prouvé (section 6.5) ; la section 7 dit ce que ce
 vaut. Pour un verdict `valide` ou `incomplet`, les contrôles 1, 2, 3 et 6 sont
 toujours réussis : leurs parties sont obligatoires (CT-1 §11.1), donc ils ne
 peuvent être non exécutés que pour `prerequis_en_echec`, qui invalide. Seuls
-les contrôles 4, 5, 7 et 8 peuvent être non exécutés pour une raison admise.
+les contrôles 4, 5, 7 et 8 peuvent être non exécutés pour une raison admise. Complément du 2026-12-27 : la raison `ancre_absente` reste admise (elle n'invalide pas), mais elle ne laisse plus le verdict `valide` : il est `incomplet` (EX-6.26, complément du 2026-12-27) ; le contrôle 6 peut être non exécuté pour `ancre_absente` (EX-12.4), avec le même effet.
 
 ### 6.5 Énoncé : construction exacte
 
@@ -2236,7 +2236,7 @@ passerait pour réelle : la table est fermée, et une telle clé ne doit servir
 dans aucun dossier. Compatibilité : un rapport produit avant ce complément
 n'a pas le membre `incomplete_reasons` et se lit comme avant (EX-8.12) ; un
 dossier ou un fichier d'ancres produits avant lui se vérifient sans
-changement de format, et leur verdict suit cette règle.
+changement de format, et leur verdict suit cette règle. **Complément du 2026-12-27 (confiance non ancrée ; audit du 2026-12-01, constats V-1 et V-2)** Un rapport n'a jamais le verdict `valide` si le réviseur n'a pas fourni lui-même de quoi le fonder, c'est-à-dire dans l'un de ces deux cas : (a) un des huit contrôles est `non_execute` avec la raison `ancre_absente` ; (b) le contrôle 6 est `reussi` et la provenance de la clé de l'événement ou de celle du manifeste (EX-6.8, `facts.recorder_keys.event_key_source`, `manifest_key_source`) est `dossier`. Si rien n'a échoué, le verdict est alors `incomplet`, code 3, avec ou sans `--exiger`, et `incomplete_reasons` porte `confiance_non_ancree` (EX-8.12) ; la ligne `Résultat` le dit par le membre « confiance non ancrée par le réviseur : », suivi, dans cet ordre et séparés par « , », de « contrôle(s) non exécuté(s) faute d'ancre : » et des numéros en ordre croissant (cas a), puis de « clé d'enregistreur prise dans le dossier, non dans les ancres » (cas b) ; en anglais « trust not anchored by the reviewer: », « control(s) not run for want of an anchor: », « recorder key taken from the folder, not from the anchors ». Ce membre vient après celui des pièces d'essai. Si le dossier est invalide, rien ne change : code 1. Raison : sans ancre du réviseur, les signatures ne sont vérifiées qu'avec les clés que le dossier déclare lui-même ; un dossier fabriqué de toutes pièces avec des clés tirées au hasard recevait `valide`, code 0, et un dossier signé par une clé d'essai recevait `valide` face à des ancres qui ne connaissaient pas cette clé, alors qu'il recevait `incomplet` sans ancres. Les raisons `hors_perimetre_version`, `partie_absente` et `piece_hors_dossier` ne sont pas concernées : `--exiger` reste le moyen d'exiger un contrôle. Le code 0 reste éprouvé par EX-A.11, dont le dossier est vérifié avec ses propres ancres. Ne changent pas : les vérifications, leurs statuts, les avertissements, les faits, l'énoncé, les schémas des dossiers et du fichier d'ancres.
 
 ## 7. Ce que le vérificateur prouve et ne prouve pas
 
@@ -3517,7 +3517,7 @@ Avertissements :
   AV-N-1 (P-5) clé d'enregistreur rec-test-02 (manifeste) : clé d'essai publiée, sans valeur de preuve hors des essais
 Parties absentes : jeton-rfc3161.der (hors périmètre CT-1), preuve.ots (hors périmètre CT-1), registre.json (hors périmètre CT-1), certificat-commit.json (hors périmètre CT-1), validateurs.json (hors périmètre CT-1)
 Borne         : verdict borné : contrôle 4 non exécuté (hors_perimetre_version), contrôle 5 non exécuté (hors_perimetre_version), contrôle 8 non exécuté (hors_perimetre_version)
-Résultat      : INCOMPLET — repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5)
+Résultat      : INCOMPLET — repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5) ; confiance non ancrée par le réviseur : clé d'enregistreur prise dans le dossier, non dans les ancres
 Énoncé        : L'événement seq 7 (hachage 0x52030a580c0532eeae4a27f821c13a242b213d3732bf83663dd177130db3bd14) du journal 0x41c240366d993e0f2a4031f7177f26cb33a68f87652b51e0979dd863f21c5164 de l'organisation 0xa581bb78871a286f5e48b72433a4440c04303db610387e877d730ddb0366daab est bien formé, chaîné à ses voisins seq 6 et 8 et inclus dans la période du 2026-11-05T09:00:00Z au 2026-11-05T10:00:00Z close par le manifeste 0xae22426f25529379efab196ba8b5f73c4729b27d8fca4409a26d803848860914 ; l'événement est signé par la clé d'enregistreur rec-test-01 (pièce d'essai, sans valeur de preuve hors des essais) et le manifeste par la clé rec-test-02 (pièce d'essai, sans valeur de preuve hors des essais), clés déclarées par le dossier ; l'événement porte l'approbation de la demande 0x22a54600beeb4674976033c5a21740dfe45a1886ff1f69082b5c18141efd122d (ticket apr-2201), signée par 0x70997970c51812dc3a010c7d01b50e0d17dc79c8 (pièce d'essai, sans valeur de preuve hors des essais) et 0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc (pièce d'essai, sans valeur de preuve hors des essais) (2 signatures, seuil de 2 sur 3 du jeu déclaré par le dossier) ; ce dossier ne prouve rien sur sa date (contrôles 4 et 5) ni sur son inscription au registre (contrôle 8).
 $ echo $?
 3
@@ -3597,7 +3597,7 @@ mise en forme (indentation, ordre des clés) suit l'ordre du schéma.
 | `warnings` | Les avertissements des sections 9 à 11 et, révision 0.2, AV-K- (sections 9.9 et 11.9) (`id` AV-…, `check`, `detail`), dans l'ordre de EX-6.15 ; un avertissement ne change aucun statut. Révision 0.3 : AV-AT- (section 5.5). |
 | `facts` | Les valeurs établies par les contrôles réussis (EX-6.13) : clés d'enregistreur et leur provenance (`source` : `dossier`, `ancres`, `registre`, ou `mixte` quand les deux clés diffèrent de provenance ; `event_key_source` et `manifest_key_source`, provenance de chaque clé, EX-6.8), approbation (`decision`, `ticket`, `approvers`, vide pour `expire`, `required`, `size`, `set_source`), et, pour les contrôles 4, 5 et 8, les valeurs que EX-9.19, EX-10.14 et EX-11.21 exigent ; `checkpoint` (révision 0.2, EX-6.17) : le point de contrôle du journal qui couvre l'événement, ou `null` ; dans un rapport `invalide`, aide au diagnostic seulement (EX-6.13). Révision 0.3 : `perimeter` (EX-6.20) : l'attestation de périmètre retenue, déclarée, ou `null`. |
 | `verdict`, `exit_code` | Section 8.3 ; le schéma impose leur concordance. |
-| `incomplete_reasons` | Complément du 2026-11-23 (EX-8.12) : pourquoi le verdict est `incomplet`, liste tirée de `exigence_non_remplie` (un contrôle exigé non réussi, ou réussi sans valeur de preuve, EX-6.25) puis `piece_essai` (au moins un avertissement d'EX-6.24, EX-6.26), dans cet ordre ; vide pour `valide` et `invalide` ; absent d'un rapport antérieur au complément. |
+| `incomplete_reasons` | Complément du 2026-11-23 (EX-8.12) : pourquoi le verdict est `incomplet`, liste tirée de `exigence_non_remplie` (un contrôle exigé non réussi, ou réussi sans valeur de preuve, EX-6.25) puis `piece_essai` (au moins un avertissement d'EX-6.24, EX-6.26), puis (complément du 2026-12-27) `confiance_non_ancree` (EX-6.26, complément du 2026-12-27), dans cet ordre ; vide pour `valide` et `invalide` ; absent d'un rapport antérieur au complément. |
 | `statement` | L'énoncé, `fr` et `en`, quelle que soit `--langue`. |
 | `bound` | La borne (EX-6.12) ou `null`. |
 | `error` | Rapport d'erreur seulement : `kind` (`usage`, `dossier_illisible`, `schemas_illisibles`, `ancres_inutilisables`, `entree_illisible`, `taille_depassee`, `erreur_interne`), `message`, `check` (la vérification N- en cause, ou `null`). |
@@ -3665,7 +3665,7 @@ ce complément ne le porte pas et reste conforme ; un lecteur (la page de
 vérification, section 18, point 20) traite un rapport sans ce membre comme
 avant le complément, d'après `inputs.required_controls` et `controls`. Le
 rapport d'erreur (code 2) ne le porte pas. Les deux implémentations le
-rendent à l'identique (section 0).
+rendent à l'identique (section 0). Complément du 2026-12-27 : l'énumération reçoit une troisième valeur, `confiance_non_ancree`, après `piece_essai` ; elle figure dans la liste si et seulement si le verdict est `incomplet` et que l'un des deux cas du complément du 2026-12-27 d'EX-6.26 est vrai ; le schéma porte `maxItems` 3.
 
 Rapport JSON du dossier complet de la section 8.5, avec les mêmes valeurs
 que le rapport lisible (chemins abrégés de même ; révision 0.2 :
@@ -3696,10 +3696,10 @@ produit l'implémentation de la révision 0.3 :
       { "id": "https://noortrace.example/schemas/v0/point-de-controle.schema.json", "sha256": "0x7c40a7edba0d099f71506ea67e790b5d05f5a4f82113156ae9c83baffb4f69f2" },
       { "id": "https://noortrace.example/schemas/v0/attestation-perimetre.schema.json", "sha256": "0xbe912c582c9f580cc21fe0144d370c36e94739dcd060d6d1b7b6f28b2d7ec86d" },
       { "id": "https://noortrace.example/schemas/v0/registre.schema.json", "sha256": "0x5944ff946b06d718d0741b149d7cc43b1fb5793b4df005497ccfb65861c21e54" },
-      { "id": "https://noortrace.example/schemas/v0/validateurs.schema.json", "sha256": "0x233e7ee41d597119c9319382eacc673f316fe891f8e271cc1032a183972825fd" },
-      { "id": "https://noortrace.example/schemas/v0/ancres-confiance.schema.json", "sha256": "0x1ab686a61d7dad8ea8e1d26b69e750e414b19e819f9a3516cb1d7c737c807d04" },
+      { "id": "https://noortrace.example/schemas/v0/validateurs.schema.json", "sha256": "0xaab2d7fccaf9279c7ba82e48a7211f45ac69193708877dcfd96e83e7c6623aa9" },
+      { "id": "https://noortrace.example/schemas/v0/ancres-confiance.schema.json", "sha256": "0x10c26cbb9b99d191f51f9668bdd89f16dc035e7d938798f203850c50fc025831" },
       { "id": "https://noortrace.example/schemas/v0/entetes-bitcoin.schema.json", "sha256": "0x77e991e484add0e308291578d8576c28a4264b5d2b2ae2c06b6832b470b6308c" },
-      { "id": "https://noortrace.example/schemas/v0/rapport-verification.schema.json", "sha256": "0x54a8556e83a9cfa3baadcb5e2bb5501acff34fb4a2cbd961f138202a360f700c" }
+      { "id": "https://noortrace.example/schemas/v0/rapport-verification.schema.json", "sha256": "0x8402162e1cab1729021c23934d1afb62c1f8d3732344945fb189b0142fccc8a4" }
     ]
   },
   "language": "fr",
@@ -4077,10 +4077,10 @@ Rapport d'erreur d'un répertoire sans `dossier.json` (code 2) :
       { "id": "https://noortrace.example/schemas/v0/point-de-controle.schema.json", "sha256": "0x7c40a7edba0d099f71506ea67e790b5d05f5a4f82113156ae9c83baffb4f69f2" },
       { "id": "https://noortrace.example/schemas/v0/attestation-perimetre.schema.json", "sha256": "0xbe912c582c9f580cc21fe0144d370c36e94739dcd060d6d1b7b6f28b2d7ec86d" },
       { "id": "https://noortrace.example/schemas/v0/registre.schema.json", "sha256": "0x5944ff946b06d718d0741b149d7cc43b1fb5793b4df005497ccfb65861c21e54" },
-      { "id": "https://noortrace.example/schemas/v0/validateurs.schema.json", "sha256": "0x233e7ee41d597119c9319382eacc673f316fe891f8e271cc1032a183972825fd" },
-      { "id": "https://noortrace.example/schemas/v0/ancres-confiance.schema.json", "sha256": "0x1ab686a61d7dad8ea8e1d26b69e750e414b19e819f9a3516cb1d7c737c807d04" },
+      { "id": "https://noortrace.example/schemas/v0/validateurs.schema.json", "sha256": "0xaab2d7fccaf9279c7ba82e48a7211f45ac69193708877dcfd96e83e7c6623aa9" },
+      { "id": "https://noortrace.example/schemas/v0/ancres-confiance.schema.json", "sha256": "0x10c26cbb9b99d191f51f9668bdd89f16dc035e7d938798f203850c50fc025831" },
       { "id": "https://noortrace.example/schemas/v0/entetes-bitcoin.schema.json", "sha256": "0x77e991e484add0e308291578d8576c28a4264b5d2b2ae2c06b6832b470b6308c" },
-      { "id": "https://noortrace.example/schemas/v0/rapport-verification.schema.json", "sha256": "0x54a8556e83a9cfa3baadcb5e2bb5501acff34fb4a2cbd961f138202a360f700c" }
+      { "id": "https://noortrace.example/schemas/v0/rapport-verification.schema.json", "sha256": "0x8402162e1cab1729021c23934d1afb62c1f8d3732344945fb189b0142fccc8a4" }
     ]
   },
   "language": "fr",
@@ -5499,7 +5499,7 @@ type     = "CONS_PROPOSAL" ou "CONS_PRECOMMIT"
 
 Signature secp256k1 de 65 octets `R ‖ S ‖ V`, `S` bas, `V` dans {0, 1} ; la
 clé recouvrée, sous forme non compressée, égale la clé du validateur nommé,
-ramenée à la même forme (R3 F12).
+ramenée à la même forme (R3 F12). Complément du 2026-12-27, jeu post-quantique (`core/consensus/pq.go` et `docs/POST_QUANTUM_2.1.md` de noorchain-core) : quand le jeu de l'ancre retenu par R-2 est post-quantique (EX-11.8), le domaine attendu de chaque ligne est `noor/v2/bft` et non `noor/v1/bft`, le condensé se calcule avec le préfixe `"noor/v2/bft-sign|"` et `LP("noor/v2/bft")`, et la ligne porte, après `sig`, un membre `sigPq` : signature ML-DSA-65 (FIPS 204) de 3309 octets, en base64, des 32 octets du même condensé, sous le contexte `noor/v2/bft`, vérifiée contre la clé `pqPubKeyHex` du validateur nommé. Les DEUX signatures sont exigées : une ligne dont l'une manque ou ne se vérifie pas est refusée, et son signataire n'est pas compté. Contre un jeu qui n'est pas post-quantique, le domaine attendu reste `noor/v1/bft` et une ligne qui porte un `sigPq` non vide est refusée ; `sigPq` absent, `null` ou vide y vaut absent. Le binaire emploie `crypto/mldsa` de la bibliothèque standard de Go, la référence JavaScript `@noble/post-quantum` ; la chaîne signe avec `cloudflare/circl` : `test/fixtures/certificat-commit/post-quantique/` porte un certificat réel et un vecteur que les trois vérifient.
 
 **EX-11.8** Hachage d'un jeu (R3 F14) : sha256(`"noor/v1/valsethash|"` ‖ pour
 chaque identifiant pris dans l'ordre croissant de ses octets : identifiant ‖
@@ -5507,7 +5507,7 @@ chaque identifiant pris dans l'ordre croissant de ses octets : identifiant ‖
 déclarations de la même clé sous deux formes (65 octets non compressée, 33
 octets compressée) donnent deux hachages : le jeu de l'ancre reprend les clés
 telles que le réseau les configure. Quorum de `N` validateurs :
-`⌊(N + f) / 2⌋ + 1`, `f = ⌊(N − 1) / 3⌋`, soit 3 pour 4 (R3 F15).
+`⌊(N + f) / 2⌋ + 1`, `f = ⌊(N − 1) / 3⌋`, soit 3 pour 4 (R3 F15). Complément du 2026-12-27 : un validateur peut porter `pqPubKeyHex`, clé publique ML-DSA-65 de 1952 octets (`0x` et 3904 chiffres hexadécimaux minuscules) ; un jeu est post-quantique quand TOUS ses validateurs en portent une. Un jeu où seuls certains en portent, où deux validateurs portent la même, ou dont une clé n'a pas 1952 octets est refusé au chargement, comme le nœud le refuse (N-1 pour l'ancre, R-1 pour `validateurs.json`). Hachage d'un jeu post-quantique : sha256(`"noor/v2/valsethash|"` ‖ pour chaque identifiant dans le même ordre : identifiant ‖ `00` ‖ clé publique telle que déclarée ‖ `00` ‖ clé ML-DSA-65 ‖ `00`) ; le quorum ne change pas.
 
 #### 11.3.4 Journaux d'événements
 
@@ -8700,7 +8700,7 @@ contrats, `deployments/noorcore.json` sauvegardé avant et restauré après.
 (octobre 2026), antérieurs aux dates fictives des manifestes de CT-1 (novembre
 2026). Aucune vérification ne compare l'heure déclarée d'un bloc à
 `generated_at` (EX-11.18) : cette incohérence des vecteurs est sans effet et
-documentée dans `INDEX.md`.
+documentée dans `INDEX.md`. Complément du 2026-12-28 : `registre/capture-post-quantique/` s'ajoute à cette capture sans la remplacer ni être lu d'aucun générateur ; il porte les pièces réelles d'un parcours TE-4 joué sur une chaîne noorchain 2.1 (consensus `noor/v2/bft` à deux signatures, EX-11.7 et EX-11.8 ; double signature des transactions exigée, CT-4 EX-8.15) : un dossier, son fichier d'ancres, les captures de l'outil, la genèse et `attendu.json` (code 3, `incomplet`, contrôle 8 réussi, R-1 à R-10 réussies, mêmes attendus pour les deux implémentations) ; sa procédure et ses limites sont dans son `CAPTURE.md`.
 
 **EX-A.15** (révision 0.2) Complément de capture, exécuté une fois selon la
 procédure d'EX-A.8 sur le même réseau de développement (contrats de

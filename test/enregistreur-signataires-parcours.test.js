@@ -47,7 +47,7 @@ import { verifierRepertoireDossier } from "@noortrace/noyau/dossier-fichiers";
 import { ServiceApprobationFactice } from "@noortrace/enregistreur/factice";
 import { Coeur, validerConfiguration, resoudreSecrets, lireEvenements, signataireDepuisConfiguration } from "@noortrace/enregistreur";
 import { RACINE, repertoireTemporaire } from "./fixtures/enregistreur-coeur/outils.mjs";
-import { certificats } from "./fixtures/enregistreur-worm/outils.mjs";
+import { certificats, demarrerS3, mandataireTls, creerBucketVerrouille, fichierSecret, identifiantsRole, arreterConteneur } from "./fixtures/enregistreur-worm/outils.mjs";
 import { REFERENCE, detruireMutants, configurationDemon, demarrer, arreter, appelerOutil, attendre, sante } from "./fixtures/enregistreur-adversarial/demon.mjs";
 import {
   IMAGES_SIGNATAIRES, dockerEtImage, softHsmDisponible, jetonSoftHsm, demarrerTransit, demarrerKmsLocalStack, tpmDisponible, demarrerSwtpm,
@@ -108,12 +108,31 @@ before(async function () {
   serveurService = await service.servir(0);
   bin = construireVerificateur(dir);
 });
-after(function () {
+after(async function () {
   serveurService?.close();
+  await supportWorm?.prox.fermer();
+  if (supportWorm) arreterConteneur(supportWorm.s3.nom);
   arreterConteneurs();
   detruireMutants();
   if (dir) fs.rmSync(dir, { recursive: true, force: true });
 });
+
+/**
+ * Copie non modifiable des démons de production du parcours (audit du 2026-12-01, constat E-2) : une configuration de
+ * production sans ancre au registre ni copie non modifiable est refusée. Ces démons n'ont pas de chaîne : ils reçoivent un
+ * support S3 à Object Lock réel (LocalStack en conteneur, l'image du parcours KMS), derrière un mandataire TLS de
+ * l'autorité de l'essai, lancé une fois pour le fichier ; chaque parcours a son bucket verrouillé (mode compliance).
+ */
+let supportWorm = null;
+async function wormDuParcours(nom) {
+  if (!supportWorm) {
+    const s3 = await demarrerS3(`noortrace-test-parcours-worm-${process.pid}`);
+    supportWorm = { s3, prox: await mandataireTls(tls, { port: s3.port }) };
+  }
+  const bucket = `noortrace-parcours-${nom.replace(/[^a-z0-9-]/g, "-")}-${process.pid}`;
+  await creerBucketVerrouille(supportWorm.prox.origine, bucket, { ca: tls.caPem });
+  return { type: "s3-object-lock", bucket, prefix: "parcours/", mode: "compliance", retain_days: 4018, endpoint: supportWorm.prox.origine, region: null, legal_hold_on_write: false, lock_audit_interval_days: 30, copy_pieces: true };
+}
 
 let n = 0;
 /**
@@ -134,6 +153,8 @@ async function configurationParcours(signer, o) {
     const t = c.config.policy.servers.demo.transport;
     t.user = "nobody";
     t.integrity = { sha256: N.sha256Hex(new Uint8Array(fs.readFileSync(t.command[0]))) };
+    c.config.storage.seal.worm = { ...(await wormDuParcours(`p${n}-${o.nom}`)), credentials: { file: fichierSecret(path.join(d, "secrets", "worm-ecrivain"), identifiantsRole("ecrivain")) } };
+    c.env.NODE_EXTRA_CA_CERTS = tls.ca;
   }
   Object.assign(c.env, o.env ?? {});
   const v = validerConfiguration(new TextEncoder().encode(JSON.stringify(c.config)));
@@ -225,10 +246,35 @@ function verifierParcours(ev, classe, type) {
   }
 }
 
+/**
+ * Fichier d'ancres du réviseur pour un dossier du parcours : la clé publique de l'enregistreur seule. Depuis le complément
+ * du 2026-12-27 de CT-6 EX-6.26 (audit du 2026-12-01, constats V-1 et V-2), un dossier vérifié sans ancres n'a plus le
+ * verdict « valide ». L'essai joue l'exploitant et le réviseur : il relève la clé dans le dossier qu'il vient d'exporter
+ * lui-même ; un réviseur réel la tient de l'exploitant par un autre canal que le dossier (N-3). Écrit hors du dossier.
+ */
+function ancresDuDossier(d) {
+  const cles = JSON.parse(fs.readFileSync(path.join(d, "cles.json"), "utf8"));
+  expect(cles.keys, d).to.have.length.greaterThan(0);
+  const ancres = {
+    version: 0,
+    label: "Ancres de l'essai du parcours des signataires : clé de l'enregistreur",
+    prepared_by: "test/enregistreur-signataires-parcours.test.js",
+    prepared_at: "2026-12-27T00:00:00.000Z",
+    tsa_authorities: [],
+    revocation: { crls: [], statements: [] },
+    bitcoin: null,
+    registry: null,
+    recorders: cles.keys.map((k) => ({ org_id: cles.org_id, journal_id: cles.journal_id, key_id: k.key_id, public_key: k.public_key, chain_key: null, source: "clé de l'enregistreur du parcours, relevée par l'exploitant" })),
+  };
+  const fichier = `${d.replace(/[\\/]+$/, "")}.ancres.json`;
+  fs.writeFileSync(fichier, `${JSON.stringify(ancres, null, 2)}\n`);
+  return fichier;
+}
+
 function verifierParGo(ctx, ev) {
   if (!bin) enAttente(ctx, "go1.27.3 absent (NOORTRACE_GO_BIN)");
   for (const d of ev.dossiers) {
-    const r = spawnSync(bin, [d, "--json"], { encoding: "utf8" });
+    const r = spawnSync(bin, [d, "--ancres", ancresDuDossier(d), "--json"], { encoding: "utf8" });
     expect(r.status, r.stdout + r.stderr).to.equal(0);
     const rapport = JSON.parse(r.stdout);
     expect(rapport.verdict, d).to.equal("valide");
@@ -533,7 +579,7 @@ describe("CT-9 TE-16, ligne « clé indisponible » de la matrice de CT-2 §14.2
   });
 
   it("fin de ligne : période close, dossier de l'écriture scellée après le rétablissement valide pour l'implémentation de référence (scripts/verify/dossier.mjs) et pour le binaire Go", function () {
-    const r = spawnSync(process.execPath, [path.join(RACINE, "scripts", "verify", "dossier.mjs"), ev.dossiers[0], "--json"], { encoding: "utf8", cwd: RACINE });
+    const r = spawnSync(process.execPath, [path.join(RACINE, "scripts", "verify", "dossier.mjs"), ev.dossiers[0], "--ancres", ancresDuDossier(ev.dossiers[0]), "--json"], { encoding: "utf8", cwd: RACINE });
     expect(r.status, r.stdout + r.stderr).to.equal(0);
     expect(JSON.parse(r.stdout).verdict).to.equal("valide");
     verifierParGo(this, ev);

@@ -9,7 +9,7 @@
 // de clé privée.
 
 import {
-  condenseApprobation, decoderHorodatage, estHex, hexVersOctets, octetsVersHex, recouvrerAdresseEip191,
+  condenseApprobation, decoderHorodatage, estHex, formeApprobation, hexVersOctets, octetsVersHex, recouvrerAdresseEip191,
 } from "@noortrace/noyau";
 import { IDS, registreSchemas } from "./schema.mjs";
 
@@ -72,6 +72,20 @@ export function adresseDuVote(champs, signature) {
   return adresse;
 }
 
+/**
+ * Forme sous laquelle une signature canonique vaut pour l'approbateur sur A
+ * (CT-1 §6.3) : `"texte"` (le portefeuille a montré le texte lisible T_A),
+ * `"condense"` (il a montré les 32 octets de D_A), ou `null` si elle ne
+ * recouvre l'approbateur sous aucune des deux.
+ * @param {object} champs champs de A
+ * @param {string} signature forme canonique
+ * @param {string} approbateur adresse en minuscules
+ * @returns {"texte"|"condense"|null}
+ */
+export function formeDuVote(champs, signature, approbateur) {
+  return formeApprobation(objetA(champs), signature, approbateur);
+}
+
 const MOTIF_SOURCE = /^(CuratorSet c=[0-9]{1,20} r=0x[0-9a-f]{40} s=0x[0-9a-f]{40} h=[0-9]{1,20}\.\.[0-9]{1,20} b=0x[0-9a-f]{64}( repli)?|jeu statique de la politique .{1,128})$/u;
 
 /**
@@ -107,7 +121,7 @@ export function verifierRemise(remise, ctx) {
   if (a.approvers.length !== a.signatures.length) return non("SG-5", "signature_invalide");
   const champs = { decision: a.decision, ticket: a.ticket, request_hash: a.request_hash, org_id: ctx.org_id, journal_id: ctx.journal_id };
   for (let i = 0; i < a.signatures.length; i++) {
-    if (adresseDuVote(champs, a.signatures[i]) !== a.approvers[i]) return non("SG-5", "signature_invalide");
+    if (formeDuVote(champs, a.signatures[i], a.approvers[i]) === null) return non("SG-5", "signature_invalide");
   }
   // SG-6 : A-3
   const jeu = remise.approver_set;

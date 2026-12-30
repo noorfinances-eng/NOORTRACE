@@ -88,7 +88,10 @@ describe("CT-6 : dossiers complets de spec/vecteurs/ct-6 par la ligne de command
       // Complément du 2026-11-23 (EX-6.26) : `valid` dit qu'aucune vérification n'échoue ; le verdict d'un tel dossier
       // des vecteurs est `incomplet` (pièces d'essai), et le rapport dit pourquoi (EX-8.12).
       expect(doc.verdict, nom).to.equal(a.valid ? "incomplet" : "invalide");
-      expect(doc.incomplete_reasons, nom).to.deep.equal(a.valid ? ["piece_essai"] : []);
+      // Complément du 2026-12-27 (EX-6.26) : s'y ajoute la confiance non ancrée quand le dossier est vérifié sans fichier
+      // d'ancres (clés d'enregistreur du dossier seul) ou qu'un contrôle n'est pas exécuté faute d'ancre.
+      const nonAncree = a.anchors === null || doc.controls.some((c) => c.status === "non_execute" && c.reason === "ancre_absente");
+      expect(doc.incomplete_reasons, nom).to.deep.equal(!a.valid ? [] : nonAncree ? ["piece_essai", "confiance_non_ancree"] : ["piece_essai"]);
       // La borne posée par la conception (EX-6.12) suit les contrôles non exécutés et leur raison.
       const non = doc.controls.filter((c) => c.status === "non_execute");
       expect(a.bound, nom).to.deep.equal(non.length ? { fr: `verdict borné : ${non.map((c) => `contrôle ${c.number} non exécuté (${c.reason})`).join(", ")}`, en: `bounded verdict: ${non.map((c) => `control ${c.number} not run (${c.reason})`).join(", ")}` } : null);
@@ -302,7 +305,8 @@ describe("CT-6 : compatibilité avec les dossiers de CT-1 (EX-6.14, V-7)", funct
           // le rapport disant pourquoi (EX-8.12).
           expect(corps.exit_code, etiquette).to.equal(a.valide ? 3 : 1);
           expect(corps.verdict, etiquette).to.equal(a.valide ? "incomplet" : "invalide");
-          expect(corps.incomplete_reasons, etiquette).to.deep.equal(a.valide ? ["piece_essai"] : []);
+          // Complément du 2026-12-27 (EX-6.26) : sans ancres, les clés d'enregistreur viennent du dossier seul.
+          expect(corps.incomplete_reasons, etiquette).to.deep.equal(!a.valide ? [] : avec ? ["piece_essai"] : ["piece_essai", "confiance_non_ancree"]);
           if (a.valide) expect(corps.warnings.some((w) => V.estAvertissementEssai(w.id)), etiquette).to.equal(true);
           expect(corps.failed_checks, etiquette).to.deep.equal(a.controles_en_echec);
           // invalide-raison-blancs (révision 0.5 de CT-1) déclare jeton-rfc3161.der absent sous une raison de blancs, autre que
@@ -384,13 +388,14 @@ describe("CT-6 : compatibilité avec les dossiers de CT-1 (EX-6.14, V-7)", funct
     const r = lancer([path.join(racine, "valide-seq-7")]);
     // Complément du 2026-11-23 (CT-6 EX-6.26) : clés et approbateurs d'essai, code 3 ; la ligne « Résultat » le dit.
     expect(r.code).to.equal(3);
-    expect(r.stdout).to.include("\nRésultat      : INCOMPLET — repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5)\n");
+    // Complément du 2026-12-27 (EX-6.26) : vérifié sans ancres, il dit aussi que ses clés viennent du dossier seul.
+    expect(r.stdout).to.include("\nRésultat      : INCOMPLET — repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5) ; confiance non ancrée par le réviseur : clé d'enregistreur prise dans le dossier, non dans les ancres\n");
     const normaliser = (t) => t.trimEnd().split("\n").map((l) => l.replace(/^(Vérificateur {2}: scripts\/verify\/dossier\.mjs 0\.1\.0) \(node v[0-9.]+\)$/, "$1 (node)").replace(/^(Répertoire {4}: ).*$/, "$1…"));
     expect(normaliser(r.stdout)).to.deep.equal(normaliser(bloc));
     const exige = lancer([path.join(racine, "valide-seq-7"), "--exiger", "4,5,8"]);
     expect(exige.code).to.equal(3);
     // EX-8.6, point 11 : l'exigence non remplie d'abord, les pièces d'essai ensuite.
-    expect(exige.stdout).to.include("Résultat      : INCOMPLET — contrôle(s) exigé(s) non réussi(s) : 4, 5, 8 ; repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5)\n");
+    expect(exige.stdout).to.include("Résultat      : INCOMPLET — contrôle(s) exigé(s) non réussi(s) : 4, 5, 8 ; repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5) ; confiance non ancrée par le réviseur : clé d'enregistreur prise dans le dossier, non dans les ancres\n");
     expect(exige.stdout.split("\n").find((l) => l.startsWith("Énoncé"))).to.equal(r.stdout.split("\n").find((l) => l.startsWith("Énoncé")));
   });
 
@@ -403,7 +408,7 @@ describe("CT-6 : compatibilité avec les dossiers de CT-1 (EX-6.14, V-7)", funct
     for (const [f, contenu] of Object.entries(fichiers)) fs.writeFileSync(path.join(rep, f), contenu);
     const { code, doc } = rapportJSON([rep]);
     // Code 3 : signé par rec-test-01, clé d'essai (EX-6.26) ; rien n'échoue, aucune exigence.
-    expect([code, doc.verdict, doc.incomplete_reasons, doc.failed_checks]).to.deep.equal([3, "incomplet", ["piece_essai"], []]);
+    expect([code, doc.verdict, doc.incomplete_reasons, doc.failed_checks]).to.deep.equal([3, "incomplet", ["piece_essai", "confiance_non_ancree"], []]);
     expect([doc.controls[6].status, doc.controls[6].reason, doc.controls[6].summary]).to.deep.equal(["non_execute", "partie_absente", "approbations.json absent (aucune approbation liée)"]);
     expect(doc.checks.filter((c) => ["A-2", "A-3", "A-4"].includes(c.id)).map((c) => c.reason)).to.deep.equal(["partie_absente", "partie_absente", "partie_absente"]);
     expect(doc.statement.fr).to.equal(
@@ -604,7 +609,7 @@ describe("CT-6 : pièces fournies à part et second manifeste (EX-4.6, EX-4.7)",
     for (const p of pieces) fs.writeFileSync(path.join(rep, p.sha256.slice(2)), Buffer.from(p.bytes, "utf8"));
     const ok = rapportJSON([dossier, "--pieces", rep]);
     // Code 3 : le dossier de démonstration de CT-2 est signé par une clé d'essai (CT-6 EX-6.26) ; rien n'échoue.
-    expect([ok.code, ok.doc.failed_checks, ok.doc.incomplete_reasons]).to.deep.equal([3, [], ["piece_essai"]]);
+    expect([ok.code, ok.doc.failed_checks, ok.doc.incomplete_reasons]).to.deep.equal([3, [], ["piece_essai", "confiance_non_ancree"]]);
     expect(ok.doc.inputs.pieces).to.deep.equal({ path: rep, files: 7 });
     expect(ok.doc.checks.find((c) => c.id === "E-6").detail).to.equal("7 pièce(s) fournie(s) à part vérifiée(s)");
     const cible = J.analyserJSONStrict(fs.readFileSync(path.join(dossier, "evenement.json"))).execution.result.sha256.slice(2);
@@ -652,8 +657,9 @@ describe("CT-6 : génération déterministe de spec/vecteurs/ct-6", function () 
       marcher(racine);
       return out.sort();
     };
-    // Entrées que le générateur lit et ne réécrit jamais (EX-A.1) : la capture et confrontation/.
-    const entree = (f) => f.startsWith("registre/capture/") || f.startsWith("confrontation/");
+    // Entrées que le générateur ne réécrit jamais (EX-A.1) : la capture et confrontation/, qu'il lit, et la capture
+    // d'une chaîne post-quantique (complément du 2026-12-28), qu'il ne lit pas.
+    const entree = (f) => f.startsWith("registre/capture/") || f.startsWith("registre/capture-post-quantique/") || f.startsWith("confrontation/");
     const produits = lister(sortie);
     expect(produits).to.deep.equal(lister(CT6).filter((f) => !entree(f)));
     for (const f of produits) expect(J.sha256(fs.readFileSync(path.join(sortie, f))), f).to.equal(J.sha256(fs.readFileSync(path.join(CT6, f))));
@@ -988,7 +994,7 @@ describe("CT-6 révision 0.3 : attestation de périmètre (section 5.5, EX-6.19 
     const { code, doc } = rapportJSON([path.join(CT1, "dossiers", "valide-at1-taille")]);
     // Code 3, non 1 : AT-1 est sans effet sur le verdict ; 3 et non 0 parce que le dossier de CT-1 est signé par une
     // clé d'essai (complément du 2026-11-23, EX-6.26).
-    expect([code, doc.verdict, doc.incomplete_reasons]).to.deep.equal([3, "incomplet", ["piece_essai"]]);
+    expect([code, doc.verdict, doc.incomplete_reasons]).to.deep.equal([3, "incomplet", ["piece_essai", "confiance_non_ancree"]]);
     expect(doc.failed_checks).to.deep.equal([]);
     const at1 = doc.checks.find((c) => c.id === "AT-1");
     expect(at1.status).to.equal("echoue");
@@ -1012,10 +1018,11 @@ describe("CT-6 révision 0.3 : attestation de périmètre (section 5.5, EX-6.19 
     // Complément du 2026-11-19 (CT-6 EX-6.25) : code 3, mais seulement parce que les contrôles 6 et 7 reposent sur les clés et
     // les approbateurs d'essai de CT-1 §13 ; l'attestation non retenue n'y est pour rien (contrôles 6 et 7 réussis).
     expect(r.code).to.equal(3);
-    expect(r.stdout).to.include("INCOMPLET — contrôle(s) exigé(s) sans valeur de preuve (pièce d'essai) : 6, 7 ; repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5)\n");
-    // Exigence remplie (1, 2, 3), mais pièces d'essai : code 3 pour elles seules (EX-6.26).
+    expect(r.stdout).to.include("INCOMPLET — contrôle(s) exigé(s) sans valeur de preuve (pièce d'essai) : 6, 7 ; repose sur des pièces d'essai : AV-N-1 (E-8), AV-N-2 (E-9), AV-N-1 (P-5) ; confiance non ancrée par le réviseur : clé d'enregistreur prise dans le dossier, non dans les ancres\n");
+    // Exigence remplie (1, 2, 3), mais pièces d'essai : code 3 pour elles (EX-6.26) et, le dossier étant vérifié sans
+    // ancres, pour la confiance non ancrée (complément du 2026-12-27).
     const trois = rapportJSON([path.join(CT1, "dossiers", "valide-at3-signature-substituee"), "--exiger", "1,2,3"]);
-    expect([trois.code, trois.doc.incomplete_reasons]).to.deep.equal([3, ["piece_essai"]]);
+    expect([trois.code, trois.doc.incomplete_reasons]).to.deep.equal([3, ["piece_essai", "confiance_non_ancree"]]);
     // Les rapports des dossiers antérieurs portent facts.perimeter à null, en dernière clé de facts.
     for (const n of ["valide-seq-7-complet", "valide-point-de-controle-complet", "invalide-t6-signature"]) {
       const { doc } = rapportJSON(argumentsDossier(n).args);
@@ -1167,8 +1174,10 @@ describe("CT-6 complément du 2026-11-23 : dossiers d'essai (EX-6.26, EX-8.12, E
       [[COMPLET, "--ancres", ANCRES_TEST, "--entetes-bitcoin", CHAINE], 3, ["piece_essai"]],
       [[COMPLET, "--ancres", ANCRES_TEST, "--entetes-bitcoin", CHAINE, "--exiger", "4"], 3, ["exigence_non_remplie", "piece_essai"]],
       [[COMPLET, "--ancres", ANCRES_TEST, "--exiger", "5"], 3, ["exigence_non_remplie", "piece_essai"]],
-      [[path.join(CT1, "dossiers", "valide-seq-7"), "--exiger", "4,5,8"], 3, ["exigence_non_remplie", "piece_essai"]],
-      [[path.join(CT1, "dossiers", "valide-seq-7")], 3, ["piece_essai"]],
+      // Complément du 2026-12-27 (EX-6.26) : vérifié sans ancres, la confiance non ancrée vient en dernier.
+      [[path.join(CT1, "dossiers", "valide-seq-7"), "--exiger", "4,5,8"], 3, ["exigence_non_remplie", "piece_essai", "confiance_non_ancree"]],
+      [[path.join(CT1, "dossiers", "valide-seq-7")], 3, ["piece_essai", "confiance_non_ancree"]],
+      [[path.join(DOSSIERS, "non-execute-n3-cle-non-ancree"), "--ancres", path.join(CT6, "ancres", "ancres-cle-non-ancree.json"), "--entetes-bitcoin", CHAINE], 3, ["piece_essai", "confiance_non_ancree"]],
       [[path.join(CT1, "dossiers", "invalide-hash-faux")], 1, []],
       [[path.join(DOSSIERS, "invalide-t2-jeton-autre-manifeste"), "--ancres", ANCRES_TEST, "--entetes-bitcoin", CHAINE, "--exiger", "4"], 1, []],
     ];
@@ -1250,6 +1259,62 @@ describe("CT-6 complément du 2026-11-23 : dossiers d'essai (EX-6.26, EX-8.12, E
     }
   });
 
+  it("EX-6.26 (complément du 2026-12-27 ; audit du 2026-12-01, constats V-1 et V-2) : un dossier aux clés tirées au hasard ne reçoit le verdict valide qu'avec les ancres du réviseur ; sans ancres, avec des ancres sans clé d'enregistreur, ou signé par la clé d'essai face à des ancres qui ne la connaissent pas, il est incomplet, code 3, raison confiance_non_ancree, dans les deux implémentations", function () {
+    const rep = tmp("noortrace-ct6-non-ancre-");
+    try {
+      const reel = dossierAleatoire();
+      const a = ecrireDossier(reel, path.join(rep, "reel"));
+      const c = ecrireDossier(reel.variantes.cleEnregistreurEssai(), path.join(rep, "cle-essai"));
+      const ecrire = (nom, objet) => {
+        const f = path.join(rep, nom);
+        fs.writeFileSync(f, JSON.stringify(objet));
+        return f;
+      };
+      const ancresReel = JSON.parse(fs.readFileSync(a.ancres, "utf8"));
+      const ancresEssai = JSON.parse(fs.readFileSync(c.ancres, "utf8"));
+      const sansCles = ecrire("ancres-sans-cles.json", { ...ancresReel, recorders: [] });
+      const essaiSansCles = ecrire("ancres-essai-sans-cles.json", { ...ancresEssai, recorders: [] });
+      // Les ancres du réviseur connaissent le journal, mais sous un autre identifiant de clé : le contrôle 6 n'est
+      // pas exécuté (N-3, ancre_absente), et la clé d'essai du dossier n'est alors jamais annoncée (constat V-2).
+      const autreCle = ecrire("ancres-autre-cle.json", { ...ancresEssai, recorders: [{ ...ancresEssai.recorders[0], key_id: "rec-autre-99", public_key: ancresReel.recorders[0].public_key }] });
+      const CLE = "clé d'enregistreur prise dans le dossier, non dans les ancres";
+      const cas = [
+        ["dossier réel, ses ancres", [a.dossier, "--ancres", a.ancres], 0, "valide", [], null],
+        ["dossier réel, sans ancres", [a.dossier], 3, "incomplet", ["confiance_non_ancree"], `contrôle(s) non exécuté(s) faute d'ancre : 4, ${CLE}`],
+        ["dossier réel, ancres sans clé d'enregistreur", [a.dossier, "--ancres", sansCles], 3, "incomplet", ["confiance_non_ancree"], CLE],
+        ["clé d'essai, sans ancres", [c.dossier], 3, "incomplet", ["piece_essai", "confiance_non_ancree"], `contrôle(s) non exécuté(s) faute d'ancre : 4, ${CLE}`],
+        ["clé d'essai, ancres sans clé d'enregistreur", [c.dossier, "--ancres", essaiSansCles], 3, "incomplet", ["piece_essai", "confiance_non_ancree"], CLE],
+        ["clé d'essai, ancres d'un autre identifiant de clé", [c.dossier, "--ancres", autreCle], 3, "incomplet", ["confiance_non_ancree"], "contrôle(s) non exécuté(s) faute d'ancre : 6"],
+      ];
+      let go = null;
+      for (const [nom, args, code, verdict, raisons, membre] of cas) {
+        const r = deux(args);
+        go = r.go;
+        for (const [impl, v] of [["JavaScript", r.js], ["Go", r.go]]) {
+          if (!v) continue;
+          const quoi = `${nom}, ${impl}`;
+          expect([v.code, v.doc.verdict, v.doc.exit_code, v.doc.incomplete_reasons], quoi).to.deep.equal([code, verdict, code, raisons]);
+          expect(v.doc.failed_checks, quoi).to.deep.equal([]);
+          expect(v.doc.blocking_unexecuted, quoi).to.deep.equal([]);
+          expect(J.validerSchema(v.doc, SCHEMAS[V.ID_SCHEMA_RAPPORT], { registre: SCHEMAS }), quoi).to.deep.equal([]);
+          const resultat = v.lisible.split("\n").find((l) => l.startsWith("Résultat"));
+          if (membre === null) expect(resultat, quoi).to.equal("Résultat      : VALIDE — aucune vérification en échec, aucune vérification non exécutée sans raison admise");
+          else expect(resultat.endsWith(`confiance non ancrée par le réviseur : ${membre}`), `${quoi} : ${resultat}`).to.equal(true);
+        }
+        if (r.go) expect(JSON.stringify(r.go.doc.incomplete_reasons), nom).to.equal(JSON.stringify(r.js.doc.incomplete_reasons));
+      }
+      // La fonction de lecture du rapport rend les mêmes faits que le verdict.
+      const sans = rapportJSON([a.dossier]).doc;
+      expect(V.confianceNonAncree(sans)).to.deep.equal({ controles: [4], cles_du_dossier: true, vrai: true });
+      expect(V.confianceNonAncree(rapportJSON([a.dossier, "--ancres", a.ancres]).doc)).to.deep.equal({ controles: [], cles_du_dossier: false, vrai: false });
+      // Rapport lisible en anglais : même membre, mêmes numéros.
+      expect(lancer([a.dossier, "--langue", "en"]).stdout).to.include("\nResult        : INCOMPLETE — trust not anchored by the reviewer: control(s) not run for want of an anchor: 4, recorder key taken from the folder, not from the anchors\n");
+      if (!go) enAttenteSansBinaire(this);
+    } finally {
+      fs.rmSync(rep, { recursive: true, force: true });
+    }
+  });
+
   it("EX-6.8 (complément du 2026-11-23) : l'énoncé de valide-seq-7-complet fait suivre chaque pièce d'essai qu'il nomme de « (pièce d'essai, sans valeur de preuve hors des essais) » (clés rec-test-01 et rec-test-02, les deux approbateurs, l'autorité AC de test CT-6, le registre noortrace-2124-dev), le réseau regtest avec les mêmes mots, dans les deux langues et les deux implémentations ; les détails d'EX-6.24 disent « sans valeur de preuve hors des essais »", function () {
     const r = deux([COMPLET, "--ancres", ANCRES_TEST, "--entetes-bitcoin", CHAINE]);
     const a = lireJSON(COMPLET, "attendu.json");
@@ -1271,5 +1336,99 @@ describe("CT-6 complément du 2026-11-23 : dossiers d'essai (EX-6.26, EX-8.12, E
     }
     if (r.go) expect(r.go.doc.statement).to.deep.equal(r.js.doc.statement);
     else enAttenteSansBinaire(this);
+  });
+});
+
+// ---------------------------------------------------------------------------
+describe("CT-6 : capture d'une chaîne post-quantique (spec/vecteurs/ct-6/registre/capture-post-quantique, consensus noor/v2/bft et double signature des transactions exigée)", function () {
+  this.timeout(600000);
+  const PQ = path.join(CT6, "registre", "capture-post-quantique");
+  const BIN = process.env.NOORTRACE_VERIFIER_BIN && fs.existsSync(process.env.NOORTRACE_VERIFIER_BIN) ? process.env.NOORTRACE_VERIFIER_BIN : null;
+  const ATTENDU = lireJSON(PQ, "attendu.json");
+  const ARGS = [path.join(PQ, "dossier"), "--ancres", path.join(PQ, "ancres.json")];
+  const juger = (doc, code) => {
+    expect(code).to.equal(ATTENDU.exit_code);
+    expect(doc.verdict).to.equal(ATTENDU.verdict);
+    expect(doc.incomplete_reasons).to.deep.equal(ATTENDU.incomplete_reasons);
+    expect(doc.failed_checks).to.deep.equal([]);
+    expect(doc.controls.map((c) => ({ number: c.number, status: c.status, reason: c.reason }))).to.deep.equal(ATTENDU.controls);
+    expect(doc.checks.filter((c) => c.id.startsWith("R-")).map((c) => ({ id: c.id, status: c.status }))).to.deep.equal(ATTENDU.checks_r);
+  };
+  /** Copie du dossier où un octet de la signature ML-DSA-65 d'un précommit du premier certificat est changé. */
+  const dossierAltere = () => {
+    const d = tmp("noortrace-verificateur-pq-");
+    fs.cpSync(path.join(PQ, "dossier"), d, { recursive: true });
+    const f = path.join(d, "certificat-commit.json");
+    const doc = JSON.parse(fs.readFileSync(f, "utf8"));
+    const ligne = JSON.parse(doc.certificates[0].precommits[0].line);
+    const sig = Buffer.from(ligne.sigPq, "base64");
+    sig[100] ^= 1;
+    ligne.sigPq = sig.toString("base64");
+    doc.certificates[0].precommits[0].line = JSON.stringify(ligne);
+    fs.writeFileSync(f, JSON.stringify(doc));
+    return d;
+  };
+
+  it("les pièces sont celles d'une chaîne post-quantique : chaque ligne signée des trois certificats est du domaine noor/v2/bft et porte sig et sigPq, le jeu de validateurs porte quatre clés ML-DSA-65, chaque transaction des six blocs capturés est sous l'enveloppe 0x4E dans la proposition, la genèse exige la double signature", function () {
+    const certificats = lireJSON(PQ, "dossier", "certificat-commit.json").certificates;
+    expect(certificats.length).to.equal(3);
+    for (const c of certificats) {
+      for (const l of [c.proposal.line, ...c.precommits.map((p) => p.line)]) {
+        const ligne = JSON.parse(l);
+        expect(ligne.domain).to.equal("noor/v2/bft");
+        expect(Buffer.from(ligne.sig, "base64").length).to.be.greaterThan(0);
+        expect(Buffer.from(ligne.sigPq, "base64").length).to.equal(3309);
+      }
+    }
+    const jeu = lireJSON(PQ, "dossier", "validateurs.json");
+    const membres = JSON.stringify(jeu).match(/"pqPubKeyHex":"0x[0-9a-f]{3904}"/g) ?? [];
+    expect(membres.length).to.be.at.least(4);
+    let transactions = 0;
+    for (const f of fs.readdirSync(path.join(PQ, "captures")).filter((x) => /^certificat-\d+\.json$/.test(x))) {
+      const c = lireJSON(PQ, "captures", f);
+      const ligne = JSON.parse((c.result ?? c).proposal.line);
+      for (const t of ligne.body?.txsRaw ?? ligne.txsRaw) {
+        expect(Buffer.from(t, "base64")[0], f).to.equal(0x4e);
+        transactions += 1;
+      }
+    }
+    expect(transactions).to.equal(6);
+    const genese = lireJSON(PQ, "genese.json");
+    expect(genese.pqTxRequired).to.equal(true);
+    expect(genese.alloc.every((e) => /^0x[0-9a-f]{3904}$/.test(e.pqPubKey))).to.equal(true);
+  });
+
+  it("vérificateur de référence : code 3, verdict incomplet (piece_essai), contrôles et vérifications R-1 à R-10 d'attendu.json ; une signature ML-DSA-65 altérée dans un précommit : le contrôle 8 échoue", function () {
+    const r = rapportJSON(ARGS);
+    juger(r.doc, r.code);
+    const d = dossierAltere();
+    try {
+      const a = rapportJSON([d, "--ancres", path.join(PQ, "ancres.json")]);
+      expect(a.code).to.equal(1);
+      expect(a.doc.controls.find((c) => c.number === 8).status).to.equal("echoue");
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
+  });
+
+  it("binaire Go : mêmes attendus, et même échec du contrôle 8 sur la signature ML-DSA-65 altérée", function () {
+    if (!BIN) {
+      (this.currentTest ?? this.test).title += " — en attente : binaire Go de CT-6 absent (NOORTRACE_VERIFIER_BIN) ; vérificateur JavaScript jugé";
+      this.skip();
+    }
+    const lancerGo = (args) => {
+      const r = spawnSync(BIN, [...args, "--json"], { encoding: "utf8", cwd: PROJECT_ROOT, maxBuffer: 64 * 1024 * 1024 });
+      return { code: r.status, doc: JSON.parse(r.stdout) };
+    };
+    const r = lancerGo(ARGS);
+    juger(r.doc, r.code);
+    const d = dossierAltere();
+    try {
+      const a = lancerGo([d, "--ancres", path.join(PQ, "ancres.json")]);
+      expect(a.code).to.equal(1);
+      expect(a.doc.controls.find((c) => c.number === 8).status).to.equal("echoue");
+    } finally {
+      fs.rmSync(d, { recursive: true, force: true });
+    }
   });
 });

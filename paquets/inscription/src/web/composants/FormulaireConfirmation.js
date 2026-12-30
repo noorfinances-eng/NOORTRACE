@@ -151,6 +151,20 @@ export default function FormulaireConfirmation({ slug, orgId, comptes, montant =
     if (lue.erreur) return refuser("piece_sha256", "hachage");
     const objet = administration ? { org_id: orgId, digest: v.digest } : adresses ? { org_id: orgId, fiche_sha256: v.fiche_sha256 } : { org_id: orgId, cle_chaine: v.cle_chaine };
     const confirmation = { operation, objet, personne_client: v.personne_client, canal: v.canal, instant: saisi, piece_sha256: lue.valeur };
+    // Audit du 2026-12-01, constat W-1 : les signatures des approbateurs sur la fiche, quand le client les a remises
+    // (exigées en production). La forme seule est lue ici ; l'agent vérifie chaque signature.
+    const collees = adresses ? String(f.get("signatures") ?? "").trim() : "";
+    if (collees !== "") {
+      let liste = null;
+      try {
+        liste = JSON.parse(collees);
+      } catch {
+        liste = null;
+      }
+      const forme = Array.isArray(liste) && liste.length >= 1 && liste.length <= 32 && liste.every((x) => x !== null && typeof x === "object" && Object.keys(x).sort().join(",") === "adresse,signature" && /^0x[0-9a-fA-F]{40}$/.test(x.adresse) && /^0x[0-9a-fA-F]{130}$/.test(x.signature));
+      if (!forme) return refuser("signatures", "signatures_fiche");
+      confirmation.signatures = liste.map((x) => ({ adresse: x.adresse, signature: x.signature }));
+    }
     setEtat({ saisie: null, refus: null, inscrite: null, envoi: false });
     // L'heure du poste n'est redite que si elle est bien celle de l'instant relu (elle ne l'est plus après une retouche à la main).
     setRelecture({ confirmation, local: versInstant(local).slice(0, 16) === saisi.slice(0, 16) ? localEnClair(local) : "", piece: piece?.nom && empreinte.trim().toLowerCase() === lue.valeur ? piece.nom : null });
@@ -269,6 +283,7 @@ export default function FormulaireConfirmation({ slug, orgId, comptes, montant =
             </div>
           ),
         })}
+        {adresses ? champ("signatures", "Signatures des approbateurs (si le client les a remises)", "Chaque approbateur peut signer, avec son propre portefeuille, le texte de confirmation que montre la page de la fiche : son portefeuille lui affiche ce texte avant de signer, et c'est la preuve qu'il a lui-même confirmé son adresse. Collez ici la liste remise par le client. Sur l'instance de production, l'outil n'accepte la confirmation qu'avec la signature de chaque approbateur ; ailleurs, ce champ peut rester vide.", (a) => <textarea {...a} className="nt-saisie nt-saisie-fixe" data-type="texte" rows={4} />) : null}
       </fieldset>
       <div className="nt-bandeau nt-bandeau-avertissement">
         <Icone nom="alerte" />

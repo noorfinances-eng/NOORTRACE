@@ -6,6 +6,165 @@ is tagged.
 
 ## Unreleased
 
+- Post-quantum chain, 2026-12-29, node moved to the current noorchain: the
+  node is now built from noorchain-core `08f4060d8041d87e501bb9b46760997d8662e05f`
+  (main of 2026-12-29) instead of `7761ee0…`; the private patch applies
+  unchanged (same fingerprint). New image
+  `noortrace/noorcore:08f4060-noortrace@sha256:cb966ed7…6bea4296`, built
+  twice with the same digest. That noorchain adds an entry rule: on a chain
+  that requires the envelope, the node refuses any transfer to an account
+  with no post-quantum key in the registry. A chain key with no balance
+  cannot send its own bind call, so the former order (fund, then let the
+  key bind itself) no longer works: the enrolment of a client failed on the
+  real chain (`transaction_refusee`, "recipient has no post-quantum key in
+  the registry"). Change: the recorder key sheet (`cle_enregistreur` of
+  `inscription-client-v0`) takes an optional member `chain_key_pq_binding`,
+  the call data of `bind(who, pqPub, secpSig, pqSig)` signed by both keys
+  of the chain key; the recorder daemon provides it in the anchoring state
+  (`chain_key_pq_binding`, `next_chain_key_pq_binding`); the reference
+  registry tool and the enrolment agent check it offline, relay it from
+  the funder before the transfer, read the registry back and keep the nonce
+  floor; invalid data or a key already bound to another ML-DSA-65 key stop
+  with `cle_invalide`. The demonstration registry relays the binding of its
+  chain key the same way (`REGISTRE_DEV_LIAISON_PQ`). New functions
+  `verifierAppelLiaisonPq` (anchoring component) and `verifierAppelLiaison`
+  (independent reference). The test nodes reproduce the new refusal. Proven
+  on a separate chain that requires the envelope, with the binary taken
+  from the image: contract deployment, round trip, full TE-4 course (exit
+  code 0, both verifiers). Known limits: the daemon exposes the binding in
+  its state, but the key sheet itself is still assembled by hand (no
+  command prints the whole sheet); the reference vectors of CT-4 and CT-8
+  still describe the October instance.
+- Post-quantum chain, 2026-12-29, nonce after the bind call: the bind
+  transaction consumes a nonce but writes no send file, so it was absent from
+  the nonce floor of CT-4 EX-8.14. When the point that returned its receipt
+  was one block ahead of the others, the next transaction was signed with the
+  nonce the bind call had just consumed and was refused. The `Envoyeur`, the
+  enrolment agent and the reference registry tool now keep a floor of the
+  bind nonce + 1 for the rest of the process (in memory: a process restarted
+  inside that one-block window still reads the points only). Tests:
+  `test/ancrage-registre-envoyeur-pq.test.js`,
+  `test/inscription-agent-nonce-plancher.test.js`,
+  `test/inscription-agent-pq.test.js` (each fails without the fix).
+- Post-quantum chain, 2026-12-28, fourth step (first part): the recorder's
+  registry transactions can carry the second signature of noorchain 2.1.
+  New module `paquets/ancrage/src/registre/enveloppe-pq.mjs` (envelope
+  `0x4E`, bind call to the native registry). When the chain key has an
+  ML-DSA-65 seed (new optional configuration member
+  `anchoring.registry.chain_key.pq_seed`, a secret reference), the sender
+  binds the key in the registry before its first transaction, then submits
+  every transaction enveloped; the written send file and the transaction
+  hash stay those of the inner transaction. Without a seed nothing changes.
+  Fixed while proving it on a real chain: the consensus proposal carries
+  the enveloped bytes while the header counts the inner transaction, so
+  capture check CP-4 failed on an enveloped transaction; CP-4 (anchoring
+  component and reference verifier) now compares the inner transaction.
+  Real capture kept as a test fixture
+  (`test/fixtures/ancrage-registre/ancre-enveloppee/`). The demonstration
+  recorder uses a public test seed. Custody of the ML-DSA-65 key: in
+  production it lives in AWS KMS (new member `pq_key`, the ARN of an
+  `ML_DSA_65` key; classes B and C), which signs the FIPS 204 message
+  representative the recorder computes (`EXTERNAL_MU`,
+  `ML_DSA_SHAKE_256`), so the private key never leaves the service; a seed
+  read from a secret (`pq_seed`) is accepted with class D only, which
+  production refuses. An earlier text of this entry said that no custody
+  service signs ML-DSA-65: that was wrong. Known limit: the KMS path is
+  tested against a local service speaking the AWS KMS protocol, not
+  against AWS itself. Second part, same day: every sender now carries the
+  second signature. The onboarding agent and the reference registry tool
+  bind their accounts and envelope their transactions for the senders
+  listed in the file named by `NOORTRACE_GRAINES_PQ` (independent
+  implementations, `scripts/lib/enveloppe-pq.mjs` for the tool; their
+  keys, secp256k1 and ML-DSA-65 alike, are read from files, not from a
+  custody service: known limit). The demonstration actors envelope too,
+  and the demonstration chain now REQUIRES the envelope (genesis
+  `pqTxRequired`, test seeds bound at genesis). Hardhat scripts reach such
+  a chain through `scripts/deploy/pont-enveloppe-pq.mjs` (`NOOR_RPC_URL`);
+  `chain/scripts/dev-net.sh` accepts another genesis
+  (`NOORTRACE_ALLOC_FILE`). Proved on real chains that refuse any
+  single-signature transaction: contract deployment, the TE-4 registry
+  journey with both verifiers, and the whole reference demonstration (12
+  transactions, none bare). Validation now also refuses a class D
+  `next_chain_key` in production, as the specification already said. Not
+  done: `rotate` of a bound post-quantum key is not sent; the envelope
+  signature is not re-verified offline (the sender key lives in chain
+  state); the CT-4, CT-6 and CT-8 reference vectors still come from the
+  October instance.
+- Post-quantum chain, 2026-12-28, third step: the node image and the reference
+  demonstration now run on noorchain 2.1. `chain/` builds noorchain-core
+  7761ee0 (Go 1.26.12) with the refreshed `noor_getCommitCertificate` patch
+  (`chain/patches/EMPREINTES`); the image is
+  `noortrace/noorcore:7761ee0-noortrace@sha256:54319c0a…b232f601`, rebuilt
+  twice to the same digest (`chain/docker/README.md`). `dev-net.sh` and the
+  demonstration registry generate validators with both keys, so consensus
+  signs under `noor/v2/bft`. Fixed: the registry export dropped
+  `pqPubKeyHex` from `validateurs.json`, which made check R-3 fail on a
+  post-quantum chain. The reference demonstration and both demonstration
+  cases pass end to end on this chain. Not done yet: transactions sent by
+  noortrace still carry a single secp256k1 signature (dev profile), and the
+  CT-4 and CT-6 reference vectors still describe the October instance
+  (commit 618fcef).
+- Post-quantum validator sets (noorchain 2.1), 2026-12-27, first step. Both
+  verifiers accept and check commit certificates of a chain whose validators
+  all carry an ML-DSA-65 key (`pqPubKeyHex` in the validator set): domain
+  `noor/v2/bft`, set hash under `noor/v2/valsethash|` binding both keys of
+  each validator, and two signatures of the same digest on every line, `sig`
+  (secp256k1) and `sigPq` (ML-DSA-65, FIPS 204, context `noor/v2/bft`), both
+  required (CT-6 EX-11.7 and EX-11.8, supplement of 2026-12-27). A mixed set,
+  a shared or mis-sized post-quantum key, and a `sigPq` on a `noor/v1/bft`
+  line are refused. The Go binary uses `crypto/mldsa` of the standard
+  library (no new dependency); the JavaScript reference uses
+  `@noble/post-quantum` 0.8.0, whose ML-DSA module the reviewer package now
+  carries (CT-8 EX-13.21). Schemas `validateurs-v0`, `ancres-confiance-v0`
+  and `instance-registre-v0` admit `pqPubKeyHex`. Tests run against a real
+  certificate of a four-validator post-quantum network built from a copy of
+  noorchain-core 7761ee0, and against the ML-DSA-65 vector the chain pins.
+  Second step: the anchoring component applies the same rule when it
+  captures a certificate (`paquets/ancrage/src/registre/certificat.mjs`,
+  CT-4 CP-4), and the registry tools keep `pqPubKeyHex` when they copy a
+  validator set into an instance manifest, an anchors file or
+  `validateurs.json`. Not yet done: the chain scripts and patch of `chain/`,
+  the independent verifier of the CT-4 vectors, dual-signed transactions
+  and the contracts.
+- Corrections of the audit of 2026-12-01 (twelve findings of high severity),
+  2026-12-27. Verdict (V-1, V-2): the verifier no longer returns "valid",
+  exit code 0, unless the reviewer supplied the anchors that found it. A
+  control not run for want of an anchor, or a recorder key taken from the
+  dossier alone, gives "incomplete", exit code 3, with the new reason
+  `confiance_non_ancree` in `incomplete_reasons` (CT-6 EX-6.26 and EX-8.12,
+  supplement of 2026-12-27; both implementations, report schema, CT-6 vector
+  index, verification page). A dossier fabricated with random keys used to
+  receive exit code 0. Recorder (E-1, E-2): a journal shorter on disk than
+  what its signed manifests and checkpoints cover is refused at start-up
+  (`journal_rollback`); a production configuration with neither a registry
+  anchor nor a write-once copy is refused at start-up and by
+  `validate-config` (pointer `/storage/seal/worm`): nothing outside the
+  daemon would witness a shortened journal; with only one of the two
+  witnesses, or without the anchoring component, the daemon starts and each
+  absence gives a warning at every start-up. Onboarding (W-1): the confirmation of the
+  approvers' address sheet can carry one signature per approver, checked by
+  the agent and required on a production instance; what each approver
+  signs is a readable five-line text shown by the wallet (`personal_sign`),
+  never an opaque 32-byte digest; a confirmation dated in
+  the future or with an all-zero fingerprint is refused (CT-4 EX-7.26,
+  supplement of 2026-12-27). Continuous integration (T-1 to T-4): the Go
+  binary's verdict is tested, pending tests are bounded by exact reasons and
+  by floors, and a new job checks that every test the plan cites actually
+  ran. Public pages (P-1, P-2): time-stamping, journal isolation and the SDK
+  are described as they are. W-4, first part: an approval may now be signed over a readable six-line
+  text (decision, ticket, organisation, journal, request) that the wallet
+  displays, instead of the opaque 32-byte digest; both verifiers, the
+  approval service and the recorder accept either form (CT-1 §6.3 and E-9,
+  supplement of 2026-12-27). W-4, second part: the operator's console asks
+  the wallet to sign that text and shows it on the signing screen; the code
+  comparison screen, its second code and their instructions are removed
+  (CT-3 EX-9.7, EX-9.18, EX-9.20, supplements of 2026-12-27; wording of the
+  instructions to be confirmed by the owner). The wallet still does not show
+  the amount or the payee: the README says so. W-4, third part: in production
+  the approval service refuses a vote signed over the 32-byte digest and the
+  recorder refuses a decision carrying such a signature (`signature_invalide`);
+  dossier verifiers still accept both forms.
+
 - Build step 8, supplement of 2026-11-25: owner's decisions on the client
   onboarding tool (étape 8, complément du 2026-11-25 : décisions du porteur,
   outil d'inscription). Two rules, each written first as a dated supplement

@@ -235,24 +235,62 @@ export function horodatage(champ, v) {
  * 2026-11-25) pour `jeu_approbateurs`.
  */
 export function lireConfirmation(c) {
-  clesExactes("confirmation", c, ["operation", "objet", "personne_client", "canal", "instant", "piece_sha256"], ["operation", "objet", "personne_client", "canal", "instant", "piece_sha256"]);
+  C.objet("confirmation", c);
+  // Audit du 2026-12-01, constat W-1 : la confirmation de la fiche peut porter la preuve venue du client, une
+  // signature par approbateur (`signatures`) ; ce membre n'existe que pour `jeu_approbateurs`.
+  const avecSignatures = c.operation === "jeu_approbateurs" && "signatures" in c;
+  const membres = ["operation", "objet", "personne_client", "canal", "instant", "piece_sha256"];
+  clesExactes("confirmation", c, avecSignatures ? [...membres, "signatures"] : membres, membres);
   if (!OPERATIONS_CONFIRMATION.includes(c.operation)) throw new ErreurChamp("requete_invalide", "confirmation.operation", "jeu_approbateurs, approvisionnement, approvisionner ou administrer-jeu attendu");
   // Objet (EX-7.26) : la clé de chaîne d'un approvisionnement, le condensé de la demande d'administration du jeu, ou
   // l'empreinte de la fiche de contrôle des adresses des approbateurs (complément du 2026-11-25).
   const membre = c.operation === "administrer-jeu" ? "digest" : c.operation === "jeu_approbateurs" ? "fiche_sha256" : "cle_chaine";
   clesExactes("confirmation.objet", c.objet, ["org_id", membre], ["org_id", membre]);
   const objet = { org_id: C.hachage("confirmation.objet.org_id", c.objet.org_id) };
-  if (membre === "digest") objet.digest = C.hachage("confirmation.objet.digest", c.objet.digest);
-  else if (membre === "fiche_sha256") objet.fiche_sha256 = C.hachage("confirmation.objet.fiche_sha256", c.objet.fiche_sha256);
+  if (membre === "digest") objet.digest = empreinteNonNulle("confirmation.objet.digest", c.objet.digest);
+  else if (membre === "fiche_sha256") objet.fiche_sha256 = empreinteNonNulle("confirmation.objet.fiche_sha256", c.objet.fiche_sha256);
   else objet.cle_chaine = C.adresse("confirmation.objet.cle_chaine", c.objet.cle_chaine);
-  return {
+  const lue = {
     operation: c.operation,
     objet,
     personne_client: C.texte("confirmation.personne_client", c.personne_client, { max: 256 }),
     canal: C.texte("confirmation.canal", c.canal, { max: 256 }),
     instant: horodatage("confirmation.instant", c.instant),
-    piece_sha256: C.hachage("confirmation.piece_sha256", c.piece_sha256),
+    piece_sha256: empreinteNonNulle("confirmation.piece_sha256", c.piece_sha256),
   };
+  if (avecSignatures) lue.signatures = lireSignaturesFiche(c.signatures);
+  return lue;
+}
+
+/** Nombre maximal de signatures d'approbateurs sur une confirmation de fiche (la taille maximale d'un jeu, CT-3). */
+export const SIGNATURES_FICHE_MAX = 32;
+const MOTIF_SIGNATURE = /^0x[0-9a-fA-F]{130}$/;
+
+/**
+ * Empreinte de 32 octets qui n'est pas faite de zéros (audit du 2026-12-01, constat W-1) : une empreinte nulle ne
+ * désigne aucune pièce.
+ */
+function empreinteNonNulle(champ, v) {
+  const h = C.hachage(champ, v);
+  if (/^0x0{64}$/.test(h)) throw new ErreurChamp("requete_invalide", champ, "empreinte nulle refusée : elle ne désigne aucune pièce");
+  return h;
+}
+
+/**
+ * Lit les signatures des approbateurs sur la fiche (audit du 2026-12-01, constat W-1) : 1 à 32 objets
+ * `{ adresse, signature }`, une adresse au plus une fois, rendus triés par adresse. La forme seule est lue ici ;
+ * l'agent vérifie que chaque signature recouvre son adresse et que les adresses sont celles de la fiche.
+ */
+function lireSignaturesFiche(v) {
+  if (!Array.isArray(v) || v.length < 1 || v.length > SIGNATURES_FICHE_MAX) throw new ErreurChamp("requete_invalide", "confirmation.signatures", `liste de 1 à ${SIGNATURES_FICHE_MAX} signatures attendue`);
+  const lues = v.map((s, i) => {
+    const champ = `confirmation.signatures[${i}]`;
+    clesExactes(champ, s, ["adresse", "signature"], ["adresse", "signature"]);
+    if (typeof s.signature !== "string" || !MOTIF_SIGNATURE.test(s.signature)) throw new ErreurChamp("requete_invalide", `${champ}.signature`, "signature 0x et 130 chiffres hexadécimaux attendue");
+    return { adresse: C.adresse(`${champ}.adresse`, s.adresse), signature: s.signature.toLowerCase() };
+  });
+  if (new Set(lues.map((s) => s.adresse)).size !== lues.length) throw new ErreurChamp("requete_invalide", "confirmation.signatures", "une adresse au plus une fois");
+  return lues.sort((a, b) => (a.adresse < b.adresse ? -1 : 1));
 }
 
 /** Lit l'identité d'un exploitant (`exploitant <name>`). */

@@ -298,6 +298,15 @@ Cinquième lecture, même date (CT-6 §18, EX-18.5 et EX-18.9) :
   dossier a été préparé sans elle), ou une pièce présente d'une forme que
   cette version ne contrôle pas ; une phrase chacune.
 
+Complément du 2026-12-27 (CT-6 EX-6.26 ; audit du 2026-12-01, constats V-1 et
+V-2) : `incomplete_reasons` peut porter une troisième valeur,
+`confiance_non_ancree`, quand un contrôle n'a pas pu être fait faute d'ancre ou
+qu'une clé d'enregistreur vient du dossier seul. Sous le code 3, la page ajoute
+alors la ligne « Confiance non établie par vous : … » (`#confiance-non-ancree`,
+après `#pieces-essai`) ; quand c'est la seule raison, la phrase courante est
+`phrase_3_non_ancree`, qui dit de demander la liste des références de
+confiance et de recommencer. Rien de cela sous le code 0.
+
 Décisions du porteur du 2026-11-23 (CT-6 EX-6.26, EX-8.12, §18 point 20) :
 
 - **Incomplet par pièce d'essai.** Le vérificateur ne rend plus jamais le

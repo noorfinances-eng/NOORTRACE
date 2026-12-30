@@ -282,8 +282,49 @@ export function reglesHorsSchema(c) {
     if (worm.legal_hold_on_write === true && prod) err("/storage/seal/worm/legal_hold_on_write", "refusé en production (EX-12.31)", true);
   }
 
+  // Ancrage et copie non modifiable en production (CT-5 EX-4.10 ; CT-2 §12.6 ;
+  // audit du 2026-12-01, constat E-2) : une configuration de production sans
+  // ancre au registre, sans copie non modifiable et sans composant d'ancrage
+  // était admise sans un mot. Sans registre NI copie non modifiable, rien hors
+  // du démon ne témoigne du journal : un journal raccourci sur le disque est
+  // indétectable (constat E-1). Cette configuration est refusée. Avec un seul
+  // des deux témoins, le démon démarre et l'absence de l'autre est dite par un
+  // avertissement, écrit à chaque démarrage et par `validate-config` ; l'absence
+  // du composant d'ancrage (RFC 3161, OpenTimestamps) aussi.
+  if (prod) {
+    const sansRegistre = c.anchoring?.registry?.enabled !== true;
+    const sansWorm = c.storage?.seal?.worm === null || c.storage?.seal?.worm === undefined;
+    if (sansRegistre && sansWorm) {
+      err("/storage/seal/worm", "production sans ancre au registre ni copie non modifiable : un journal raccourci sur le disque n'aurait aucun témoin hors du démon ; activer anchoring.registry ou configurer storage.seal.worm (CT-5 EX-4.10 ; CT-2 §12.6)", null);
+    } else if (sansRegistre) {
+      avert("/anchoring/registry/enabled", "production sans ancre au registre : l'ancre de chaque point est un DOIT de production, sans elle l'ordre des événements n'a de témoin hors du démon que la copie non modifiable (CT-5 EX-4.10)");
+    } else if (sansWorm) {
+      avert("/storage/seal/worm", "production sans copie non modifiable : un journal raccourci sur le disque n'a de témoin hors du démon que les ancres du registre (CT-2 §12.6)");
+    }
+    if (c.anchoring?.ancrage === null || c.anchoring?.ancrage === undefined) {
+      avert("/anchoring/ancrage", "production sans composant d'ancrage : ni contresignature RFC 3161 ni preuve OpenTimestamps, la fenêtre de date de CT-5 §3.3 n'est pas tenue (CT-5 EX-4.10)");
+    }
+  }
+
   // Chaîne de clé du registre en production (EX-11.19).
   if (prod && c.anchoring?.registry?.chain_key?.class === "D") err("/anchoring/registry/chain_key/class", "classe D refusée en production (EX-11.19)", "D");
+  if (prod && c.anchoring?.registry?.next_chain_key?.class === "D") err("/anchoring/registry/next_chain_key/class", "classe D refusée en production (EX-11.19)", "D");
+
+  // Clé ML-DSA-65 de la seconde signature des transactions (EX-11.19,
+  // complément du 2026-12-28) : gardée par le service (`pq_key`, classes B et
+  // C) ; une graine lue d'un secret (`pq_seed`) n'est admise qu'avec la classe
+  // D et jamais en production, quelle que soit la classe.
+  for (const membre of ["chain_key", "next_chain_key"]) {
+    const ck = c.anchoring?.registry?.[membre];
+    if (!ck || typeof ck !== "object") continue;
+    const ici = `/anchoring/registry/${membre}`;
+    const graine = ck.pq_seed !== null && ck.pq_seed !== undefined;
+    const garde = ck.pq_key !== null && ck.pq_key !== undefined;
+    if (graine && garde) err(`${ici}/pq_seed`, "pq_seed et pq_key sont exclusifs (EX-11.19)", null);
+    if (graine && prod) err(`${ici}/pq_seed`, "graine ML-DSA-65 lue d'un secret refusée en production : la clé se garde dans le service (pq_key, EX-11.19)", null);
+    else if (graine && ck.class !== "D") err(`${ici}/pq_seed`, "graine ML-DSA-65 lue d'un secret : admise avec la classe D seulement ; avec les classes B et C la clé se garde dans le service (pq_key, EX-11.19)", ck.class);
+    if (garde && ck.class !== "B" && ck.class !== "C") err(`${ici}/pq_key`, "clé ML-DSA-65 d'un service de garde : admise avec les classes B et C (EX-11.19)", ck.class);
+  }
 
   // Serveurs stdio en production (EX-3.5, EX-15.4 pas 3) : « un serveur stdio
   // sans user, ou dont user est celui du démon » et « une commande qui n'est

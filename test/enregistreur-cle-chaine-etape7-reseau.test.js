@@ -271,7 +271,7 @@ describe("étape 7, réseau de développement 2124 : démon en production, clé 
     const js = verifierJs(destination, { ancres, entetes });
     // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : le registre du réseau de développement (chain_id noortrace-2124-dev)
     // est une pièce d'essai (EX-6.24, AV-R-4) : rien n'échoue, contrôles 4 et 8 réussis, mais le verdict est « incomplet »,
-    // code 3, pour la seule raison « piece_essai » (EX-8.12).
+    // code 3, pour la seule raison « piece_essai » (EX-8.12) : le fichier d'ancres de l'essai nomme la clé du journal, la confiance est donc ancrée.
     expect(js.code, js.stderr).to.equal(3);
     expect([js.rapport.verdict, js.rapport.incomplete_reasons, js.rapport.failed_checks]).to.deep.equal(["incomplet", ["piece_essai"], []]);
     const controles = Object.fromEntries(js.rapport.controls.map((c) => [c.number, c.status]));

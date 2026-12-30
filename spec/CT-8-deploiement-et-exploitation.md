@@ -503,7 +503,7 @@ vérification en échec. Suivent : 13.7 (code 3 du paquet dont les dossiers
 sont incomplets, résumés régénérés), EX-13.26, EX-13.37, IC-15 (le code 0
 attendu suppose des pièces réelles), A.10 (`cas.json`, codes revus), EX-A.15
 (`observation` : code 3). Aucune règle ni aucun identifiant nouveau de ce
-document ; les vecteurs de l'annexe A sont régénérés par leur générateur.
+document ; les vecteurs de l'annexe A sont régénérés par leur générateur. Complément du 2026-12-27 (audit du 2026-12-01, constats V-1 et V-2 ; CT-6 EX-6.26, EX-8.12) : un dossier vérifié sans les ancres du réviseur, ou dont la clé d'enregistreur n'est prise que dans le dossier, n'a jamais le verdict `valide` ; il rend le code 3, raison `confiance_non_ancree`, sans vérification en échec. Suivent : IR-8 (code 3 du conteneur `verificateur`, qui n'a pas de fichier d'ancres ; `valide` avec un fichier d'ancres qui porte aussi la clé de l'enregistreur) et IC-15 (même condition). Aucune règle ni aucun identifiant nouveau de ce document.
 
 **Révision 0.7** (2026-11-12), sur décision du porteur du même jour (option
 1 de l'installation rapide). L'installation rapide désignait un prestataire
@@ -1051,7 +1051,7 @@ sonde `eth_blockNumber` à travers lui, pas `/healthz`, qui répond `ok` meneur
 arrêté (CT-4 EX-10.5 ; R8-F35). L'épinglage de ses deux images de base par
 condensé (CT-4 EX-10.1) est fait : `chain/docker/Dockerfile` porte
 `@sha256:` pour chacune ; le fichier Compose de référence désigne l'image par
-son étiquette exacte `618fcef-noortrace` (R9-F34), et la production par son
+son étiquette exacte `08f4060-noortrace` (R9-F34), et la production par son
 condensé publié (IC-6).
 
 Les pas des sections 7 et 8 s'exécutent depuis le répertoire `deploiement/` de
@@ -1601,7 +1601,7 @@ La description des images, complète :
     },
     "relais": {
       "image": "noortrace/noorcore",
-      "tag": "618fcef-noortrace",
+      "tag": "08f4060-noortrace",
       "status": "existante",
       "kind": "service",
       "source": "chain/docker/Dockerfile et chain/docker/docker-compose.yml (CT-4 §10.3) ; jamais pour une capture ni une soumission (CT-4 EX-10.5)",
@@ -1958,7 +1958,7 @@ secrets:
 ### 4.3 `deploiement/compose/production.yaml`
 
 Contenu exact (SHA-256
-`b41fdb782af59b7f19adc6169d825b5ce5796cb4e612446bf7ca9088059a879b`).
+`1f0fd7f8a2653522dcb81e110ada96b0c708bc1a1e56693404cf829a65c9529c`).
 `NOORTRACE_IP_INTERNE` DOIT être l'adresse unicast d'une interface interne de
 l'hôte, jamais `0.0.0.0` ni `::`, qui publieraient les frontaux sur toutes les
 interfaces ; IP-6 le vérifie en production (`adresse_toutes_interfaces`,
@@ -2236,7 +2236,7 @@ services:
       start_period: 10s
 
   relais:
-    image: noortrace/noorcore:618fcef-noortrace
+    image: noortrace/noorcore:08f4060-noortrace
     user: "65532:65532"
     profiles: ["relais"]
     command:
@@ -3480,7 +3480,7 @@ plus tard ; après un code 4 sans réponse, le démon peut encore écrire le
 dossier : lire au journal d'exploitation la ligne `dossier_exported` ou
 `dossier_export_refused` du `request_id` que nomme le message (CT-2
 EX-15.10, pas 6) avant de relancer la commande. Résultat attendu de la
-vérification : le vérificateur rend `valide`, code 0 (CT-6 §8), avec le
+vérification (complément du 2026-12-27, CT-6 EX-6.26) : le vérificateur rend `incomplet`, code 3, raison `confiance_non_ancree`, sans aucune vérification en échec (CT-6 §8), avec le
 contrôle 8 non exécuté pour sa raison (aucune capture du registre), le
 contrôle 5 non exécuté tant que la preuve OpenTimestamps n'est pas mise à
 niveau (ou, sans sortie vers les calendriers, tant qu'aucune preuve n'existe :
@@ -3495,12 +3495,12 @@ avec un fichier d'ancres (`ancres-confiance-v0`) qui porte le certificat de
 l'AC, sa politique, `qualified: null`, un nom qui dit « interne, non
 qualifié », et cette CRL : `noortrace-verifier <copie> --ancres <fichier>`
 rend alors le contrôle 4 `réussi`, « aucun statut qualifié déclaré » (T-11
-non exécutée, sans changer le verdict). Mesure du 2026-11-12 (révision 0.7,
+non exécutée, sans changer le verdict) ; pour le verdict `valide`, code 0, ce fichier porte aussi, sous `recorders`, la clé publique de l'enregistreur, que le réviseur tient de l'exploitant par un autre canal que le dossier (CT-6 N-3, EX-6.26, complément du 2026-12-27). Mesure du 2026-11-12, antérieure à ce complément (révision 0.7,
 réseaux du projet rendus internes, serveur d'outils factice sur le réseau
 interne) : contrôles 1, 2, 3, 4 et 6 réussis par `noortrace-verifier` et par
 `scripts/verify/dossier.mjs`, 5, 7 et 8 non exécutés, verdict `valide`,
-code 0. Vérification : code 0 pour l'export et
-pour le vérificateur ; `policy.rule` de l'événement prouvé finit par la marque
+code 0. Vérification : code 0 pour l'export ; pour le vérificateur, code 3 sans fichier d'ancres et code 0 avec le fichier d'ancres décrit ci-dessus
+(complément du 2026-12-27) ; `policy.rule` de l'événement prouvé finit par la marque
 ` [observation <x>]` (EX-12.6, EX-12.9). Si la vérification échoue : le message
 de refus de l'export, ou le rapport de CT-6, qui nomme la vérification en échec ;
 un code 2 du vérificateur dit que le dossier est inutilisable. Un nouvel export
@@ -4062,7 +4062,7 @@ ce que la révision 0.8 remplace), puis `$DC --profile outils run --rm verificat
 /etc/noortrace-verificateur/ancres.json --json`, avec `--entetes-bitcoin
 /var/lib/noortrace-exports/ic-15/entetes-bitcoin.json` quand l'export a écrit
 ce fichier (`bitcoin_headers` vrai, CT-2 EX-15.14). Résultat attendu :
-`valide`, code 0, contrôles 4 et 8 exécutés et réussis ; le contrôle 5 attend la
+`valide`, code 0, contrôles 4 et 8 exécutés et réussis, la clé de l'enregistreur étant tenue des ancres ou du registre et non du dossier seul (CT-6 EX-6.26, complément du 2026-12-27) ; le contrôle 5 attend la
 mise à niveau de la preuve OpenTimestamps. Ce résultat suppose des pièces
 réelles : un banc dont les approbateurs sont des comptes d'essai rend
 `incomplet`, code 3, sans contrôle en échec (CT-6 EX-6.24, EX-6.26, décision du
@@ -7475,7 +7475,7 @@ dépôt conservés :
 | `scripts/verify/dossier.mjs` | vérificateur de référence de CT-6 (CT-6 EX-8.1) |
 | `scripts/lib/certificat-commit.mjs`, `console.mjs`, `horodatage.mjs`, `journal.mjs`, `ots.mjs`, `registre.mjs`, `securite.mjs`, `verificateur.mjs` | bibliothèques qu'importent les deux outils, et elles seules |
 | `spec/schemas/` : `ancres-confiance-v0`, `attestation-perimetre-v0`, `dossier-v0`, `entetes-bitcoin-v0`, `evenement-v0`, `manifeste-v0`, `paquet-reviseur-v0`, `point-de-controle-v0`, `rapport-verification-v0`, `registre-v0`, `validateurs-v0` (`.schema.json`) | schémas que les deux outils lisent |
-| `node_modules/ethers/dist/ethers.js`, `node_modules/ethers/LICENSE.md`, `node_modules/ethers/package.json` | la seule bibliothèque tierce (EX-13.21) |
+| `node_modules/ethers/dist/ethers.js`, `node_modules/ethers/LICENSE.md`, `node_modules/ethers/package.json` | bibliothèque tierce (EX-13.21) ; complément du 2026-12-27 : s'y ajoutent `node_modules/@noble/post-quantum/` (`ml-dsa.js`, `utils.js`, `LICENSE`, `package.json`) et `node_modules/@noble/hashes/` (`sha3.js`, `utils.js`, `LICENSE`, `package.json`), pour ML-DSA-65 (EX-13.21) |
 
 Les tailles et les SHA-256 de ces fichiers sont dans le manifeste de chaque
 paquet complet ; `node scripts/paquet-reviseur/verifier.mjs --version` les
@@ -7483,7 +7483,7 @@ imprime pour l'outil exécuté. Paquet complet de B.5, exemple daté du
 2026-10-27 (valeurs qui changent avec le code) : 27 fichiers du vérificateur,
 1 989 648 octets.
 
-**EX-13.21** `ethers` est la seule dépendance des deux outils (importée par
+**EX-13.21** (complément du 2026-12-27 : `certificat-commit.mjs` importe aussi `@noble/post-quantum/ml-dsa.js`, pour la seconde signature, ML-DSA-65, des certificats d'un jeu de validateurs post-quantique, CT-6 EX-11.7 ; le paquet complet porte ce module et la fermeture de ses imports, soit `ml-dsa.js` et `utils.js` de `@noble/post-quantum` et `sha3.js` et `utils.js` de `@noble/hashes`, aux versions que fixe `package-lock.json` (0.8.0 et 2.5.0 le 2026-12-27), chacun avec sa licence MIT et un `package.json` engendré qui n'exporte que ces modules ; `test/paquet-reviseur.test.js` vérifie que le vérificateur joint, extrait seul, contrôle un certificat post-quantique réel.) `ethers` est la seule autre dépendance des deux outils (importée par
 `journal.mjs`, `securite.mjs`, `registre.mjs` et `certificat-commit.mjs`).
 Le paquet complet en porte le fichier `dist/ethers.js` de la distribution
 npm de la version que fixe `package-lock.json` (6.17.0 le 2026-10-27 :

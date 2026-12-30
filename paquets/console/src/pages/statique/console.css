@@ -3469,6 +3469,16 @@ html[data-barre="12"] { scroll-padding-top: 12.25rem; }
   white-space: nowrap;
 }
 
+/* Texte que la console fait signer (CT-3 EX-9.18, complément du 2026-12-27) : ses six lignes, telles que
+   l'application de signature les affiche ; une ligne trop longue se replie sans perdre un caractère. */
+.texte-signe {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: clamp(0.8rem, 2.9vw, 0.9rem);
+  line-height: 1.35;
+}
+
 .autre-code > summary {
   display: flex;
   align-items: center;

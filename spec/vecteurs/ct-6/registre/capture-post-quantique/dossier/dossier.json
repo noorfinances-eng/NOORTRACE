@@ -1,0 +1,96 @@
+{
+  "version": 0,
+  "event": {
+    "seq": 2,
+    "hash": "0x35e7af91d21f58b648ebad17f0293f1cd8c9c20cc7c1ed6c2f389a56c9308214"
+  },
+  "org_id": "0xc961b993bfef6b4920c06baf77674f6c56ecbdd97d047b67db05c74d3cfe8706",
+  "journal_id": "0x1c085ec2ae5b20dfef4c1b84694fb81a8c553e0a6e7a4fed3e5a6ada4bb9bd0e",
+  "generated_at": "2026-12-28T09:42:56.045Z",
+  "parts": [
+    {
+      "name": "evenement",
+      "file": "evenement.json",
+      "sha256": "0xa0b80fdef0622612b8718c238a8fb647988d03be9fbb9fac4d54a92e1f253900",
+      "present": true,
+      "reason_if_absent": null
+    },
+    {
+      "name": "voisins",
+      "file": "voisins.json",
+      "sha256": "0x1b04e1c6377deb80b9d52d32c17a013d4637b49816c62db26c4e9edc599f4528",
+      "present": true,
+      "reason_if_absent": null
+    },
+    {
+      "name": "chemin",
+      "file": "chemin.json",
+      "sha256": "0x2609aaeaa9f855a1b289d12e177bfe8b308c40b7b58c27a3adb56fc78515f39c",
+      "present": true,
+      "reason_if_absent": null
+    },
+    {
+      "name": "manifeste",
+      "file": "manifeste.json",
+      "sha256": "0xecba0592027c224c3a660d29beafe77bd5beb4b565cc506a370e4b914f7c8a01",
+      "present": true,
+      "reason_if_absent": null
+    },
+    {
+      "name": "manifeste_sig",
+      "file": "manifeste.sig",
+      "sha256": "0x7240dabd55789effa1fc4ef59e8fa66c4e54f4b2f85179cdef90c416ce1df2d0",
+      "present": true,
+      "reason_if_absent": null
+    },
+    {
+      "name": "cles",
+      "file": "cles.json",
+      "sha256": "0x3a2e6b5282a277045437dfa512334bbbeacbe67d5191faec72c72bda6bc570c9",
+      "present": true,
+      "reason_if_absent": null
+    },
+    {
+      "name": "approbations",
+      "file": "approbations.json",
+      "sha256": null,
+      "present": false,
+      "reason_if_absent": "aucune approbation liée"
+    },
+    {
+      "name": "jeton_rfc3161",
+      "file": "jeton-rfc3161.der",
+      "sha256": null,
+      "present": false,
+      "reason_if_absent": "ancrage RFC 3161 et OpenTimestamps hors du parcours du registre (CT-5, étape 5 de la phase 2)"
+    },
+    {
+      "name": "preuve_ots",
+      "file": "preuve.ots",
+      "sha256": null,
+      "present": false,
+      "reason_if_absent": "ancrage RFC 3161 et OpenTimestamps hors du parcours du registre (CT-5, étape 5 de la phase 2)"
+    },
+    {
+      "name": "registre",
+      "file": "registre.json",
+      "sha256": "0x6615071f3ae0b1e8ae481af82202b42277c42548c52d0ee70b9e0b45c614a5c7",
+      "present": true,
+      "reason_if_absent": null
+    },
+    {
+      "name": "certificat_commit",
+      "file": "certificat-commit.json",
+      "sha256": "0x1f73dfd783d2840b893573ed7985e2f454491d8e353d173653b2f9915baf309d",
+      "present": true,
+      "reason_if_absent": null
+    },
+    {
+      "name": "validateurs",
+      "file": "validateurs.json",
+      "sha256": "0xda00e49031d9b9957267d1bf7182de82c5698c6769e720732beb4ca1d9b3bcc2",
+      "present": true,
+      "reason_if_absent": null
+    }
+  ]
+}

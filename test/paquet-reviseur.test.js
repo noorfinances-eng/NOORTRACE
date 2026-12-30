@@ -254,7 +254,10 @@ describe("CT-8 : outil de vérification du paquet réviseur, cas des tests (13.7
     const lignes = v.stdout.trim().split("\n");
     expect(lignes[0]).to.equal(`scripts/paquet-reviseur/verifier.mjs 0.1.0 (node ${process.version})`);
     const chemins = lignes.slice(1).map((l) => l.split("  ")[1]);
-    expect(chemins).to.deep.equal([...P.FICHIERS_VERIFICATEUR.map((f) => `verificateur/${f}`), "verificateur/node_modules/ethers/package.json", "verificateur/node_modules/ethers/dist/ethers.js", "verificateur/node_modules/ethers/LICENSE.md"]);
+    expect(chemins).to.deep.equal([...P.FICHIERS_VERIFICATEUR.map((f) => `verificateur/${f}`), "verificateur/node_modules/ethers/package.json", "verificateur/node_modules/ethers/dist/ethers.js", "verificateur/node_modules/ethers/LICENSE.md",
+      // ML-DSA-65 pour un jeu de validateurs post-quantique : ml-dsa.js et sa fermeture d'imports, rien d'autre (EX-13.21).
+      "verificateur/node_modules/@noble/post-quantum/package.json", "verificateur/node_modules/@noble/post-quantum/ml-dsa.js", "verificateur/node_modules/@noble/post-quantum/utils.js", "verificateur/node_modules/@noble/post-quantum/LICENSE",
+      "verificateur/node_modules/@noble/hashes/package.json", "verificateur/node_modules/@noble/hashes/sha3.js", "verificateur/node_modules/@noble/hashes/utils.js", "verificateur/node_modules/@noble/hashes/LICENSE"]);
   });
 
   it("archive compressée par gzip -n : code 4 ; PR-3 dit « décompressez-la d'abord » quand la longueur est un multiple de 512, PR-1 le dit sinon (EX-13.16)", function () {
@@ -347,11 +350,43 @@ describe("CT-8 : outil de vérification du paquet réviseur, cas des tests (13.7
     expect(P.sha256(fs.readFileSync(man))).to.equal("0x678a6b89e6714557b43e0cc8c00bc9842ccb9d2da5fe1da9f6c7317ff4102e99");
   });
 
+  it("EX-13.21 : le vérificateur joint se suffit pour un jeu post-quantique ; extrait seul, sans autre node_modules, il vérifie les deux signatures d'un certificat de commit réel", function () {
+    const rep = fs.mkdtempSync(path.join(os.tmpdir(), "nt-verificateur-joint-"));
+    try {
+      for (const [rel, octets] of P.fichiersVerificateur(PROJECT_ROOT)) {
+        fs.mkdirSync(path.dirname(path.join(rep, rel)), { recursive: true });
+        fs.writeFileSync(path.join(rep, rel), octets);
+      }
+      const fixtures = path.join(PROJECT_ROOT, "test", "fixtures", "certificat-commit", "post-quantique");
+      const code = `import fs from "node:fs"; import { verifierCertificat } from "./verificateur/scripts/lib/certificat-commit.mjs";
+        const lire = (n) => JSON.parse(fs.readFileSync(process.argv[1] + "/" + n, "utf8"));
+        const r = verifierCertificat(lire("certificat-3.json"), lire("validators.json"));
+        process.stdout.write(JSON.stringify({ valide: r.valide, signataires: r.signataires, proposition: r.controles.find((c) => c.nom === "proposition").detail }));`;
+      // Depuis un répertoire sans node_modules au-dessus de lui : seules les copies jointes peuvent être résolues.
+      const r = spawnSync(process.execPath, ["--input-type=module", "-e", code, fixtures], { cwd: rep, encoding: "utf8", env: {} });
+      expect(r.status, r.stderr).to.equal(0);
+      const sortie = JSON.parse(r.stdout);
+      expect(sortie.valide).to.equal(true);
+      expect(sortie.signataires).to.deep.equal(["v1", "v2", "v3", "v4"]);
+      expect(sortie.proposition).to.include("ML-DSA-65");
+      // Les copies jointes ne portent que les modules annoncés, et leur package.json n'exporte qu'eux.
+      for (const [nom, modules] of [["@noble/post-quantum", P.MODULES_POST_QUANTIQUE], ["@noble/hashes", P.MODULES_HACHAGES]]) {
+        const d = path.join(rep, "verificateur", "node_modules", nom);
+        expect(fs.readdirSync(d).sort(), nom).to.deep.equal(["LICENSE", "package.json", ...modules].sort());
+        const pj = JSON.parse(fs.readFileSync(path.join(d, "package.json"), "utf8"));
+        expect(Object.keys(pj.exports), nom).to.deep.equal(modules.map((m) => `./${m}`));
+        expect(pj.version, nom).to.match(/^[0-9]+\.[0-9]+\.[0-9]+$/);
+      }
+    } finally {
+      fs.rmSync(rep, { recursive: true, force: true });
+    }
+  });
+
   it("paquet complet construit dans le test : paquet intact, PR-11 réussie, code 3 (dossiers d'essai, CT-6 EX-6.26) ; un fichier de verificateur/ changé et le manifeste recalculé : paquet intact, PR-11 en échec, AV-PR-1 (EX-13.34)", function () {
     const { archive, manifeste } = construire(descriptionAbsolue(true), PROJECT_ROOT);
     expect(construire(descriptionAbsolue(true), PROJECT_ROOT).archive.equals(archive)).to.equal(true);
     expect(manifeste.verifier).to.deep.equal({ tool: "verificateur/scripts/paquet-reviseur/verifier.mjs", dossier_verifier: "verificateur/scripts/verify/dossier.mjs", version: "0.1.0", runtime: "Node.js 22 ou ultérieur" });
-    expect(manifeste.files.filter((f) => f.role === "verificateur")).to.have.length(P.FICHIERS_VERIFICATEUR.length + 3);
+    expect(manifeste.files.filter((f) => f.role === "verificateur")).to.have.length(P.FICHIERS_VERIFICATEUR.length + 11);
     const f = path.join(neuf(), "complet.tar");
     fs.writeFileSync(f, archive);
     const r = verifier([f, "--json", "--empreinte", P.sha256(archive)]);

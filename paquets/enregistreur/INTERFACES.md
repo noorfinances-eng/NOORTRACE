@@ -1304,7 +1304,17 @@ cle.effacer()        // classes C et D : clé effacée de la mémoire (arrêt du
   `key_rotation_emergency` porte `registry: { inscription, revocation }`
   et, pour JS-5, `chain_key_only`, `old_chain_key`, `new_chain_key` (sans
   `seq`). `ancrage.etat()` ajoute `chain_key`, `chain_key_class`,
-  `next_chain_key`.
+  `next_chain_key`, et, complément du 2026-12-29 (noorchain 2.1 ; CT-2
+  EX-11.13, CT-4 EX-8.15), `chain_key_pq_binding` et
+  `next_chain_key_pq_binding` : pour une clé de chaîne qui a une clé
+  ML-DSA-65 (`pq_key` ou `pq_seed`), les données d'appel de `bind(who,
+  pqPub, secpSig, pqSig)` au registre natif, signées par les deux clés là où
+  elles sont gardées, calculées au branchement de l'ancrage ; `null` sans
+  clé ML-DSA-65, sans instance du registre, ou quand la signature a échoué
+  (ligne `registry_pq_binding_unavailable`, niveau `warning`, sans arrêt).
+  L'exploitant du registre les relaie avant d'approvisionner la clé : un
+  nœud qui exige l'enveloppe refuse un versement vers un compte sans clé
+  inscrite.
 - **Essais** : `test/enregistreur-cle-chaine-etape7.test.js`,
   `test/enregistreur-cle-chaine-etape7-reseau.test.js` ; fixtures
   `test/fixtures/enregistreur-cle-chaine/outils.mjs` (clés d'essai dérivées

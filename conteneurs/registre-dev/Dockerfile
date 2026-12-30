@@ -8,7 +8,7 @@
 #
 # Image de démonstration : jamais publiée, et NON reconstructible depuis le
 # seul dépôt public. Le binaire du nœud vient de l'image locale
-# noortrace/noorcore:618fcef-noortrace (chain/docker/Dockerfile au commit
+# noortrace/noorcore:08f4060-noortrace (chain/docker/Dockerfile au commit
 # épinglé de noorchain-core, avec le correctif `noor_getCommitCertificate`,
 # qui n'est pas dans le dépôt : chain/patches/LISEZMOI.md). Elle est désignée
 # ici par son étiquette et son condensé local, et le SHA-256 du binaire est
@@ -36,7 +36,7 @@
 #   /run/temporaire                          1777 (TMPDIR)
 # Port : 8545 (JSON-RPC du validateur 1). Compte : 10025:10025.
 
-FROM noortrace/noorcore:618fcef-noortrace@sha256:4e6cb6795d49d1f39a69bd2b9ce097ede675f36fa842ebb07ef88c8e3fd50d52 AS noeud
+FROM noortrace/noorcore:08f4060-noortrace@sha256:cb966ed7894ae35de8cf5fbd839479cdb89b1801324feab07607f0376bea4296 AS noeud
 
 FROM node:22.23.4-bookworm-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d AS construction
 ARG SOURCE_DATE_EPOCH
@@ -67,7 +67,7 @@ RUN set -eu; \
     install -m 0644 /contexte/LICENSE /contexte/NOTICE /out/usr/share/doc/noortrace/; \
     echo "c738ae413cf561f174e34f6961f8ca458aae2369a73640dda6234c629b98bcc4  /usr/local/LICENSE" | sha256sum --strict --quiet -c -; \
     echo "94efd062ed066c1a0b332e18249859c905e920eeada5df55d24c99b919629a90  /usr/local/bin/node" | sha256sum --strict --quiet -c -; \
-    echo "759df4c7a7f087bdb92c63633cf817e613272b2b36d7966869e1c21a77a7d350  /contexte/noorcore" | sha256sum --strict --quiet -c -; \
+    echo "e9cfd7d441164a3e876d09131da7f19884942d8c502f81ea27029553fdfb5291  /contexte/noorcore" | sha256sum --strict --quiet -c -; \
     install -d -m 0755 /out/usr/share/doc/nodejs; \
     install -m 0644 /usr/local/LICENSE /out/usr/share/doc/nodejs/LICENSE; \
     install -m 0755 /contexte/noorcore /out/usr/local/bin/noorcore; \

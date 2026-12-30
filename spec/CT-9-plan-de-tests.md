@@ -469,7 +469,7 @@ ce qu'EX-9.4 exige) ; chiffres de 5.5 recomptés : 302 entrées exécutables
 citant 747 titres ou étapes ; tables TE et TC recollées depuis le
 catalogue (EX-4.4) ; les citations « l. N » de CT-3, de CT-4 et de CT-6
 suivent les textes du jour. Aucune entrée, aucune règle ni aucun
-identifiant nouveau.
+identifiant nouveau. Complément du 2026-12-27 (audit du 2026-12-01, constats V-1 et V-2 ; CT-6 EX-6.26, EX-8.12) : un dossier vérifié sans les ancres du réviseur, ou dont la clé d'enregistreur n'est prise que dans le dossier, rend le code 3 et la raison `confiance_non_ancree`, après `piece_essai` s'il porte aussi une pièce d'essai ; l'oracle de TE-17 et celui du TV- des vecteurs d'observation de CT-8, dont les dossiers sont vérifiés sans ancres, disent les deux raisons ; TE-1 et TE-4, vérifiés avec les ancres du réviseur, sont inchangés. Aucune entrée, aucune règle ni aucun identifiant nouveau.
 Complément du 2026-11-23, décision du porteur (dossiers d'essai) : CT-6
 EX-6.26 et EX-8.12 (un dossier qui porte une pièce d'essai n'a jamais le
 verdict `valide` ; code 3, raison `piece_essai`) rejoignent le catalogue, sans

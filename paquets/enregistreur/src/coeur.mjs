@@ -1603,7 +1603,7 @@ export class Coeur {
       }
     }
     const politique = (v) => this.politiquesParVersion.get(v) ?? null;
-    const v = verifierRemise(remise, { index: this.index, org_id: this.org_id, journal_id: this.journal_id, instant: this.horlogeBrute.murale(), politique });
+    const v = verifierRemise(remise, { index: this.index, org_id: this.org_id, journal_id: this.journal_id, instant: this.horlogeBrute.murale(), politique, texte_exige: this.config.recorder.environment === "production" });
     const refuser = (verification, raison, deja) => {
       // Une ligne d'erreur par `remise_id` refusé (CT-2 EX-7.19) : les présentations
       // suivantes de la même remise sont comptées, consignées en `debug`.

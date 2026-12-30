@@ -333,8 +333,9 @@ describe("CT-9 : tests adversariaux TA- exécutables (mutants des bibliothèques
       // Complément du 2026-11-23 de CT-6 (EX-6.26) : ces dossiers portent des pièces d'essai, leur verdict est `incomplet`
       // (code 3), jamais `valide` ; la règle éprouvée ici est que l'AT- en échec ne rend pas le dossier invalide.
       const m = mutant("mn89", [{ fichier: "lib/verificateur.mjs", ancien: 'const estAT = (id) => id.startsWith("AT-");', nouveau: "const estAT = (id) => false;" }]);
+      // Complément du 2026-12-27 (EX-6.26) : vérifié sans ancres, le dossier de CT-1 dit aussi la confiance non ancrée.
       const r0 = rapportDossier(RACINE, dossierCt1("valide-at1-taille"));
-      expect([r0.verdict, r0.exit_code, r0.incomplete_reasons, r0.failed_checks, r0.checks.find((c) => c.id === "AT-1").status]).to.deep.equal(["incomplet", 3, ["piece_essai"], [], "echoue"]);
+      expect([r0.verdict, r0.exit_code, r0.incomplete_reasons, r0.failed_checks, r0.checks.find((c) => c.id === "AT-1").status]).to.deep.equal(["incomplet", 3, ["piece_essai", "confiance_non_ancree"], [], "echoue"]);
       const r1 = rapportDossier(m.racine, dossierCt1("valide-at1-taille"));
       expect([r1.verdict, r1.failed_checks]).to.deep.equal(["invalide", ["AT-1"]]);
       const p = paireCt6(m, "valide-seq-7-complet-attestation-non-retenue");
@@ -2567,7 +2568,7 @@ describe("CT-9 : TA-44 à TA-50 sur le paquet livré paquets/approbation (étape
       const r = S0.verifierRemise(c.remise, c.context);
       expect({ result: r.result, reason: r.reason }, c.id).to.deep.equal(c.expected);
     }
-    const m5 = await paquetMutant("ta44-sg5", [{ fichier: "src/signatures.mjs", ancien: 'if (adresseDuVote(champs, a.signatures[i]) !== a.approvers[i]) return non("SG-5", "signature_invalide");', nouveau: "if (false) return null;" }]);
+    const m5 = await paquetMutant("ta44-sg5", [{ fichier: "src/signatures.mjs", ancien: 'if (formeDuVote(champs, a.signatures[i], a.approvers[i]) === null) return non("SG-5", "signature_invalide");', nouveau: "if (false) return null;" }]);
     const m6 = await paquetMutant("ta44-sg6", [{ fichier: "src/signatures.mjs", ancien: 'if (!a.approvers.every((x) => jeu.members.includes(x))) return non("SG-6", "approbateur_hors_jeu");', nouveau: "if (false) return null;" }]);
     for (const [m, raison] of [[m5, "signature_invalide"], [m6, "approbateur_hors_jeu"]]) {
       const S1 = await m.importer("src/signatures.mjs");
@@ -2717,6 +2718,8 @@ describe("CT-9 : tests adversariaux TA- exécutables sur la page livrée de la c
     const VUE = () => structuredClone(lire("console/modeles/apr-2201-approuve.json").input.view);
     const REFERENCE = () => structuredClone(lire("annuaire/annuaires/reference.json"));
     const dA = (vue) => B.condenses({ decision: "approuve", journal_id: vue.journal_id, org_id: vue.org_id, request_hash: vue.request_hash, ticket: vue.ticket }).d_a;
+    // CT-3 EX-9.7 (complément du 2026-12-27) : la page fait signer le texte lisible de la décision ; sa donnée personal_sign.
+    const donneesTA = (vue) => "0x" + Buffer.from(B.texteDecision({ decision: "approuve", journal_id: vue.journal_id, org_id: vue.org_id, request_hash: vue.request_hash, ticket: vue.ticket }), "utf8").toString("hex");
     const benigne = () => {
       const vue = VUE();
       vue.request.arguments = { claim_id: "2026-81044", amount: "125.00", currency: "CHF", beneficiary_iban: "CH9300762011623852957" };
@@ -2761,13 +2764,13 @@ describe("CT-9 : tests adversariaux TA- exécutables sur la page livrée de la c
         await page.click("text=Demander la signature au portefeuille");
         await page.waitForSelector("#zone-resultat [data-code], #zone-resultat [data-resultat]");
       }
-      return { ecran, modifiee, signes: portefeuilles.requetes(null, "personal_sign").map((x) => x.params[0]), votes: sim.corps("voter").length, dB: dA(VUE()), erreurs, ecarts: sim.ecarts };
+      return { ecran, modifiee, signes: portefeuilles.requetes(null, "personal_sign").map((x) => x.params[0]), votes: sim.corps("voter").length, dB: donneesTA(VUE()), erreurs, ecarts: sim.ecarts };
     } finally {
       await contexte.close();
     }
   }
 
-  it("TA-44 (MN-44, page livrée, deux vues) : le service sert une demande bénigne à la lecture (i) et la vraie à la lecture (ii) ; la page n'offre pas l'écran de signature, affiche demande_modifiee, aucun personal_sign ni voter ; mutant de la page sans la comparaison des vues : l'écran est offert et le D_A de la seconde vue est signé (tué)", async function () {
+  it("TA-44 (MN-44, page livrée, deux vues) : le service sert une demande bénigne à la lecture (i) et la vraie à la lecture (ii) ; la page n'offre pas l'écran de signature, affiche demande_modifiee, aucun personal_sign ni voter ; mutant de la page sans la comparaison des vues : l'écran est offert et le texte de la décision de la seconde vue est signé (tué)", async function () {
     if (!navigateur) {
       this.test.title += ` — en attente : Chromium indisponible (${indisponible})`;
       return this.skip();
@@ -2779,7 +2782,7 @@ describe("CT-9 : tests adversariaux TA- exécutables sur la page livrée de la c
     const m = mutantConsole("mn44-deux-vues", [{ fichier: "ecrans/ticket.mjs", ancien: "const modifiee = !memeDemande(etat.vue, lu.vue);", nouveau: "const modifiee = false;" }]);
     const mut = await deuxVues(m);
     expect([mut.ecran, mut.modifiee], "mutant : écran de signature offert").to.deep.equal([1, 0]);
-    expect(mut.signes, "mutant : D_A de la seconde vue signé").to.deep.equal([mut.dB]);
+    expect(mut.signes, "mutant : texte de la seconde vue signé").to.deep.equal([mut.dB]);
     expect(mut.votes, "mutant : vote envoyé").to.equal(1);
   });
 });

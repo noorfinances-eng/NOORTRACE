@@ -46,8 +46,10 @@ import { compte } from "./fixtures/exploitation-console/parcours/inscription.mjs
 const EXIGER = process.env.NOORTRACE_EXIGER_CHROMIUM === "1";
 const CLES_APPROBATEURS = JSON.parse(fs.readFileSync(path.join(RACINE, "spec", "vecteurs", "ct-3", "constantes.json"), "utf8")).accounts.filter((a) => [1, 2, 3].includes(a.index)).map((a) => a.private_key.slice(2));
 const ADRESSES = [compte(1).adresse, compte(2).adresse];
-/** Demandes `personal_sign` d'un vote (D_A : 32 octets) faites au portefeuille d'une personne (les preuves d'inscription exclues). */
-const signaturesDeVote = (p) => p.portefeuille.requetes(null, "personal_sign").filter((x) => x.params[0].length === 66).map((x) => x.params);
+/** Donnée `personal_sign` d'un texte : « 0x » et l'hexadécimal de ses octets. */
+const enHex = (texte) => `0x${Buffer.from(texte, "utf8").toString("hex")}`;
+/** Demandes `personal_sign` d'un vote (le texte lisible T_A, ou les 32 octets de D_A) faites au portefeuille d'une personne (les preuves d'inscription exclues). */
+const signaturesDeVote = (p) => p.portefeuille.requetes(null, "personal_sign").filter((x) => x.params[0].length === 66 || x.params[0].startsWith(enHex(`${N.LIGNE_1_TEXTE_APPROBATION}\n`))).map((x) => x.params);
 
 /**
  * Le parcours d'un cas : mêmes pas, oracles propres au cas.
@@ -190,16 +192,18 @@ function parcours(spec) {
     expect(vue.corps.request.tool_announced).to.equal(spec.outilRevue);
   });
 
-  it(`${te}, pas 2 (décision depuis la console avec deux comptes de test) : chacun des deux approbateurs ouvre /tickets/<id> dans Chromium et signe « ${spec.decision} » (un seul personal_sign [D_A, adresse] chacun) ; le serveur de console relaie deux voter au service (200) ; décision au seuil scellée par le démon (${spec.decision}, deux signatures recouvrées aux deux adresses inscrites) ; ${spec.decision === "approuve" ? "la ré-émission de l'agent est relayée : executee qui porte l'approbation" : "l'appel n'est pas relayé : aucun événement executee pour le ticket, l'agent en informe le modèle et poursuit"} ; l'agent termine avec le code 0 sans avoir joint ni le serveur d'outils ni le simulateur directement`, async function () {
+  it(`${te}, pas 2 (décision depuis la console avec deux comptes de test) : chacun des deux approbateurs ouvre /tickets/<id> dans Chromium et signe « ${spec.decision} » (un seul personal_sign [texte lisible de la décision, adresse] chacun, CT-3 EX-9.7, complément du 2026-12-27) ; le serveur de console relaie deux voter au service (200) ; décision au seuil scellée par le démon (${spec.decision}, deux signatures recouvrées aux deux adresses inscrites) ; ${spec.decision === "approuve" ? "la ré-émission de l'agent est relayée : executee qui porte l'approbation" : "l'appel n'est pas relayé : aucun événement executee pour le ticket, l'agent en informe le modèle et poursuit"} ; l'agent termine avec le code 0 sans avoir joint ni le serveur d'outils ni le simulateur directement`, async function () {
     if (!pret(this)) return;
     const { c } = s;
     for (const [p, i] of [[s.ap1, 1], [s.ap2, 2]]) {
       const v = await voter(p, s.ticket, { decision: spec.decision, motif: spec.motif });
       expect(v, p.sujet).to.include({ resultat: "vote_inscrit", code: null });
       const A = { decision: spec.decision, journal_id: CONFIG.recorder.journal_id, org_id: CONFIG.recorder.org_id, request_hash: s.retenue.hash, ticket: s.ticket };
-      const da = N.octetsVersHex(N.condenseApprobation(A));
-      expect(v.ecran).to.contain(da);
-      expect(signaturesDeVote(p)).to.deep.equal([[da, compte(i).adresse]]);
+      // L'écran montre le texte que la console fait signer, et le portefeuille ne reçoit que lui : jamais D_A.
+      const texte = N.texteApprobation(A);
+      for (const ligne of texte.split("\n")) expect(v.ecran, ligne).to.contain(ligne);
+      expect(v.ecran).to.not.contain(N.octetsVersHex(N.condenseApprobation(A)));
+      expect(signaturesDeVote(p)).to.deep.equal([[enHex(texte), compte(i).adresse]]);
     }
     expect(s.console.lignes().filter((l) => l.event === "relais" && l.data.methode === "voter").map((l) => l.data.statut)).to.deep.equal([200, 200]);
     s.decision = await attendre(() => evenements().find((e) => e.execution?.tool === "noortrace.approbation.decision" && e.policy?.ticket === s.ticket), 60000, "décision scellée", 2000);
@@ -207,7 +211,8 @@ function parcours(spec) {
     expect([...s.decision.approval.approvers].sort()).to.deep.equal([...ADRESSES].sort());
     expect(s.decision.approval.at).to.equal(s.decision.ts);
     const A = { decision: spec.decision, journal_id: CONFIG.recorder.journal_id, org_id: CONFIG.recorder.org_id, request_hash: s.retenue.hash, ticket: s.ticket };
-    const recouvrees = s.decision.approval.signatures.map((sig) => N.recouvrerAdresseEip191(N.condenseApprobation(A), N.hexVersOctets(sig, 65)).adresse);
+    expect(s.decision.approval.signatures.map((sig, k) => N.formeApprobation(A, sig, s.decision.approval.approvers[k]))).to.deep.equal(["texte", "texte"]);
+    const recouvrees = s.decision.approval.signatures.map((sig) => N.recouvrerAdresseEip191Texte(N.utf8(N.texteApprobation(A)), N.hexVersOctets(sig, 65)).adresse);
     expect(recouvrees).to.deep.equal(s.decision.approval.approvers);
     s.codeAgent = c.attendre("agent-demo", 300000);
     expect(s.codeAgent, c.journal("agent-demo")).to.equal(0);

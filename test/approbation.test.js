@@ -695,6 +695,27 @@ describe("CT-3 : tickets (section 7, TK-1 à TK-13)", function () {
     expect(raison(vote("09:00:10.000", "apr-0001", 2, "refuse"))).to.equal("ticket_clos_aux_votes");
   });
 
+  it("EX-9.7 (complément du 2026-12-27 ; audit du 2026-12-01, constat W-4) : en production, la référence refuse un vote signé sur D_A (signature_invalide) et reçoit le même vote signé sur le texte lisible ; en développement, elle reçoit les deux", function () {
+    const jeu = { source: "statique", chain_id: null, registry: null, set: null, members: [ADR(1), ADR(2), ADR(3)], threshold: { required: 2, size: 3 } };
+    const h = "0x" + "11".repeat(32);
+    const A0 = (decision) => ({ decision, journal_id: JOURNAL_ID, org_id: ORG_ID, request_hash: h, ticket: "apr-0001" });
+    const monter = (environment) => {
+      const s = new A.ServiceApprobation({ org_id: ORG_ID, journal_id: JOURNAL_ID, environment, policy_version: V1, parametres: { expire_after_ms: E, approver_set: jeu, separation: { self_approval: "permise", identities: [] } } });
+      s.traiter({ kind: "evaluer", at: T("09:00:00.000"), data: { request: demande("t", {}), evaluation: { rule: "r", decision: "a_approuver", contest_ms: 0, opening: null } } });
+      s.traiter({ kind: "ouvrir", at: T("09:00:02.000"), data: { ticket: "apr-0001", request_hash: h, request_seq: 1, request_ts: T("09:00:01.500") } });
+      return s;
+    };
+    const vote = (at, compte, decision, signature) => ({ kind: "voter", at: T(at), data: { ticket: "apr-0001", approver: ADR(compte), decision, signature, reason: null, session_identity: null } });
+    const texte = (compte, decision) => COMPTE[compte].signMessageSync(J.texteApprobation(A0(decision)));
+    const prod = monter("production");
+    expect(prod.traiter(vote("09:00:03.000", 1, "approuve", A.signerVote(COMPTE[1], A0("approuve")))).reason, "production, D_A").to.equal("signature_invalide");
+    expect(prod.traiter(vote("09:00:04.000", 1, "approuve", texte(1, "approuve"))).accepted, "production, texte").to.equal(true);
+    expect(prod.traiter(vote("09:00:05.000", 2, "approuve", texte(2, "refuse"))).reason, "production, texte d'une autre décision").to.equal("signature_invalide");
+    const dev = monter("developpement");
+    expect(dev.traiter(vote("09:00:03.000", 1, "approuve", A.signerVote(COMPTE[1], A0("approuve")))).accepted, "développement, D_A").to.equal(true);
+    expect(dev.traiter(vote("09:00:04.000", 2, "approuve", texte(2, "approuve"))).accepted, "développement, texte").to.equal(true);
+  });
+
   it("service avec la politique de 4.3 : évaluation, ticket ouvrant, fenêtre ouverte puis consommée par le service (EX-6.1, EX-5.5, EX-7.22)", function () {
     const s = new A.ServiceApprobation({ org_id: ORG_ID, journal_id: JOURNAL_ID, policy_version: V1, politique: POLITIQUE_ASSUREUR, parametres: { expire_after_ms: E, approver_set: { source: "statique", chain_id: null, registry: null, set: null, members: [ADR(1), ADR(2), ADR(3)], threshold: { required: 2, size: 3 } }, separation: POLITIQUE_ASSUREUR.separation } });
     const args = (amount) => ({ claim_id: "2026-1", amount, currency: "CHF", beneficiary_iban: "CH9300762011623852957" });

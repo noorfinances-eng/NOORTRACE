@@ -374,6 +374,8 @@ describe("demandes du démon sur le démon réel à horloge réglable (journal d
     await attendre(async () => (await rotations()).length === 1, 15000, "événement de rotation");
     const [rot] = await rotations();
     expect(rot.recorder_key_id).to.equal("rec-test-01");
+    // La ligne d'exploitation est consignée après le scellement de l'événement : on l'attend, comme anchoring_ctl_refused plus haut, avant de la lire.
+    await attendre(async () => (await demon.commande({ cmd: "journal", event: "key_rotation_emergency" })).lignes.length === 1, 10000, "key_rotation_emergency");
     expect((await demon.commande({ cmd: "journal", event: "key_rotation_emergency" })).lignes[0].data).to.deep.include({ old_key_id: "rec-test-01", new_key_id: "rec-test-02" });
   });
 

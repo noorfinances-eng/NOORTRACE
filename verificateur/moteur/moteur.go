@@ -629,10 +629,30 @@ func (c *calcul) synthese() {
 		}
 	}
 	exigenceNonRemplie := len(exigesNonReussis) > 0 || len(exigesSansValeur) > 0
+	// Complément du 2026-12-27 (EX-6.26 ; audit du 2026-12-01, constats V-1
+	// et V-2) : le verdict n'est valide que si le réviseur a fourni lui-même
+	// de quoi le fonder. Un contrôle non exécuté faute d'ancre, ou une clé
+	// d'enregistreur prise dans le dossier seul, laissent la preuve reposer
+	// sur ce que le dossier dit de lui-même.
+	nonAncree := false
+	for n := 1; n <= 8; n++ {
+		if ctrls[n].Statut == commun.NonExecute && ctrls[n].Raison == commun.AncreAbsente {
+			nonAncree = true
+		}
+	}
+	if reussis[6] {
+		cleEv := ""
+		if c.an.Evenement != nil {
+			cleEv = c.an.Evenement.Cle()
+		}
+		if c.provenance(cleEv, reussis[8]) == rapport.ProvDossier || c.provenance(c.an.CleManifeste, reussis[8]) == rapport.ProvDossier {
+			nonAncree = true
+		}
+	}
 	switch {
 	case len(echecs) > 0 || len(bloquantes) > 0:
 		res.Verdict, res.Code = "invalide", 1
-	case exigenceNonRemplie || pieceEssai:
+	case exigenceNonRemplie || pieceEssai || nonAncree:
 		res.Verdict, res.Code = "incomplet", 3
 		// Pourquoi (EX-8.12), dans l'ordre fixé.
 		if exigenceNonRemplie {
@@ -640,6 +660,9 @@ func (c *calcul) synthese() {
 		}
 		if pieceEssai {
 			res.RaisonsIncomplet = append(res.RaisonsIncomplet, commun.RaisonPieceEssai)
+		}
+		if nonAncree {
+			res.RaisonsIncomplet = append(res.RaisonsIncomplet, commun.RaisonConfianceNonAncree)
 		}
 	default:
 		res.Verdict, res.Code = "valide", 0

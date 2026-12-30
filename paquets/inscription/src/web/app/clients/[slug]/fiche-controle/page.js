@@ -12,7 +12,7 @@
 import { notFound } from "next/navigation";
 import { client, confirmations } from "../../../../lib/donnees.mjs";
 import { exigerSession } from "../../../../lib/page.mjs";
-import { lignesFiche, nomFichierFiche, NOM_A_COMPLETER, TITRE_FICHE } from "../../../../../commun/fiche-controle.mjs";
+import { lignesFiche, nomFichierFiche, textePreuveFiche, NOM_A_COMPLETER, TITRE_FICHE } from "../../../../../commun/fiche-controle.mjs";
 import { PASTILLES, PIECE_FICHE, POURQUOI_LA_FICHE, confirmationPerimee, dateLisible, ficheSansConfirmation, nomDuCompte } from "../../../../lib/parcours.mjs";
 import { NomsApprobateurs } from "../../../../composants/NoteInterne.js";
 import { CopierValeur } from "../../../../composants/CopierTexte.js";
@@ -84,6 +84,20 @@ export default async function PageFicheControle({ params }) {
           <dt data-ligne="responsable">{ligne("responsable").libelle}</dt><dd><span className="nt-fixe ins-adresse" data-valeur="" data-adresse-responsable="">{ligne("responsable").valeur}</span></dd>
           <dt data-ligne="consigne">{ligne("consigne").libelle}</dt><dd data-consigne-fiche="">{ligne("consigne").valeur}</dd>
         </dl>
+      </section>
+
+      <section className="nt-carte nt-sans-impression" aria-labelledby="preuve-titre" data-preuve-fiche={approbateurs.length}>
+        <h2 id="preuve-titre">Texte que chaque approbateur signe pour confirmer son adresse</h2>
+        <p>Chaque approbateur signe, avec son propre portefeuille et son outil habituel de signature de message, le texte qui porte son adresse, sans rien y changer. Son portefeuille lui affiche ce même texte avant de signer : il sait ce qu'il confirme. Le client vous rend, pour chaque approbateur, l'adresse et la signature obtenue.</p>
+        <p className="nt-attenue nt-petit">Ce texte ne vaut que pour cette version de la fiche : il cite son empreinte. Sur l'instance de production, la confirmation n'est acceptée qu'avec la signature de chaque approbateur.</p>
+        <ol className="ins-fiche-approbateurs">
+          {approbateurs.map((x) => (
+            <li key={x.valeur} data-preuve-approbateur={x.valeur}>
+              <span className="ins-fiche-libelle">{x.libelle}</span>
+              <pre className="nt-fixe" data-valeur="" data-texte-preuve="">{textePreuveFiche({ org_id: d.organisation.org_id, fiche_sha256: c.fiche.sha256 }, x.valeur)}</pre>
+            </li>
+          ))}
+        </ol>
       </section>
 
       <section className="nt-carte" aria-labelledby="empreinte-titre" data-empreinte-fiche="">

@@ -21,7 +21,8 @@ export default defineConfig({
     },
     noorcore: {
       type: "http",
-      url: "http://127.0.0.1:8645",
+      // NOOR_RPC_URL : autre point local, par exemple le pont scripts/deploy/pont-enveloppe-pq.mjs devant une chaîne à double signature.
+      url: process.env.NOOR_RPC_URL || "http://127.0.0.1:8645",
       accounts: process.env.NOOR_PRIVATE_KEY ? [process.env.NOOR_PRIVATE_KEY] : [],
     },
   },

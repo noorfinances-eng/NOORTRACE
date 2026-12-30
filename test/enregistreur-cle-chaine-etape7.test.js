@@ -34,6 +34,8 @@ import * as R from "@noortrace/ancrage/registre";
 import {
   Coeur, principal, cleChaineDepuisConfiguration, ErreurBranchementAncrage, validerConfiguration, CLASSES_CLE_CHAINE_SERVIES,
 } from "@noortrace/enregistreur";
+import { chargerClePq, ErreurCleChaine } from "../paquets/enregistreur/src/cle-chaine.mjs";
+import { BranchementAncrage } from "../paquets/enregistreur/src/ancrage-demon.mjs";
 import { monterEnProcessus, echangeFactice, repertoireTemporaire, enAttente } from "./fixtures/enregistreur-ancrage/outils.mjs";
 import { attenteCalme } from "./fixtures/ancrage-composant/outils.mjs";
 import { configurationDev, graine } from "./fixtures/enregistreur-coeur/outils.mjs";
@@ -63,7 +65,8 @@ async function rejet(promesse, motif, raison) {
   } catch (x) {
     e = x;
   }
-  expect(e, "rejet attendu").to.be.instanceOf(ErreurBranchementAncrage);
+  // `chargerClePq` lève ErreurCleChaine, que `cleChaineDepuisConfiguration` rend en ErreurBranchementAncrage de même raison.
+  expect(e instanceof ErreurBranchementAncrage || e instanceof ErreurCleChaine, "rejet attendu").to.equal(true);
   expect(e.message).to.match(motif);
   expect(e.raison).to.equal(raison);
   return e;
@@ -148,6 +151,83 @@ describe("étape 7 : clé de chaîne des classes B et C sans service (CT-2 EX-11
     await rejet(cleChaineDepuisConfiguration(autre, secret), /adresse de la clé de chaîne différente/, "cle_chaine");
   });
 
+  it("pq_seed et pq_key (seconde signature des transactions, noorchain 2.1) : membres facultatifs du schéma ; classe D : la graine de 32 octets donne un détenteur en mémoire (signatairePq) qui signe et s'efface avec la clé ; absents ou null, aucun détenteur ; graine d'une autre taille ou non résolue, pq_seed avec la classe B ou C, pq_key avec la classe D, les deux ensemble : démarrage refusé (cle_chaine)", async function () {
+    const k = cleEssai(9);
+    const graine = N.sha256(N.utf8("noortrace/enregistreur/test/graine-pq"));
+    const cfg = (plus = {}, classe = "D") => configAvecCle(path.join(dir, "pq"), { class: classe, address: k.adresse, secret: { file: "/x" }, service_url: classe === "D" ? null : SERVICE_KMS_ESSAI, ...plus });
+    const secrets = (g, arn = null) => new Map([["/anchoring/registry/chain_key/secret", k.octets], ...(g ? [["/anchoring/registry/chain_key/pq_seed", g]] : []), ...(arn ? [["/anchoring/registry/chain_key/pq_key", N.utf8(arn)]] : [])]);
+    const REF = { file: "/run/secrets/pq" };
+    // Schéma : chaque membre est admis avec une référence de secret ou null, refusé avec une valeur littérale.
+    const erreurs = (plus) => validerConfiguration(Buffer.from(JSON.stringify(cfg(plus)))).erreurs.filter((e) => /pq_(seed|key)/.test(e.pointeur));
+    expect(erreurs({ pq_seed: { file: "/run/secrets/graine-pq", encoding: "hex" } })).to.deep.equal([]);
+    expect(erreurs({ pq_seed: null, pq_key: null })).to.deep.equal([]);
+    expect(erreurs({ pq_seed: "00".repeat(32) }).length).to.be.greaterThan(0);
+    expect(erreurs({ pq_key: "arn:aws:kms:us-east-1:111122223333:key/k1" }).length).to.be.greaterThan(0);
+    const cle = await cleChaineDepuisConfiguration(cfg({ pq_seed: REF }), secrets(graine));
+    expect(cle.signatairePq).to.be.instanceOf(R.SignatairePqGraine);
+    expect(Buffer.from(cle.signatairePq.clePublique()).equals(Buffer.from(R.clePubliquePq(graine)))).to.equal(true);
+    const h = N.sha256(N.utf8("condensé d'essai"));
+    const pq = cle.signatairePq;
+    expect(R.verifierSignaturePq(pq.clePublique(), h, pq.signer(h, R.CONTEXTE_ENVELOPPE_PQ), R.CONTEXTE_ENVELOPPE_PQ)).to.equal(true);
+    // Complément du 2026-12-29 (CT-2 EX-11.13, CT-4 EX-8.15) : l'état de l'ancrage fournit la liaison post-quantique de
+    // la clé de chaîne et de la suivante, que l'exploitant relaie avant de les approvisionner ; elle est calculée même
+    // quand l'ancrage ne démarre pas (ici : document d'ancrage illisible), et vaut null sans clé ML-DSA-65.
+    {
+      const k2 = cleEssai(11);
+      const avecSuivante = cfg({ pq_seed: REF });
+      avecSuivante.anchoring.registry.next_chain_key = { class: "D", address: k2.adresse, secret: { file: "/x" }, pq_seed: REF, service_url: null };
+      const suivante = await cleChaineDepuisConfiguration(avecSuivante, new Map([["/anchoring/registry/next_chain_key/secret", k2.octets], ["/anchoring/registry/next_chain_key/pq_seed", N.sha256(N.utf8("noortrace/essai/graine-suivante"))]]), { membre: "next_chain_key" });
+      const lignes = [];
+      const coeurMinimal = { journal: { consigner: (niveau, composant, evenement, data) => lignes.push({ niveau, evenement, data }) } };
+      const b = new BranchementAncrage({ config: { anchoring: { ancrage: "/absent/ancrage.json", registry: {} } }, erreurDocument: "absent", instance: { evmChainId: 2124 }, cleChaine: cle, cleChaineSuivante: suivante });
+      await b.lier(coeurMinimal);
+      const e = b.etat();
+      expect(e.reason).to.equal("document_illisible");
+      for (const [membre, c, g] of [["chain_key_pq_binding", cle, graine], ["next_chain_key_pq_binding", suivante, N.sha256(N.utf8("noortrace/essai/graine-suivante"))]]) {
+        expect(e[membre], membre).to.match(/^0x[0-9a-f]{11208}$/);
+        const v = R.verifierAppelLiaisonPq({ evmChainId: 2124, adresse: c.adresse(), data: e[membre] });
+        expect(v.ok, v.detail).to.equal(true);
+        expect(v.condense_cle).to.equal(R.condenseClePq(g));
+        expect(R.verifierAppelLiaisonPq({ evmChainId: 2125, adresse: c.adresse(), data: e[membre] }).ok, "liée à l'identifiant de chaîne de l'instance").to.equal(false);
+      }
+      const sansPq = await cleChaineDepuisConfiguration(cfg({}), secrets(null));
+      const nu = new BranchementAncrage({ config: { anchoring: { ancrage: "/absent/ancrage.json", registry: {} } }, erreurDocument: "absent", instance: { evmChainId: 2124 }, cleChaine: sansPq });
+      await nu.lier(coeurMinimal);
+      expect(nu.etat()).to.include({ chain_key_pq_binding: null, next_chain_key_pq_binding: null });
+      // Un détenteur qui échoue (service de garde injoignable) : pas d'arrêt, la liaison manque et la ligne d'exploitation le dit.
+      const panne = await cleChaineDepuisConfiguration(cfg({ pq_seed: REF }), secrets(graine));
+      panne.signatairePq.signer = () => { throw new Error("service de garde injoignable (factice)"); };
+      const enPanne = new BranchementAncrage({ config: { anchoring: { ancrage: "/absent/ancrage.json", registry: {} } }, erreurDocument: "absent", instance: { evmChainId: 2124 }, cleChaine: panne });
+      lignes.length = 0;
+      await enPanne.lier(coeurMinimal);
+      expect(enPanne.etat().chain_key_pq_binding).to.equal(null);
+      expect(lignes.filter((l) => l.evenement === "registry_pq_binding_unavailable").map((l) => [l.niveau, l.data.address])).to.deep.equal([["warning", panne.adresse()]]);
+      suivante.effacer();
+      sansPq.effacer();
+      panne.effacer();
+    }
+    cle.effacer();
+    expect(cle.signatairePq).to.equal(null);
+    expect(() => pq.signer(h)).to.throw(/effacée/);
+    expect(() => cle.signerCondense(h)).to.throw(/effacée/);
+    for (const sans of [{}, { pq_seed: null, pq_key: null }]) {
+      const nue = await cleChaineDepuisConfiguration(cfg(sans), secrets(graine));
+      expect(nue.signatairePq ?? null).to.equal(null);
+      nue.effacer();
+    }
+    await rejet(cleChaineDepuisConfiguration(cfg({ pq_seed: REF }), secrets(graine.subarray(0, 31))), /pq_seed : graine de 32 octets attendue/, "cle_chaine");
+    await rejet(cleChaineDepuisConfiguration(cfg({ pq_seed: REF }), secrets(null)), /pq_seed : graine de 32 octets attendue/, "cle_chaine");
+    await rejet(cleChaineDepuisConfiguration(cfg({ pq_key: REF }), secrets(null, "arn:aws:kms:us-east-1:111122223333:key/k1")), /pq_key : désigne une clé d'un service de garde/, "cle_chaine");
+    await rejet(cleChaineDepuisConfiguration(cfg({ pq_key: REF, pq_seed: REF }), secrets(graine, "arn:aws:kms:us-east-1:111122223333:key/k1")), /exclusifs/, "cle_chaine");
+    // Classes B et C : la graine en secret est refusée, la clé se garde dans le service (chargerClePq, sans appel au service).
+    for (const classe of ["B", "C"]) {
+      await rejet((async () => chargerClePq({ class: classe, service_url: SERVICE_KMS_ESSAI, pq_seed: REF }, { graine, cle: null }))(), new RegExp(`pq_seed : une graine lue d'un secret n'est admise qu'avec la classe D.*classe ${classe}`), "cle_chaine");
+    }
+    await rejet((async () => chargerClePq({ class: "B", service_url: SERVICE_KMS_ESSAI, pq_key: REF }, { cle: N.utf8("pas un arn"), graine: null }))(), /ARN de la clé KMS ML_DSA_65/, "cle_chaine");
+    await rejet((async () => chargerClePq({ class: "B", service_url: SERVICE_KMS_ESSAI, pq_key: REF }, { cle: N.utf8("arn:aws:kms:eu-west-3:111122223333:key/k1"), graine: null }))(), /région/, "cle_chaine");
+    expect(await chargerClePq({ class: "B", service_url: SERVICE_KMS_ESSAI }, { cle: null, graine: null })).to.equal(null);
+  });
+
   // Étape 7 : le modèle de production ne porte plus
   // l'adresse réelle d'AWS KMS (CT-8 : noms d'hôtes d'exemple en `.example`),
   // et `service_url` désigne le point d'accès lui-même.
@@ -179,6 +259,35 @@ describe("étape 7 : clé de chaîne des classes B et C sans service (CT-2 EX-11
       c.signer = { ...c.signer, class: "C", backend: { type: "envelope", sealed_seed_file: "/var/lib/noortrace/graine.bin", wrap: { type: "aws-kms", key_arn: "arn:aws:kms:us-east-1:000000000000:key/k1", region: "us-east-1" } } };
       const v = validerConfiguration(N.utf8(JSON.stringify(c)));
       expect(v.erreurs.some((e) => e.pointeur === "/anchoring/registry/chain_key/class"), `${classe} : ${JSON.stringify(v.erreurs)}`).to.equal(attendu);
+    }
+  });
+
+  it("validation (EX-11.19, complément du 2026-12-28) : la clé de chaîne suivante de classe D est refusée en production ; une graine pq_seed est refusée en production quelle que soit la classe, et hors production avec les classes B et C ; pq_key est refusée avec la classe D ; pq_seed et pq_key ensemble sont refusées ; pq_key avec la classe B ou C est admise en production", function () {
+    const k = cleEssai(11);
+    const suivante = cleEssai(12);
+    const REF = { file: "/run/secrets/pq" };
+    const pointeurs = (classe, plus, { production, membre = "chain_key" }) => {
+      const cle = (adresse, p = {}) => ({ class: classe, address: adresse, secret: { file: "/run/secrets/cle-chaine" }, service_url: classe === "D" ? null : SERVICE_KMS_ESSAI, ...p });
+      const c = configAvecCle(path.join(dir, "vpq"), cle(k.adresse, membre === "chain_key" ? plus : {}));
+      if (membre === "next_chain_key") c.anchoring.registry.next_chain_key = cle(suivante.adresse, plus);
+      if (production) {
+        c.recorder.environment = "production";
+        c.signer = { ...c.signer, class: "C", backend: { type: "envelope", sealed_seed_file: "/var/lib/noortrace/graine.bin", wrap: { type: "aws-kms", key_arn: "arn:aws:kms:us-east-1:000000000000:key/k1", region: "us-east-1" } } };
+      }
+      return validerConfiguration(N.utf8(JSON.stringify(c))).erreurs.map((e) => e.pointeur).filter((x) => x.startsWith(`/anchoring/registry/${membre}/`));
+    };
+    for (const membre of ["chain_key", "next_chain_key"]) {
+      const ici = `/anchoring/registry/${membre}`;
+      expect(pointeurs("D", {}, { production: true, membre })).to.deep.equal([`${ici}/class`]);
+      for (const classe of ["B", "C"]) {
+        expect(pointeurs(classe, { pq_key: REF }, { production: true, membre }), `${membre} ${classe} pq_key`).to.deep.equal([]);
+        expect(pointeurs(classe, { pq_seed: REF }, { production: true, membre }), `${membre} ${classe} pq_seed production`).to.deep.equal([`${ici}/pq_seed`]);
+        expect(pointeurs(classe, { pq_seed: REF }, { production: false, membre }), `${membre} ${classe} pq_seed`).to.deep.equal([`${ici}/pq_seed`]);
+        expect(pointeurs(classe, { pq_seed: REF, pq_key: REF }, { production: false, membre })).to.include(`${ici}/pq_seed`);
+      }
+      expect(pointeurs("D", { pq_seed: REF }, { production: false, membre })).to.deep.equal([]);
+      expect(pointeurs("D", { pq_seed: REF }, { production: true, membre })).to.have.members([`${ici}/class`, `${ici}/pq_seed`]);
+      expect(pointeurs("D", { pq_key: REF }, { production: false, membre })).to.deep.equal([`${ici}/pq_key`]);
     }
   });
 });

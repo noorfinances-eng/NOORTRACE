@@ -135,7 +135,8 @@ export function exporterPartiesRegistre({ repertoire, captures, jeux, source, so
     sets: retenus.map((j) => ({
       from_height: j.from_height,
       to_height: j.to_height,
-      validators: j.jeu.validateurs.map((v, k) => ({ id: j.validators[k].id, pubKeyHex: j.validators[k].pubKeyHex })),
+      // La clé post-quantique d'un jeu à double clé suit sa clé secp256k1 : le hachage du jeu « noor/v2 » lie les deux (CT-6 EX-11.8).
+      validators: j.jeu.validateurs.map((v, k) => ({ id: j.validators[k].id, pubKeyHex: j.validators[k].pubKeyHex, ...(typeof j.validators[k].pqPubKeyHex === "string" ? { pqPubKeyHex: j.validators[k].pqPubKeyHex } : {}) })),
       source: j.source ?? sourceJeu ?? source,
     })),
   };

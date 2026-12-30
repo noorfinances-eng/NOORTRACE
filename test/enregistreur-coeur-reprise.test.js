@@ -287,6 +287,87 @@ describe("enregistreur, cœur : reprise après arrêt brutal", function () {
 
 // Défauts démontrés par la relecture adversariale du cœur (stockage, bail) :
 // chaque essai de la relecture est rejoué ici comme test de non-régression.
+describe("enregistreur, cœur : retour en arrière du journal (audit du 2026-12-01, constat E-1)", function () {
+  this.timeout(60000);
+
+  const ms = (t) => Date.parse(t);
+  const echange = (p, k) => ({ delegation: { launched_by: "x", on_behalf_of: null, scope: "s", run_id: null }, code: { model: null, prompt_version: null }, intent: null, requete: p.reference, reponse: p.reference, duration_ms: k, is_error: false });
+
+  /** Journal de sept événements (politique et six échanges) engagés par un point de contrôle signé, puis arrêt. */
+  async function journalAvecPoint(nom) {
+    const dir = repertoireTemporaire(`noortrace-retour-${nom}-`);
+    const { config: brute } = configurationDev(dir, { journal_id: N.octetsVersHex(N.keccak256(N.utf8(`journal-retour-${nom}`))) });
+    brute.checkpoint_interval_s = 60;
+    const v = validerConfiguration(new TextEncoder().encode(JSON.stringify(brute)));
+    expect(v.erreurs).to.deep.equal([]);
+    const config = v.config;
+    const horloge = new HorlogeReglable(ms("2026-11-10T10:14:02.100Z"));
+    const c1 = await Coeur.demarrer({ config, secrets: secretsDev(), horloge });
+    const p = pieceJson({ a: 1 });
+    await c1.ecrirePiece(p);
+    for (let k = 0; k < 6; k++) await c1.scellerEchange(echange(p, k));
+    horloge.aller(ms("2026-11-10T10:15:00.400Z"));
+    await c1.tic();
+    await c1.arreter();
+    const d = path.join(repertoireJournal(config), "points");
+    const serie = fs.readFileSync(path.join(d, fs.readdirSync(d).sort().pop()), "utf8").trim().split("\n").map((l) => JSON.parse(l));
+    return { config, horloge, p, dernierPoint: serie[serie.length - 1] };
+  }
+
+  it("fin du journal retirée sous le dernier point signé : journal_rollback, écriture bloquée, aucun numéro réutilisé", async function () {
+    const { config, horloge, p, dernierPoint } = await journalAvecPoint("point");
+    // Le point engage tout le journal : l'événement de politique du démarrage et les six échanges.
+    expect(dernierPoint.tree_size).to.equal(7);
+    expect(dernierPoint.last_seq).to.equal(7);
+    const seg = dernierSegment(config);
+    const lignes = fs.readFileSync(seg, "utf8").trimEnd().split("\n");
+    // La dernière ligne complète est retirée : le segment reste bien formé, la chaîne des six premiers événements est intacte.
+    const raccourci = lignes.slice(0, -1).join("\n") + "\n";
+    fs.writeFileSync(seg, raccourci);
+    horloge.aller(ms("2026-11-10T10:15:30.000Z"));
+    const c2 = await Coeur.demarrer({ config, secrets: secretsDev(), horloge });
+    try {
+      const traces = c2.journal.trouver("journal_rollback");
+      expect(traces).to.have.length(1);
+      expect(c2.sante().corps).to.include({ status: "degraded" });
+      expect(c2.sante().corps.reasons).to.deep.equal(["stockage"]);
+      let err;
+      try {
+        await c2.ecrirePiece(p);
+      } catch (e) {
+        err = e;
+      }
+      expect(err).to.be.instanceOf(ErreurEnregistreur);
+      expect(err.raison).to.equal("stockage");
+      let errEv;
+      try {
+        await c2.scellerEchange(echange(p, 99));
+      } catch (e) {
+        errEv = e;
+      }
+      expect(errEv).to.be.instanceOf(ErreurEnregistreur);
+      // Rien n'a été écrit : le segment est celui que l'intervention trouvera, et le numéro 7 n'est pas signé une seconde fois.
+      expect(fs.readFileSync(seg, "utf8")).to.equal(raccourci);
+    } finally {
+      await c2.arreter();
+    }
+  });
+
+  it("témoin : le même journal, non raccourci, redémarre sain et poursuit la chaîne au numéro suivant", async function () {
+    const { config, horloge, p, dernierPoint } = await journalAvecPoint("temoin");
+    horloge.aller(ms("2026-11-10T10:15:30.000Z"));
+    const c2 = await Coeur.demarrer({ config, secrets: secretsDev(), horloge });
+    try {
+      expect(c2.journal.trouver("journal_rollback")).to.have.length(0);
+      expect(c2.sante().corps.reasons ?? []).to.not.include("stockage");
+      const e = await c2.scellerEchange(echange(p, 7));
+      expect(e.seq).to.be.greaterThan(dernierPoint.last_seq);
+    } finally {
+      await c2.arreter();
+    }
+  });
+});
+
 describe("enregistreur, cœur : non-régression de la relecture adversariale du cœur (stockage, reprise, bail)", function () {
   this.timeout(120000);
   const ms = (t) => N.decoderHorodatage(t);

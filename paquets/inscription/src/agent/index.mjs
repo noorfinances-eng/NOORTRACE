@@ -40,8 +40,8 @@ import { ajouterLigne, chemins, creerRepertoire, ecrireAtomique, JOURNAL_MAX_OCT
 import { clientRpc } from "./reseau.mjs";
 import { lireDossier } from "./dossier.mjs";
 import { FinCommande, Sortie } from "./sortie.mjs";
-import { ErreurReference, referenceDeTravail } from "./cles.mjs";
-import { ConfirmationAbsente, confirmationsPour, messageConfirmationAbsente } from "./commandes/base.mjs";
+import { ErreurReference, grainesPq, referenceDeTravail } from "./cles.mjs";
+import { ConfirmationAbsente, confirmationsPour, ecartPreuveFiche, messageConfirmationAbsente } from "./commandes/base.mjs";
 import { empreinteFiche, nouvelleVersion } from "../commun/fiche-controle.mjs";
 import { fraisInstance } from "../commun/frais.mjs";
 import { preparer } from "./commandes/preparer.mjs";
@@ -81,6 +81,12 @@ export const AUXILIAIRE_PAIR = [
   "pid,uid,gid=struct.unpack('3i',c)",
   "sys.stdout.write('%d %d %d'%(pid,uid,gid))",
 ].join("\n");
+
+/**
+ * Avance tolérée de l'instant d'une confirmation sur l'horloge de l'agent (audit du 2026-12-01, constat W-1) : cinq
+ * minutes, pour l'écart d'horloge entre le poste de l'exploitant et l'agent ; au-delà, la confirmation est refusée.
+ */
+export const TOLERANCE_INSTANT_MS = 5 * 60 * 1000;
 
 const COMMANDES = {
   "inscrire-client-preparer": preparer,
@@ -321,8 +327,11 @@ export async function demarrerAgent(source, options = {}) {
       const eJeu = l.dossier.steps.find((e) => e.step === "jeu_approbateurs");
       if (eJeu && (eJeu.state === "a_faire" || eJeu.state === "echec")) {
         const fiche = ficheDuClient(t.slug).sha256;
-        const n = confirmationsPour({ donnees: D }, { operations: ["jeu_approbateurs"], orgId, ficheSha256: fiche });
-        if (n.length === 0) return messageConfirmationAbsente({ orgId, ficheSha256: fiche });
+        // Audit du 2026-12-01, constat W-1 : en production, la confirmation de la fiche doit porter la signature de
+        // chaque approbateur ; la seule déclaration de l'exploitant ne suffit plus.
+        const membresFiche = instance.nature === "production" ? l.dossier.approvers.members : null;
+        const n = confirmationsPour({ donnees: D }, { operations: ["jeu_approbateurs"], orgId, ficheSha256: fiche, membresFiche });
+        if (n.length === 0) return messageConfirmationAbsente({ orgId, ficheSha256: fiche, membresFiche });
       }
       for (const e of l.dossier.steps) {
         if (e.step !== "approvisionnement" || (e.state !== "a_faire" && e.state !== "echec")) continue;
@@ -330,7 +339,6 @@ export async function demarrerAgent(source, options = {}) {
         if (n.length === 0) return `confirmation hors bande absente pour l'approvisionnement de ${e.subject} (EX-7.26)`;
       }
     }
-    void instance;
     return null;
   };
 
@@ -442,6 +450,9 @@ export async function demarrerAgent(source, options = {}) {
         delaiMs: config.delai_s * 1000,
         donnees: D, slug: commande.slug, client: D.client(commande.slug), captures: D.client(commande.slug).captures,
         exploitant: t.exploitant, travailId: t.id,
+        // Seconde signature des transactions (noorchain 2.1) : null sans fichier de graines (`NOORTRACE_GRAINES_PQ`).
+        // Le fichier est lu au premier envoi du travail : un fichier refusé arrête ce travail (`inutilisable`), pas l'agent.
+        grainePq: options.grainePq ?? ((adresse) => ((ctx.sourceGrainesPq ??= grainesPq({ nature: instance.nature }) ?? (() => null))(adresse))),
       };
       try {
         t.sortie = await COMMANDES[commande.commande](ctx, commande);
@@ -545,11 +556,28 @@ export async function demarrerAgent(source, options = {}) {
         consigner("confirmation_refusee", { exploitant: requete.exploitant, code: "client_inconnu" });
         return repondre(socket, { accepte: false, code: "client_inconnu", message: `aucun client d'org_id ${c.objet.org_id}` });
       }
+      // Audit du 2026-12-01, constat W-1 : une confirmation datée dans le futur n'a pas pu être reçue.
+      if (Date.parse(c.instant) > horloge.murale() + TOLERANCE_INSTANT_MS) {
+        consigner("confirmation_refusee", { exploitant: requete.exploitant, code: "requete_invalide" });
+        return repondre(socket, { accepte: false, code: "requete_invalide", message: "confirmation.instant : instant dans le futur refusé" });
+      }
       // La confirmation de la fiche cite une version ; la fiche courante est recalculée et enregistrée si elle est nouvelle.
-      if (c.operation === "jeu_approbateurs") ficheDuClient(slugDe(c.objet.org_id));
+      if (c.operation === "jeu_approbateurs") {
+        const slugClient = slugDe(c.objet.org_id);
+        ficheDuClient(slugClient);
+        // Signatures des approbateurs (constat W-1) : si la confirmation en porte, chacune recouvre son adresse sur
+        // cette fiche et les adresses sont exactement celles du dossier ; sinon elle est refusée, jamais gardée à demi.
+        if (c.signatures) {
+          const ecart = ecartPreuveFiche(c, lireDossier(D.client(slugClient).dossier).dossier.approvers.members);
+          if (ecart) {
+            consigner("confirmation_refusee", { exploitant: requete.exploitant, code: "requete_invalide" });
+            return repondre(socket, { accepte: false, code: "requete_invalide", message: `confirmation.signatures : ${ecart}` });
+          }
+        }
+      }
       const id = `cnf-${crypto.randomBytes(16).toString("hex")}`;
       ajouterLigne(D.confirmations, { id, ...c, exploitant: requete.exploitant, recu_a: ecrireHorodatage(horloge.murale()) });
-      consigner("confirmation_recue", { id, operation: c.operation, org_id: c.objet.org_id, cle_chaine: c.objet.cle_chaine, fiche_sha256: c.objet.fiche_sha256, exploitant: requete.exploitant });
+      consigner("confirmation_recue", { id, operation: c.operation, org_id: c.objet.org_id, cle_chaine: c.objet.cle_chaine, fiche_sha256: c.objet.fiche_sha256, exploitant: requete.exploitant, ...(c.signatures ? { signataires: c.signatures.map((x) => x.adresse) } : {}) });
       return repondre(socket, { accepte: true, id });
     }
     if (requete.kind === "note") {

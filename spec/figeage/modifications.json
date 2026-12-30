@@ -15412,6 +15412,886 @@
           "apres": "6ad5bedb6cc7177578f20ec901a3ce5797a66b6e32e48756dc42ae283d470b41"
         }
       ]
+    },
+    {
+      "id": "MC-114",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 1er décembre 2026 (constats E-1, E-2, T-1 à T-4) : couverture.json régénéré, les condensés de test/*.test.js changent avec les essais ajoutés ; aucune exigence ne change.",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "ade80b3fabd2ca4aa7fa1ca8c9bf8170f272f5f311363437393e396801c44d56",
+          "apres": "a23635b03ae3fef4164e1016e0227988d0d45ce4d212a5055704d80941cfe7b5"
+        }
+      ]
+    },
+    {
+      "id": "MC-115",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Corrections de l'audit du 2026-12-01 (constats V-1, V-2 et W-1) : complément du 2026-12-27 de CT-6 (EX-6.7, EX-6.26, EX-8.12 : confiance non ancrée, valeur confiance_non_ancree du schéma du rapport, INDEX des vecteurs de CT-6) et de CT-4 (EX-7.26 : signatures des approbateurs sur la fiche de contrôle, exigées en production) ; couverture de CT-9 régénérée après les essais ajoutés.",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "8b96d39ed2a7293745612dfc42e6cd8a0200744215f786f4f35e944b69690870",
+          "apres": "b69d12c8eabf4d5b4919ce122eed63c2d61218b9a4f892f1dfc91df099b4de79"
+        },
+        {
+          "chemin": "spec/CT-6-verificateur.md",
+          "avant": "9ed290cafa168fb37d9b46fe5f4b835941689cfc8f4b6939fb94116742da45d4",
+          "apres": "40a924a57cc2ed1d8da0e481afa9c374ef53190067ebfb55f23d1e7e97f596ad"
+        },
+        {
+          "chemin": "spec/schemas/rapport-verification-v0.schema.json",
+          "avant": "54a8556e83a9cfa3baadcb5e2bb5501acff34fb4a2cbd961f138202a360f700c",
+          "apres": "8402162e1cab1729021c23934d1afb62c1f8d3732344945fb189b0142fccc8a4"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/INDEX.md",
+          "avant": "bad5ed8c7ad5619d88dcccf5bac98f2853579f2a986f45f0ad8e71298be79702",
+          "apres": "57764131dbcfe25dc78979cdbc26af574244ebb52cb68332498ea656e5f532d0"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "a23635b03ae3fef4164e1016e0227988d0d45ce4d212a5055704d80941cfe7b5",
+          "apres": "2749fe653ceae08be34c32280044ec1ea339d813892eadcff5d4d3e0ee9bfa2e"
+        }
+      ]
+    },
+    {
+      "id": "MC-116",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 2026-12-01, constats V-1 et V-2 : suites du complément du 2026-12-27 de CT-6 EX-6.26 dans CT-8 (IR-8, IC-15) et CT-9 (oracles de TE-17 et des vecteurs d'observation), vecteur CT-7 acceptation-attestation régénéré",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-8-deploiement-et-exploitation.md",
+          "avant": "39b409c88aebbace399ef4d18bb794f47b946eca80e193764a11260513465b3e",
+          "apres": "d25747abb2ad1b88d6eee8a288d32025c67a4685140e222e88f2817432331063"
+        },
+        {
+          "chemin": "spec/CT-9-plan-de-tests.md",
+          "avant": "86da4201d14b21fffd725699a64d620a0ef9ef879ef225382b7467dcdd5c5f63",
+          "apres": "ec3bd8efdadcd885375bcc36f737a72222a4c5a79cac1be8921973eaf58df151"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-7/acceptation-attestation/rapport.txt",
+          "avant": "07569fb50c32d65a50cebe10013eda9f2ecc2e69574a0f71f1da062b62bf7d45",
+          "apres": "2066f2af7a29ed8550ec67798408f4e6896e91f0b6db12b6e77e730ecfc423f9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/catalogue.json",
+          "avant": "8cf116459e322466e92d5043d9abf1c02e2b64bc1afeb216bc3635ffa66986fb",
+          "apres": "17651a658948258e9026c151f7de52bb7dc12ef2395a85ba1e9ca27059ea77d3"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "b83c59a1ff80ef31f965668e3c4b177938ea6aa563d7ed589821cc71c0e598f1",
+          "apres": "71a12be3a13c500ec433ad927907c8fba16a3ec9507a2f646763640173305233"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "2749fe653ceae08be34c32280044ec1ea339d813892eadcff5d4d3e0ee9bfa2e",
+          "apres": "01ae386213964841703e65de11f029447b70416858eeee610bcc78435a329966"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
+          "avant": "82678283ef20e9be1a03d81d495f63a4bdd46f0fb1cd2b1c9dbd5abf05237254",
+          "apres": "ffc9b8ccbcfc114c9884c759035587af6e47fbf70017994ee24abb7a4b8075ac"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-9-sans-15.md",
+          "avant": "3844b84c63cc7f4dc53f8038b2085abea75ad48cbf3de1ec6979351e06a90ec6",
+          "apres": "9ad413b0c9425320a3939fa76982770574f9e8ed9d5328e68905a75ce3931a25"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
+          "avant": "6ad5bedb6cc7177578f20ec901a3ce5797a66b6e32e48756dc42ae283d470b41",
+          "apres": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f"
+        }
+      ]
+    },
+    {
+      "id": "MC-117",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 2026-12-01, constats V-1 et V-2 : l'essai du parcours des signataires vérifie ses dossiers avec un fichier d'ancres ; couverture régénérée",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "01ae386213964841703e65de11f029447b70416858eeee610bcc78435a329966",
+          "apres": "84473303c568d1057174111079c85a5d3ee9a15e281a9058895dd13b22406e1e"
+        }
+      ]
+    },
+    {
+      "id": "MC-118",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 2026-12-01, constat E-2 : refus d'une configuration de production sans ancre au registre ni copie non modifiable (CT-2 EX-15.4 pas 3, CT-5 EX-4.10), couverture et recomptage régénérés",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "45fecabc7c3a24498258c8918fa40b728c65192d68e4409bd74bd1a3f37c0eb5",
+          "apres": "c6fa61f92b5e6157d730da4f9ff39abb0cebe000984a886f82a5fa6a0a8faeb1"
+        },
+        {
+          "chemin": "spec/CT-5-ancrage.md",
+          "avant": "0d7f7d3deb9c5fcb1738b5e3338bbc311a6b4ba47b61766d40dc66b3f15c9229",
+          "apres": "be1be56ed1bd62c1f0bf0df853fe56019afee53fe5662399425f775333da7620"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "71a12be3a13c500ec433ad927907c8fba16a3ec9507a2f646763640173305233",
+          "apres": "98e4e23ed5c895fb94175b17ae01174e44810cf705d2972a3a58ddd336f4a127"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "84473303c568d1057174111079c85a5d3ee9a15e281a9058895dd13b22406e1e",
+          "apres": "57b7ba9e64c0269f7d8903c4a89a3a4e7c2dcd4061213cebda20a7e34204b66a"
+        }
+      ]
+    },
+    {
+      "id": "MC-119",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Audit du 2026-12-01, constats V-1 et V-2 : essai d'identité de la page de vérification, couverture régénérée",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "57b7ba9e64c0269f7d8903c4a89a3a4e7c2dcd4061213cebda20a7e34204b66a",
+          "apres": "c9c3ef8b3c81a6a517b640eaf30550560de8fab64bc025ac4126b17a63b53d7b"
+        }
+      ]
+    },
+    {
+      "id": "MC-120",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Couverture régénérée : l'essai de lancement direct de scripts/tests/attentes.mjs passe le plancher --reussis-min devenu obligatoire (constat T-3)",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "c9c3ef8b3c81a6a517b640eaf30550560de8fab64bc025ac4126b17a63b53d7b",
+          "apres": "ce92a54f8b16034c006e62f994644ccdca9f9671410f5df467bed12986bf182c"
+        }
+      ]
+    },
+    {
+      "id": "MC-121",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Constat W-1 : l'approbateur signe un texte lisible affiché par son portefeuille (personal_sign) et non plus un condensé opaque ; CT-4 EX-7.26 complétée en place ; couverture régénérée",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "b69d12c8eabf4d5b4919ce122eed63c2d61218b9a4f892f1dfc91df099b4de79",
+          "apres": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "ce92a54f8b16034c006e62f994644ccdca9f9671410f5df467bed12986bf182c",
+          "apres": "222cfb033f779d5f7a00a46731bec0879c4344248f6e3a7d101618f87caeebaf"
+        }
+      ]
+    },
+    {
+      "id": "MC-122",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Constat W-4, première partie : forme lisible de la signature d'approbation (texte T_A signé par personal_sign), admise à égalité du condensé D_A ; CT-1 §6.3 et règle E-9 complétées en place ; couverture régénérée",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-1-evenements-et-formats.md",
+          "avant": "0c7dd0e158a0596f2ea7a24bbc3bd3d1b2ee834247160ac3341358caf38c771e",
+          "apres": "a657d60beabd69b514e5f47be1e076c27313f839d0ba35403d883e3b0706e57a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "98e4e23ed5c895fb94175b17ae01174e44810cf705d2972a3a58ddd336f4a127",
+          "apres": "93b89b2fe4f4e65f44f73f6f9ff2e1149501b5f110c1a6cd3543ac82909a9c65"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "222cfb033f779d5f7a00a46731bec0879c4344248f6e3a7d101618f87caeebaf",
+          "apres": "4659add32b31fd94c0088b4764cd6632ffc80cfba7398179dfbedd1639f37cd0"
+        }
+      ]
+    },
+    {
+      "id": "MC-123",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Constat W-4, deuxième partie : la console de l'exploitant fait signer par le portefeuille le texte lisible de la décision (CT-1 §6.3) et l'affiche sur l'écran de signature ; l'écran de comparaison du code de contrôle, son second code et leurs consignes sont retirés ; CT-3 EX-9.7, EX-9.18 et EX-9.20 complétées en place (formulation des consignes à confirmer par le porteur) ; titre de TA-44 (page livrée) mis à jour dans le catalogue CT-9.",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-3-approbations.md",
+          "avant": "024260bb95a537efc250cbc92be12d48b327067b8943ec312258be63cf321e63",
+          "apres": "be7bb7ad67458109ccfd98a6841d1b936319985c7bd8504d4a814062c676a963"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/catalogue.json",
+          "avant": "17651a658948258e9026c151f7de52bb7dc12ef2395a85ba1e9ca27059ea77d3",
+          "apres": "da888ae11200338fb0e04ed99f113d0cebdc44194c1dafe5f6c191023fd64863"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "93b89b2fe4f4e65f44f73f6f9ff2e1149501b5f110c1a6cd3543ac82909a9c65",
+          "apres": "120130659cb9c84438b2c4720c379de36e1fa5f08c13ee5095c590443a210354"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "4659add32b31fd94c0088b4764cd6632ffc80cfba7398179dfbedd1639f37cd0",
+          "apres": "0dc8a978e4f0a86c2a01b2edf567a4c1efb396984a580cd0aed44593b1dba760"
+        }
+      ]
+    },
+    {
+      "id": "MC-124",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Constat W-4, troisième partie : en production, le service d'approbation refuse un vote signé sur D_A et l'enregistreur refuse une remise qui en porte une (signature_invalide) ; CT-3 EX-9.7 complétée en place ; les vérificateurs de dossier admettent toujours les deux formes",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-3-approbations.md",
+          "avant": "be7bb7ad67458109ccfd98a6841d1b936319985c7bd8504d4a814062c676a963",
+          "apres": "944970427cd55f6233b90e0d3599fe810ddb34579507b86b22f760f73eb879af"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "120130659cb9c84438b2c4720c379de36e1fa5f08c13ee5095c590443a210354",
+          "apres": "59b50f7b26b530e19de72611d4497eba7d42d6d03991ce0a8fbdf04567243da1"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "0dc8a978e4f0a86c2a01b2edf567a4c1efb396984a580cd0aed44593b1dba760",
+          "apres": "fc156d82b1b4aba60c161455db16d6cc77f246d94d1a3150e28c4b23f319a3c1"
+        }
+      ]
+    },
+    {
+      "id": "MC-125",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Couverture régénérée : l'essai TM-34 admet les deux relevés nominaux de la règle de latence (une transition, ou déjà déclenchée à l'ouverture de la fenêtre) et compare la phrase du rapport au relevé brut",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "fc156d82b1b4aba60c161455db16d6cc77f246d94d1a3150e28c4b23f319a3c1",
+          "apres": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd"
+        }
+      ]
+    },
+    {
+      "id": "MC-126",
+      "date": "2026-12-27",
+      "etape": 8,
+      "motif": "Couverture régénérée : l'essai de la rotation d'urgence sur le démon réel attend la ligne d'exploitation key_rotation_emergency avant de la lire (elle est consignée après le scellement de l'événement)",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "a2e3d79724a185af9bc1fbf79df62815ba497de2a2f3368eca48269eb8ec34cd",
+          "apres": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9"
+        }
+      ]
+    },
+    {
+      "id": "MC-127",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Essais des cas TE-1 et TE-2, de la démonstration lancée et de l'étape 7 corrigés après exécution réelle : signature du texte lisible de la décision (W-4), ligne attendue de la sortie, verdict avec un fichier d'ancres",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "1f48e588be8403c4e8e900ae52ec7731c26791e5316778b0139173c1418aaec9",
+          "apres": "e705d120be9bb188fff6b84419604bf1b5049becb60dd29e550f0fc4798b6d17"
+        }
+      ]
+    },
+    {
+      "id": "MC-128",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique (étapes 1 à 4 b) : double signature du consensus et des transactions de l'enregistreur, image du nœud 7761ee0, membre pq_seed, CP-4 comparé à la transaction intérieure ; spécifications complétées en place",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "c6fa61f92b5e6157d730da4f9ff39abb0cebe000984a886f82a5fa6a0a8faeb1",
+          "apres": "96998fa27891059d804ed320b579c42192eb549d67bf987fc7a249274aa536e6"
+        },
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "8b545fc5127a1a399fd8afaf1aa33e9e57ed727ac5887ee9a23fd4b5412bbef8",
+          "apres": "7a505ee9608c146dbdac87628b09212f1b2add2f0b877630e68aa9c28115e825"
+        },
+        {
+          "chemin": "spec/CT-5-ancrage.md",
+          "avant": "be1be56ed1bd62c1f0bf0df853fe56019afee53fe5662399425f775333da7620",
+          "apres": "22bb04081c0539f85d0df61623ad7c35f0b66cc9968b73123542aa597dd255fa"
+        },
+        {
+          "chemin": "spec/CT-6-verificateur.md",
+          "avant": "40a924a57cc2ed1d8da0e481afa9c374ef53190067ebfb55f23d1e7e97f596ad",
+          "apres": "806f5a55afd5096c05fd943385a97cd26ab99b1a2da50fda0fb1b68232c1b2ff"
+        },
+        {
+          "chemin": "spec/CT-8-deploiement-et-exploitation.md",
+          "avant": "d25747abb2ad1b88d6eee8a288d32025c67a4685140e222e88f2817432331063",
+          "apres": "34d4d6d5f1d0ee11285d0102df158f62fca169a4a3aa10fb93bdd0013daa2c56"
+        },
+        {
+          "chemin": "spec/schemas/ancres-confiance-v0.schema.json",
+          "avant": "1ab686a61d7dad8ea8e1d26b69e750e414b19e819f9a3516cb1d7c737c807d04",
+          "apres": "10c26cbb9b99d191f51f9668bdd89f16dc035e7d938798f203850c50fc025831"
+        },
+        {
+          "chemin": "spec/schemas/configuration-enregistreur-v0.schema.json",
+          "avant": "e8e1d5fb7eeb8460170fdb1a19fcea9cb172a80ad4d7819347470c9f3ab786d0",
+          "apres": "44680ed301be952f7b13e4107e83addb16ba9112592ae3180a5bc3b701a69c24"
+        },
+        {
+          "chemin": "spec/schemas/instance-registre-v0.schema.json",
+          "avant": "8dbce4f862a7d063388fc2d9002cffd7c5b9697d8f8f20a1e920e2e0e3ebd318",
+          "apres": "f473ee57282abb9c13190a3a75ff7298561c4df9baf27c0ab791b2adf25ca81d"
+        },
+        {
+          "chemin": "spec/schemas/validateurs-v0.schema.json",
+          "avant": "233e7ee41d597119c9319382eacc673f316fe891f8e271cc1032a183972825fd",
+          "apres": "aab2d7fccaf9279c7ba82e48a7211f45ac69193708877dcfd96e83e7c6623aa9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.attendu.json",
+          "avant": "b0ca4243e59351b9e74c6ab2ce5275064a5d26c7cb303ba3f4a51dd9fb0b6975",
+          "apres": "afb9287acb229fd01d3530204fd6995106ac2f5d9312e1b74ff07536353c92e4"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.yaml",
+          "avant": "6b7e49639b613fae9f1dc4fa837e11d297a357a879e7a33ae445a3ad328e8689",
+          "apres": "87b02671174d08158909d6e5960aea153bc856fc05d9b7c1d95eeeeb7bd9831f"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/images.json",
+          "avant": "46961ed68968db701d7f1133ef59acc94eeb46b4a00d9425fb67d3562e01356d",
+          "apres": "2740cbc32f0e17a8126adcc738081d2c08665bedc04b7953e0b5960062f4ee1e"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/reseau-outils-non-interne.attendu.json",
+          "avant": "e893d0c6d0a980ad3912768d2915889ba5e7a96587dbb96c4c6df2af3b1a1481",
+          "apres": "c0a27582be77cd1fdd76065c67429729a9894233a1934d70666e1df8e888738a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/reseau-outils-non-interne.yaml",
+          "avant": "bdf8a337f3689781312e75d93d5c5c8e4ce76d6f56243725f457a4277dbe435e",
+          "apres": "9b09070329e86428bbc7b5b0b73acd689123fbb650d64f477d776f1276252edf"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/secret-partage-entre-comptes.attendu.json",
+          "avant": "02055868da02d97ad53ee4cf1f579260bf63828b3d89073aea70f6af937bc62d",
+          "apres": "eb3f522d094c70b380a46296d7a957d6e4924f2f0992ed89c9c4920217fb3991"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/secret-partage-entre-comptes.yaml",
+          "avant": "ab8b75707c02bf29ac4c7cdf81ddaa8a04c3b7089d030bdc4567f45b6fa4f295",
+          "apres": "3a292996b92eee6232fdfbd79a7ac6eab6f235709a2bb6f2505a6e8a5a5133c7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production-condenses.attendu.json",
+          "avant": "30e7ec3676fc78b29dad0cf728f53f3df9c5d5e9bd343710fceaf57718220c4b",
+          "apres": "ea4f516b5a0a855e947e19fae486be5d2cff43abccd958764397754820836832"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production-condenses.yaml",
+          "avant": "122d5ad98be030f5728c9417ed5e62d8be14318ad07bbf4aa5b2a440d32fac60",
+          "apres": "98e37b4eccf5656b7cc37483248f63cae1492d77d73421c6eef4100cd4d35965"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production.attendu.json",
+          "avant": "989b331ab9a77badf3bcf64d85c131459a7cb3fc05b3563ad5a6a4f264ccaec7",
+          "apres": "d65db0311f7791030288d307847f96d8024d9734997ba4d31255e186c7a4eb83"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production.yaml",
+          "avant": "b41fdb782af59b7f19adc6169d825b5ce5796cb4e612446bf7ca9088059a879b",
+          "apres": "e23f69db24a9655b4e26adc9253775a48020899780fb1e592d42ed03c1fafdf2"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "59b50f7b26b530e19de72611d4497eba7d42d6d03991ce0a8fbdf04567243da1",
+          "apres": "330d67cb2ace6329422002d22b345416baec1f0a1facc21f1043d9b31b4c3e50"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "e705d120be9bb188fff6b84419604bf1b5049becb60dd29e550f0fc4798b6d17",
+          "apres": "aee992892fea9536384fef0d42cee3a7f38f56967a846e255e801ae5b2daa2bc"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-13.md",
+          "avant": "2bf3a09ad278919ce5c074d68f8458714abd5aef5190f51b252458127e625b1a",
+          "apres": "090b8da87b79d80237a4afbd13e5deda6874d0b98cdbb74d8eaba0393f0615a7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
+          "avant": "ffc9b8ccbcfc114c9884c759035587af6e47fbf70017994ee24abb7a4b8075ac",
+          "apres": "126923e0dae6c1be1ddd4a2732ff30f2863a2a2a23ad2e923a1362493d135443"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
+          "avant": "80e135da724e2ed361a5caa311603098429d738d03a0fce24e303b6b95c2157f",
+          "apres": "c5ba2d146013ec27dd83c8ca601d0748335c6d30ebe256c2e547ed6c9ef7f1e9"
+        }
+      ]
+    },
+    {
+      "id": "MC-129",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique, étape 4 c : clé ML-DSA-65 de la clé de chaîne gardée par AWS KMS (pq_key), graine pq_seed réservée à la classe D hors production ; double signature de l'agent d'inscription, de l'outil de référence et de la démonstration, genèse où elle est exigée ; CT-2 EX-11.19 et CT-4 EX-8.15 complétées en place",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "96998fa27891059d804ed320b579c42192eb549d67bf987fc7a249274aa536e6",
+          "apres": "859866f07bbd2a62ff2c271e3827eb8bc70dc8cce526bee8af7cc1f236b7342e"
+        },
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "7a505ee9608c146dbdac87628b09212f1b2add2f0b877630e68aa9c28115e825",
+          "apres": "9b5e5fd6c57499f6f227c20417a0632260c2c0f99dc701e544959737d0bb9385"
+        },
+        {
+          "chemin": "spec/schemas/configuration-enregistreur-v0.schema.json",
+          "avant": "44680ed301be952f7b13e4107e83addb16ba9112592ae3180a5bc3b701a69c24",
+          "apres": "8b079f14cdc412b481a1a5f6261396251a9d293c0d912dd571e3c88daf09e05c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "330d67cb2ace6329422002d22b345416baec1f0a1facc21f1043d9b31b4c3e50",
+          "apres": "340d0ba3981e53a169741f61d7b64d6ba9697ac2224149c5efeb0fd47959ba99"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "aee992892fea9536384fef0d42cee3a7f38f56967a846e255e801ae5b2daa2bc",
+          "apres": "84ddeb123485a53c1c81e4710c304655c06d801a9add455fd79efeb6cf3383dd"
+        }
+      ]
+    },
+    {
+      "id": "MC-130",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Chaîne post-quantique : capture réelle d'une chaîne à double signature exigée ajoutée à côté de la capture d'octobre (spec/vecteurs/ct-6/registre/capture-post-quantique), CT-6 A.5 complétée en place",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-6-verificateur.md",
+          "avant": "806f5a55afd5096c05fd943385a97cd26ab99b1a2da50fda0fb1b68232c1b2ff",
+          "apres": "cac7473078a7edd70a3bfeaeff3d24be56799394a44e2fae183a740301e350b8"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/CAPTURE.md",
+          "avant": null,
+          "apres": "0cf238dcacff0e6ec55569755eda34050e56a83e9c1db36baeb9086ee4c9148e"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/ancres.json",
+          "avant": null,
+          "apres": "13e4b0f143c2dca29c3f7754fd853c5a335a935a1b9df2daa12776cad85ad18a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/attendu.json",
+          "avant": null,
+          "apres": "257c6cfe401922009f2237d33730ce44d6ff236bfae256846fd2418674f038bd"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-108.json",
+          "avant": null,
+          "apres": "36bb74662963e1050f250a7e9bb15dddc48e08dfd7e04895ac3ab1de2bc516a5"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-112.json",
+          "avant": null,
+          "apres": "fb72814e22bee0e9a5408b663d901a1422ac980d508c579921cabeb31151fdcf"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-116.json",
+          "avant": null,
+          "apres": "15b16b6af34143f1d7846e58c73271f0f01b45a2b00d5a87173c8f9c0ad6a8fa"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-124.json",
+          "avant": null,
+          "apres": "63001bc55b9c56948bdf9b86fbcfdfaa39d2aed2dab26a76c7870b00bc6cc47f"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-128.json",
+          "avant": null,
+          "apres": "8c5aed279df0b1725f550ae3094da846c6c38f20dfaadd63ca84c160bdc45727"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/bloc-132.json",
+          "avant": null,
+          "apres": "bac1288124c1998d109c587effbec0295387c218fbd3d6d3a44494e95f2274c1"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-108-0-jeu_approbateurs.json",
+          "avant": null,
+          "apres": "1e213e118fa68798dc5a3ec0b46a8e146ec3cda4203b773760766a4163c7311b"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-112-0-assignation.json",
+          "avant": null,
+          "apres": "84bb3e09badc93d394320f9b2ce16d941c4f3a1d0d60509bbf5145dbe241fd66"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-116-0-approvisionnement.json",
+          "avant": null,
+          "apres": "e48ccb0a9e348dc8d69fe5dae38aea7a792c376248b8f061a24e9eec8995c619"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-124-0-inscription.json",
+          "avant": null,
+          "apres": "b82e69a26d6c77c868dd10a1652db8acd869c0821ec17da891ec7a91d4afbccb"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-128-0-ancre.json",
+          "avant": null,
+          "apres": "adb8dbae59d9e7e501b36a8b3432119e6cb5ca8b2fcb4165e40287b14d90717c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/capture-132-0-cloture.json",
+          "avant": null,
+          "apres": "bc93979c1d827852b9001ff13645b9d070f3e6c47d3c32209cae556a0373c141"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-108.json",
+          "avant": null,
+          "apres": "f5278dbe0cd85ea5d3304b7132c5c534741194e1ca99b2de663c89ccfacc5b32"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-112.json",
+          "avant": null,
+          "apres": "21f1d5d748a9f956dd06a5f49c1ccf47c2f0af17c35fb8b7def7b21ccb5df263"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-116.json",
+          "avant": null,
+          "apres": "1c37930f1537900b37c6be619e2287603a21607a36c728165217ed1458ed3419"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-124.json",
+          "avant": null,
+          "apres": "b1938c25b02ba6998e448474e976a76636c854b97fcccba4b859de3aa5230d4e"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-128.json",
+          "avant": null,
+          "apres": "f5c8566c8efcca5b057c273b98db0c6e3f0f37f464b42ef0f9fc65483a0a985d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/certificat-132.json",
+          "avant": null,
+          "apres": "b72a10548081e8bb9c7faef002421ef31352bb72494267a1971a903e8684ce94"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/demande-cloture-0xe43e98860b17d8b3e52c6967f2e4ef98aa5736fe385ed2f697a17dc216ef3ef8.json",
+          "avant": null,
+          "apres": "f21bdcd216d88e570a9975fa6d35f0101a8401ea66f615266da5246846b528a9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997.json",
+          "avant": null,
+          "apres": "13e093bde0de3c97f0c0ba0938440b204dd1b5520bd66900301ecb8e66b023d7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x392e404a1453fe1496a4e420afc9446cda86bedfc43ff5a4126caa2ccdeb9f2d.json",
+          "avant": null,
+          "apres": "dee211fdd65da5c435cb32072648f315ca931a435867edf08e32ed1a1d2d80a8"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce.json",
+          "avant": null,
+          "apres": "0e58aa7ebc3cd796e4630927e99b34690c27ae1349e463f53e773e3451d14135"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x5a27b11699605d6369ad46147217c087cbe5d4771c83cf50b2f4068fded3e184.json",
+          "avant": null,
+          "apres": "2447b87e2e86a4609c77f90ec7644509b4cf0820355dc2a25cd550041b29e219"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0x65bc0f722ca4f5ab5283b8927efb3072a5dc7226fdb36941414f0ead785c5d60.json",
+          "avant": null,
+          "apres": "ea69a59008062513d1ed7b5f0949644c53a52f8d6fd84d92333cdb1c7ed75f01"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/envoi-0xdfb3807fe15add3e91b2d65c6b3592d89e3e1d094826dc17b95f1e10a7ddeb58.json",
+          "avant": null,
+          "apres": "e8ae5ad4a5ab51be8c099ae7f92c1246105f1357c2db5fc4de64763e8d282b95"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997.json",
+          "avant": null,
+          "apres": "2159f55894b1b521d4dbf28bce4d44f824396ec27ed8c45f35519d78e3e8f618"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x392e404a1453fe1496a4e420afc9446cda86bedfc43ff5a4126caa2ccdeb9f2d.json",
+          "avant": null,
+          "apres": "6598b1401e04dfdb35e271e4595272bfda1a4c27fe3ec1601505968ad1cf5365"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce.json",
+          "avant": null,
+          "apres": "169a133bec70e893a1283bd53f3ae2ddcab0e230a716031b943ff1746547fe89"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x5a27b11699605d6369ad46147217c087cbe5d4771c83cf50b2f4068fded3e184.json",
+          "avant": null,
+          "apres": "340d2191195c2926d0f204db4695324134b68d3709d09358510b8ded28ef5e9d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0x65bc0f722ca4f5ab5283b8927efb3072a5dc7226fdb36941414f0ead785c5d60.json",
+          "avant": null,
+          "apres": "491574bb8fc73698f7fc94e4eaed64b8e88bb19af6b2605a5afcf92d759dc09b"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/issue-0xdfb3807fe15add3e91b2d65c6b3592d89e3e1d094826dc17b95f1e10a7ddeb58.json",
+          "avant": null,
+          "apres": "103d265de24b677885b1756a17eabbe8279f2073ec8f9dcc0ded1d537a73c9a9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x0f792206885eeba4379a16f0931b0d6e13979e5e6d1bc674135ff76a09c19997.json",
+          "avant": null,
+          "apres": "be4de1f0e3f330adf7d33757db2f1f68c7128280e3d9f00e5f50c52b8f2ceeb7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x392e404a1453fe1496a4e420afc9446cda86bedfc43ff5a4126caa2ccdeb9f2d.json",
+          "avant": null,
+          "apres": "8d4f82142d3f3e5cf031ef5fd1eb90a958f278bb50dbd8e2cb0e10e3d84f8b61"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x3a0602609e60acdb47c5b1c331a7709daff836649f059d48a68a7b8178dd76ce.json",
+          "avant": null,
+          "apres": "ca53faa228a36a53bb1019833aa01e6815ae42086206904822f044135c91f961"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x5a27b11699605d6369ad46147217c087cbe5d4771c83cf50b2f4068fded3e184.json",
+          "avant": null,
+          "apres": "e64fe793f45a11553b3244e01a7f3cf5350bc2958311995811fe7376cf8f7afd"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0x65bc0f722ca4f5ab5283b8927efb3072a5dc7226fdb36941414f0ead785c5d60.json",
+          "avant": null,
+          "apres": "433e68e9adb7b04c8d2f235a6b509432e8404998365a0be00c7b5c341f0234a7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/captures/recu-0xdfb3807fe15add3e91b2d65c6b3592d89e3e1d094826dc17b95f1e10a7ddeb58.json",
+          "avant": null,
+          "apres": "22c665e7c3b31f99a5755f71d8589511e48f171fccbdaf7c15359053e26a0e79"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/certificat-commit.json",
+          "avant": null,
+          "apres": "1f73dfd783d2840b893573ed7985e2f454491d8e353d173653b2f9915baf309d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/chemin.json",
+          "avant": null,
+          "apres": "2609aaeaa9f855a1b289d12e177bfe8b308c40b7b58c27a3adb56fc78515f39c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/cles.json",
+          "avant": null,
+          "apres": "3a2e6b5282a277045437dfa512334bbbeacbe67d5191faec72c72bda6bc570c9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/dossier.json",
+          "avant": null,
+          "apres": "97cd3b593911c96f64ef89093c18f0adc3b62fb95389f3d57e68c742bccac8f9"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/evenement.json",
+          "avant": null,
+          "apres": "a0b80fdef0622612b8718c238a8fb647988d03be9fbb9fac4d54a92e1f253900"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/manifeste.json",
+          "avant": null,
+          "apres": "ecba0592027c224c3a660d29beafe77bd5beb4b565cc506a370e4b914f7c8a01"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/manifeste.sig",
+          "avant": null,
+          "apres": "7240dabd55789effa1fc4ef59e8fa66c4e54f4b2f85179cdef90c416ce1df2d0"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/registre.json",
+          "avant": null,
+          "apres": "6615071f3ae0b1e8ae481af82202b42277c42548c52d0ee70b9e0b45c614a5c7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/validateurs.json",
+          "avant": null,
+          "apres": "da00e49031d9b9957267d1bf7182de82c5698c6769e720732beb4ca1d9b3bcc2"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/dossier/voisins.json",
+          "avant": null,
+          "apres": "1b04e1c6377deb80b9d52d32c17a013d4637b49816c62db26c4e9edc599f4528"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-6/registre/capture-post-quantique/genese.json",
+          "avant": null,
+          "apres": "379224f165f8714de6082a158ee423901289df504de46a22dddb7e59d9ea7682"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "340d0ba3981e53a169741f61d7b64d6ba9697ac2224149c5efeb0fd47959ba99",
+          "apres": "2b8d43d4e6f61e4b83291a5f44d593ef4be0fcfd8ed56430eb68ac248e59a00b"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "84ddeb123485a53c1c81e4710c304655c06d801a9add455fd79efeb6cf3383dd",
+          "apres": "c1f8c48eebc77ab36bd3321cb02967d66f083b6a60b66f8de1da85971293b1d1"
+        }
+      ]
+    },
+    {
+      "id": "MC-131",
+      "date": "2026-12-28",
+      "etape": 8,
+      "motif": "Couverture CT-9 régénérée après le dernier changement de test/verificateur.test.js (empreinte du fichier d'essai)",
+      "fichiers": [
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "c1f8c48eebc77ab36bd3321cb02967d66f083b6a60b66f8de1da85971293b1d1",
+          "apres": "edcc7d28b1ac87295af2d159bcee641fbec4ab8529bc75e8f2ae7b741db5841b"
+        }
+      ]
+    },
+    {
+      "id": "MC-132",
+      "date": "2026-12-29",
+      "etape": 8,
+      "motif": "Plancher du nonce après la liaison post-quantique (CT-4 EX-8.15) : Envoyeur, agent d'inscription, outil de référence ; essais",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "9b5e5fd6c57499f6f227c20417a0632260c2c0f99dc701e544959737d0bb9385",
+          "apres": "1160e07d747b069c5b69a1381cbb2ae0f0dc403b4a71bd3b46b041814f711841"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "2b8d43d4e6f61e4b83291a5f44d593ef4be0fcfd8ed56430eb68ac248e59a00b",
+          "apres": "69f28ccbf864372eff9264cbaa8e37beaf2d65699b2b36dea8ea410982b8caff"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "edcc7d28b1ac87295af2d159bcee641fbec4ab8529bc75e8f2ae7b741db5841b",
+          "apres": "8dc4c129b56b7d74c03576481a83ffe5dc7ebc953109c2d45b62d7443dcdb94d"
+        }
+      ]
+    },
+    {
+      "id": "MC-133",
+      "date": "2026-12-29",
+      "etape": 8,
+      "motif": "Nœud construit depuis noorchain 08f4060 (règle du destinataire post-quantique) : liaison de la clé de chaîne relayée par l'exploitant avant le versement (membre chain_key_pq_binding de la fiche, état de l'ancrage, outil du registre, agent d'inscription, registre de démonstration) ; image, textes et vecteurs CT-8 mis à jour",
+      "fichiers": [
+        {
+          "chemin": "spec/CT-2-enregistreur.md",
+          "avant": "859866f07bbd2a62ff2c271e3827eb8bc70dc8cce526bee8af7cc1f236b7342e",
+          "apres": "7489a5c21c8d66f3bf47cff3455e89085e7d2541f6e99198e5ce9b8d7bd27691"
+        },
+        {
+          "chemin": "spec/CT-4-registre.md",
+          "avant": "1160e07d747b069c5b69a1381cbb2ae0f0dc403b4a71bd3b46b041814f711841",
+          "apres": "cfc2d0b620d8c99af5305305ccbe99f6628f6df00ff34c051380b22fe8063ad9"
+        },
+        {
+          "chemin": "spec/CT-8-deploiement-et-exploitation.md",
+          "avant": "34d4d6d5f1d0ee11285d0102df158f62fca169a4a3aa10fb93bdd0013daa2c56",
+          "apres": "8710a5b21f6a6defb21f5d7af4754a52b4bee5a35529f956f669a246f47c3622"
+        },
+        {
+          "chemin": "spec/schemas/inscription-client-v0.schema.json",
+          "avant": "6fd1228be3f6f1250f37c49c5a40de3ad977dd48e2e43ddf81c991723af65c71",
+          "apres": "bca7d02cb920c21a17040145e79d4119c4f9265f287082b06062110167d2d024"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.attendu.json",
+          "avant": "afb9287acb229fd01d3530204fd6995106ac2f5d9312e1b74ff07536353c92e4",
+          "apres": "b671f85897a202fda2ed821bfbe442d09c2572cb3ab014b9690d61450740cfd2"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/dependance-sans-condition.yaml",
+          "avant": "87b02671174d08158909d6e5960aea153bc856fc05d9b7c1d95eeeeb7bd9831f",
+          "apres": "14cacddefecc6ba5b4b48b795a84d0c7d2894f521a1ffdde92ab2a541187050a"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/images.json",
+          "avant": "2740cbc32f0e17a8126adcc738081d2c08665bedc04b7953e0b5960062f4ee1e",
+          "apres": "7a174e150f484b249ff1c7ac29bc8ee4e36c5b4bae77496fa13fefc89a662969"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/reseau-outils-non-interne.attendu.json",
+          "avant": "c0a27582be77cd1fdd76065c67429729a9894233a1934d70666e1df8e888738a",
+          "apres": "516d81f229dcc9d89bb1e4ce97aad52e178fdb1a510e88d6105d95ed988fbaa0"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/reseau-outils-non-interne.yaml",
+          "avant": "9b09070329e86428bbc7b5b0b73acd689123fbb650d64f477d776f1276252edf",
+          "apres": "4dc5c36161555c8c093cffbd7fff22a3638fad4ecc01d70e6744bd0489c7f7f3"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/secret-partage-entre-comptes.attendu.json",
+          "avant": "eb3f522d094c70b380a46296d7a957d6e4924f2f0992ed89c9c4920217fb3991",
+          "apres": "9bf6a56fe45f36e3bdb7d5bacadfe34900190d28dfeabef4f993a3d1283dc2b7"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/secret-partage-entre-comptes.yaml",
+          "avant": "3a292996b92eee6232fdfbd79a7ac6eab6f235709a2bb6f2505a6e8a5a5133c7",
+          "apres": "fa345150fc2f06e9a16098f83eecb0642764d5202a0eb136a53b1c9baa3ea61d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production-condenses.attendu.json",
+          "avant": "ea4f516b5a0a855e947e19fae486be5d2cff43abccd958764397754820836832",
+          "apres": "c1ff9c217ac446961e7c753f1b6804739236055ab3db58054e772ceee0f46972"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production-condenses.yaml",
+          "avant": "98e37b4eccf5656b7cc37483248f63cae1492d77d73421c6eef4100cd4d35965",
+          "apres": "43a5d88774e16db1e9e5d91cea888300362bfb5e617357992678931295643bd1"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production.attendu.json",
+          "avant": "d65db0311f7791030288d307847f96d8024d9734997ba4d31255e186c7a4eb83",
+          "apres": "c21a46c7ae07ca5b95bf3deb9b0f3305def98c050e24aeb355996a3491b4d4ce"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-8/conteneurs/valide-production.yaml",
+          "avant": "e23f69db24a9655b4e26adc9253775a48020899780fb1e592d42ed03c1fafdf2",
+          "apres": "1f0fd7f8a2653522dcb81e110ada96b0c708bc1a1e56693404cf829a65c9529c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/confrontation/sorties/recompte.txt",
+          "avant": "69f28ccbf864372eff9264cbaa8e37beaf2d65699b2b36dea8ea410982b8caff",
+          "apres": "a1a021e9f1e4f16d41e1d7425fb23b3d8b31b059b8306840c228bbfcd2306d1c"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/couverture.json",
+          "avant": "8dc4c129b56b7d74c03576481a83ffe5dc7ebc953109c2d45b62d7443dcdb94d",
+          "apres": "d5a7cc228e41ebe9bc273169150392bd384ca5401439c6f09b2f204664aaba6d"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/CT-8-sans-14-A.md",
+          "avant": "126923e0dae6c1be1ddd4a2732ff30f2863a2a2a23ad2e923a1362493d135443",
+          "apres": "0b51f451ce367a534abc02db6ff2f1625d62e0123adda1f2a067a35a498b3802"
+        },
+        {
+          "chemin": "spec/vecteurs/ct-9/extraits/SHA256SUMS",
+          "avant": "c5ba2d146013ec27dd83c8ca601d0748335c6d30ebe256c2e547ed6c9ef7f1e9",
+          "apres": "437e5d601a1345f7d2f9f88c085bd49f670dfac388ebb1f36164c6499a049fb3"
+        }
+      ]
     }
   ]
 }

@@ -13,7 +13,7 @@
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { SignataireChaineFichier } from "@noortrace/ancrage/registre";
+import { SignataireChaineFichier, sourceGrainesPq } from "@noortrace/ancrage/registre";
 import { FORMES_CONFIGURATION, FORMES_TRAVAIL, lireReference, motifRefusReference } from "../commun/references.mjs";
 
 /** Mnémonique public des comptes de test (EX-7.3) ; ses clés n'ont aucune valeur. */
@@ -157,6 +157,28 @@ export function octetsSecrets(reference, contexte, { env = process.env } = {}) {
       return cleHardhat(Number(ref.valeur));
     default:
       throw new ErreurReference("reference_refusee", `${quoi} : forme non admise`);
+  }
+}
+
+/**
+ * Source des graines ML-DSA-65 de la seconde signature des transactions
+ * (noorchain 2.1) : le fichier que désigne la variable `NOORTRACE_GRAINES_PQ`,
+ * lisible de son seul propriétaire, de forme `{ "version": 0, "seeds": {
+ * "<adresse>": "<64 hexadécimaux>" }, "development_label": … }`
+ * (`sourceGrainesPq` du composant d'ancrage). Variable absente : null, les
+ * transactions partent à signature simple. `development_label` n'est admis
+ * que sur une instance de nature `developpement`.
+ */
+export function grainesPq({ env = process.env, nature } = {}) {
+  const chemin = env.NOORTRACE_GRAINES_PQ;
+  if (typeof chemin !== "string" || chemin.length === 0) return null;
+  const octets = lireFichierProtege(chemin, "NOORTRACE_GRAINES_PQ");
+  try {
+    return sourceGrainesPq(JSON.parse(octets.toString("utf8")), { developpement: nature === "developpement" });
+  } catch (e) {
+    throw new ErreurReference("reference_refusee", `NOORTRACE_GRAINES_PQ : ${e instanceof SyntaxError ? "JSON illisible" : e.message}`);
+  } finally {
+    octets.fill(0);
   }
 }
 

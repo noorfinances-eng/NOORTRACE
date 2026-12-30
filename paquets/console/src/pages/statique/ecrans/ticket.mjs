@@ -32,12 +32,13 @@ import {
   adresseActive,
   analyserComptes,
   empreinte,
-  groupes,
+  donneesPersonalSign,
   requetePersonalSign,
+  texteDecision,
+  utf8,
   verifierReponse,
   requeteVoter,
   echeanceAttente,
-  depuisHex,
   decoderInstant,
   egaliteJson,
 } from "noortrace-console/index.mjs";
@@ -116,7 +117,6 @@ const etat = {
   detailOuvert: false,
   completesOuvert: false,
   // L'autre forme du code, sur l'écran de signature, ouverte sur demande (complément du 2026-11-19).
-  autreOuvert: false,
   changerOuvert: false,
   // La dernière lecture de la demande a échoué.
   lectureEchouee: false,
@@ -1383,49 +1383,6 @@ async function lecturePas3() {
 // ---------------------------------------------------------------------------
 // Écran de signature (EX-9.18 à EX-9.20, EX-13.21)
 
-/** `groupes(X)` en grand : le code entier, huit groupes de huit chiffres, sans en couper un (EX-9.18). */
-function groupesGrands(x, id) {
-  const p = groupesFixes(x);
-  p.classList.add("nt-empreinte", "code-groupes");
-  p.setAttribute("id", id);
-  return p;
-}
-
-/**
- * « Mon application affiche un autre code » (CT-3 EX-9.18 et EX-9.20, compléments du 2026-11-19) : un lien qui ouvre,
- * sur le même écran, l'autre forme du code (`groupes(H)` en grand, `empreinte(H)`) et sa consigne, mot pour mot.
- */
-function autreCode(d) {
-  const bloc = el(
-    "details",
-    { classe: "autre-code", attributs: { id: "code-autre" } },
-    el("summary", { classe: "lien-autre-code", texte: t("signature.code_autre_lien"), attributs: { id: "lien-autre-code" } }),
-    el(
-      "div",
-      { classe: "nt-encart encart-empreinte" },
-      el("p", { texte: t("signature.code_autre_consigne"), attributs: { id: "consigne-autre-code" } }),
-      el("h3", { classe: "intitule-clair", texte: t("signature.code_autre") }),
-      groupesGrands(d.h, "code-autre-groupes"),
-      el("p", { classe: "nt-petit" }, el("span", { texte: t("signature.code_autre_abrege") }), " ", el("span", { classe: "nt-fixe", texte: d.h_fingerprint, attributs: { id: "empreinte-h", "data-valeur": "" } })),
-    ),
-  );
-  bloc.open = etat.autreOuvert;
-  bloc.addEventListener("toggle", () => {
-    etat.autreOuvert = bloc.open;
-  });
-  return bloc;
-}
-
-function groupesFixes(x) {
-  const p = el("p", { classe: "groupes", attributs: { "data-valeur": "" } });
-  const g = groupes(x).split(" ");
-  g.forEach((morceau, k) => {
-    if (k > 0) p.appendChild(el("span", { texte: " " }));
-    p.appendChild(el("span", { classe: "groupe", texte: morceau }));
-  });
-  return p;
-}
-
 /**
  * Le rappel de la demande, en tête de l'écran de signature : la phrase
  * vérifiée, le montant s'il est vérifié, et chaque valeur que la console n'a
@@ -1476,19 +1433,21 @@ function rendreSignature() {
     return;
   }
   const d = l.modele.digests[etat.decision];
+  // CT-3 EX-9.18 (complément du 2026-12-27) : la console montre le texte qu'elle fait signer. Une décision sans forme
+  // lisible (identifiant de ticket hors d'EX-7.1) n'est pas signable : aucune requête de signature.
+  const texteAffiche = texteDecision(d.a);
+  if (texteAffiche === null) {
+    remplacer(zones.signature, rendreRaisons(["reponse_service_invalide"], l.modele, l.vue));
+    rendreConsignes();
+    return;
+  }
   // En tête : ce que la personne s'apprête à faire ; puis le rappel de la demande et, à côté, les consignes courantes
-  // (CT-3 EX-9.20, complément du 2026-11-18) ; puis les deux codes, en grand, début et fin : le code de contrôle de la
-  // décision, `empreinte(D_A)`, avec `D_A` en entier juste dessous (EX-9.4), et l'autre forme de ce code,
-  // `empreinte(H)`, que certaines applications affichent en plus (EX-9.18, complément du 2026-11-18) ; puis le bouton.
-  // Ensuite, dans un bloc ouvert sur demande : les noms exacts des deux codes, sous les intitulés que fixe EX-9.18,
-  // leurs groupes, et les consignes d'EX-9.20, entières.
-  // Complément du 2026-11-19 (CT-3 EX-9.18) : un seul code à l'écran, `D_A` en entier ; sa forme abrégée et les noms
-  // exacts des deux codes ne sont plus que dans le bloc des consignes complètes.
+  // (CT-3 EX-9.20, complément du 2026-11-18) ; puis le texte que l'application de signature va afficher, et le bouton.
+  // Ensuite, dans un bloc ouvert sur demande : l'empreinte de la décision et les consignes d'EX-9.20, entières.
   const completes = detail(
     t("consigne.completes"),
     t("consigne.completes_note"),
-    el("div", { classe: "nt-encart nt-pile" }, fixe(t("signature.empreinte_d_a"), "intitule", "h3"), el("p", { classe: "nt-petit", texte: t("signature.d_a_sens") }), el("p", { classe: "nt-fixe", texte: d.fingerprint, attributs: { id: "empreinte-d-a", "data-valeur": "" } })),
-    el("div", { classe: "nt-encart nt-pile" }, fixe(t("signature.eip191"), "intitule", "h3"), el("p", { classe: "nt-petit", texte: t("signature.eip191_sens") })),
+    el("div", { classe: "nt-encart nt-pile" }, el("h3", { classe: "intitule", texte: t("signature.empreinte_decision") }), el("p", { classe: "nt-petit", texte: t("signature.empreinte_decision_sens") }), el("p", { classe: "nt-fixe", texte: d.fingerprint, attributs: { id: "empreinte-d-a", "data-valeur": "" } })),
     rendreConsignesElement(),
   );
   completes.setAttribute("id", "consignes-completes");
@@ -1532,23 +1491,22 @@ function rendreSignature() {
         ),
       ),
     ),
-    // Un seul code, en grand et en entier, par groupes de huit (EX-9.18, complément du 2026-11-19), le même d'un seul
-    // tenant juste dessous ; l'autre forme, derrière un lien, avec sa consigne.
+    // Complément du 2026-12-27 (CT-3 EX-9.18) : la console fait signer un texte lisible, et montre ici, ligne pour
+    // ligne, ce que l'application de signature va afficher.
     el(
       "div",
       { classe: "codes-signature un-code", attributs: { id: "codes-signature" } },
       el(
         "div",
-        { classe: "nt-encart encart-empreinte", attributs: { id: "code-controle" } },
-        el("h3", { classe: "intitule-clair", texte: t("signature.code_controle") }),
-        groupesGrands(d.d_a, "code-controle-groupes"),
-        el("p", { classe: "nt-petit code-entier" }, el("span", { texte: t("signature.code_entier") }), " ", code(d.d_a, "nt-fixe d-a")),
+        { classe: "nt-encart encart-empreinte", attributs: { id: "texte-controle" } },
+        el("h3", { classe: "intitule-clair", texte: t("signature.texte_controle") }),
+        el("pre", { classe: "nt-fixe texte-signe", texte: texteAffiche, attributs: { id: "texte-signe", "data-valeur": "" } }),
       ),
-      autreCode(d),
     ),
-    l.modele.warnings.includes("condense_utf8") ? rendreAvertissements(["condense_utf8"], []) : null,
     actions(bouton(t("signature.demander"), () => void demanderSignature(), { actif: !etat.enCours, genre: "principal", icone: "cadenas" }), el("a", { classe: "nt-bouton nt-bouton-discret", texte: t("signature.revenir"), attributs: { href: "#essentiel" } })),
     etat.enCours ? message("info", el("p", { texte: t("signature.en_cours") })) : null,
+    // Ce que sont les six lignes : sous le bouton, pour que le bouton reste dans la fenêtre d'un poste.
+    el("p", { classe: "nt-petit", texte: t("signature.texte_sens"), attributs: { id: "texte-sens" } }),
     completes,
   );
   // Quand l'écran de signature paraît (le portefeuille vient d'être choisi), la page y amène la personne : elle
@@ -1591,6 +1549,10 @@ async function demanderSignature() {
   const provider = etat.fournisseur.provider;
   const vueSignee = l.vue;
   const d = l.modele.digests[decision];
+  // Sans forme lisible (identifiant de ticket hors d'EX-7.1), rien n'est demandé au portefeuille : l'écran de signature
+  // n'offre alors aucun bouton (rendreSignature).
+  const texteSigne = texteDecision(d.a);
+  if (texteSigne === null) return;
   const motifSigne = motif();
   etat.enCours = true;
   vider(zones.resultat);
@@ -1628,7 +1590,10 @@ async function demanderSignature() {
   }
 
   // Pas 4 à 6 : une seule requête, attente bornée.
-  const requete = requetePersonalSign(d.d_a, adresse);
+  // CT-1 §6.3 et CT-3 EX-9.7 (complément du 2026-12-27) : la console fait signer le texte lisible de la décision,
+  // que le portefeuille affiche tel quel, et jamais les 32 octets de `D_A`.
+  const octetsSignes = utf8(texteSigne);
+  const requete = requetePersonalSign(donneesPersonalSign(texteSigne), adresse);
   const reponse = await new Promise((resolve) => {
     etat.minuteur = setTimeout(() => resolve({ delai: true }), attente);
     appelFournisseur(provider, requete).then(resolve);
@@ -1644,7 +1609,7 @@ async function demanderSignature() {
     afficherPanne("delai_depasse", null, null, decision);
     return;
   }
-  const verdict = verifierReponse(reponse, depuisHex(d.d_a), adresse);
+  const verdict = verifierReponse(reponse, octetsSignes, adresse);
   if (verdict.outcome !== "accepte") {
     // Aucun vote ; la décision est à choisir de nouveau (les deux boutons sont offerts).
     etat.enCours = false;

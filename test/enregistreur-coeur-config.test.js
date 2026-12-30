@@ -509,3 +509,70 @@ describe("enregistreur, cœur : non-régression de la relecture adversariale du 
     });
   });
 });
+
+describe("enregistreur, cœur : production sans ancrage ni copie non modifiable (audit du 2026-12-01, constat E-2)", function () {
+  const regles = (v) => v.erreurs.map((e) => `${e.pointeur} ${e.regle}`);
+
+  it("l'exemple de 15.3 (registre actif, copie WORM) reste valide ; sans composant d'ancrage, la validation le dit par un avertissement", function () {
+    const c = configurationExemple();
+    expect(c.recorder.environment).to.equal("production");
+    const v = validerConfiguration(enc(c));
+    expect(v.erreurs).to.deep.equal([]);
+    expect(v.avertissements.map((a) => a.pointeur)).to.include("/anchoring/ancrage");
+    const avec = configurationExemple();
+    avec.anchoring.ancrage = "/etc/noortrace/ancrage.json";
+    expect(validerConfiguration(enc(avec)).avertissements.map((a) => a.pointeur)).to.not.include("/anchoring/ancrage");
+  });
+
+  const avertis = (v) => v.avertissements.map((a) => `${a.pointeur} ${a.regle}`);
+  const REGISTRE = "/anchoring/registry/enabled production sans ancre au registre : l'ancre de chaque point est un DOIT de production, sans elle l'ordre des événements n'a de témoin hors du démon que la copie non modifiable (CT-5 EX-4.10)";
+  const WORM = "/storage/seal/worm production sans copie non modifiable : un journal raccourci sur le disque n'a de témoin hors du démon que les ancres du registre (CT-2 §12.6)";
+  const REFUS = "/storage/seal/worm production sans ancre au registre ni copie non modifiable : un journal raccourci sur le disque n'aurait aucun témoin hors du démon ; activer anchoring.registry ou configurer storage.seal.worm (CT-5 EX-4.10 ; CT-2 §12.6)";
+  const SANS_REGISTRE = { enabled: false, rpc_url: null, chain_key: null, next_chain_key: null };
+
+  it("production sans ancre au registre mais avec la copie non modifiable : admise, l'absence dite par un avertissement", function () {
+    const c = configurationExemple();
+    c.anchoring.registry = { ...SANS_REGISTRE };
+    const v = validerConfiguration(enc(c));
+    expect(v.erreurs).to.deep.equal([]);
+    expect(avertis(v)).to.include(REGISTRE);
+    expect(avertis(v)).to.not.include(WORM);
+  });
+
+  it("production sans copie non modifiable mais avec l'ancre au registre : admise, l'absence dite par un avertissement", function () {
+    const c = configurationExemple();
+    c.storage.seal.worm = null;
+    const v = validerConfiguration(enc(c));
+    expect(v.erreurs).to.deep.equal([]);
+    expect(avertis(v)).to.include(WORM);
+    expect(avertis(v)).to.not.include(REGISTRE);
+  });
+
+  it("le cas de l'audit (ni registre, ni RFC 3161, ni OpenTimestamps, ni copie WORM) est refusé : une erreur, et l'avertissement du composant d'ancrage", function () {
+    const c = configurationExemple();
+    c.anchoring = { registry: { ...SANS_REGISTRE }, rfc3161: { enabled: false, url: null }, opentimestamps: { enabled: false, calendars: [] } };
+    c.storage.seal.worm = null;
+    const v = validerConfiguration(enc(c));
+    expect(regles(v)).to.deep.equal([REFUS]);
+    expect(avertis(v)).to.not.include.members([REGISTRE]);
+    expect(avertis(v)).to.not.include.members([WORM]);
+    expect(v.avertissements.map((a) => a.pointeur)).to.include("/anchoring/ancrage");
+  });
+
+  it("production sans registre ni copie non modifiable : refusée même avec un composant d'ancrage désigné", function () {
+    const c = configurationExemple();
+    c.anchoring.registry = { ...SANS_REGISTRE };
+    c.anchoring.ancrage = "/etc/noortrace/ancrage.json";
+    c.storage.seal.worm = null;
+    expect(regles(validerConfiguration(enc(c)))).to.include(REFUS);
+  });
+
+  it("hors production, les mêmes absences ne donnent aucun de ces avertissements", function () {
+    const c = configurationExemple();
+    c.recorder.environment = "developpement";
+    c.anchoring.registry = { enabled: false, rpc_url: null, chain_key: null, next_chain_key: null };
+    c.storage.seal.worm = null;
+    const v = validerConfiguration(enc(c));
+    expect(avertis(v).filter((x) => x === REGISTRE || x === WORM)).to.deep.equal([]);
+  });
+});

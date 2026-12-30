@@ -38,6 +38,35 @@ export const FICHIER_FICHES = "fiches-controle.ndjson";
 /** Ce que porte la ligne d'un approbateur dont le nom manque. */
 export const NOM_A_COMPLETER = "— (le client complète le nom)";
 
+/**
+ * Texte que chaque approbateur signe avec son portefeuille pour confirmer la fiche (audit du 2026-12-01, constat
+ * W-1) : cinq lignes ASCII séparées par LF, sans LF final, que le portefeuille AFFICHE avant de signer
+ * (`personal_sign`, EIP-191 version 0x45 sur les octets du texte). L'approbateur lit ce qu'il signe : la première
+ * ligne sépare cette signature de toute autre signature du même portefeuille (vote d'approbation, transaction), la
+ * deuxième dit en clair ce qu'elle confirme et ce qu'elle n'est pas, les trois dernières nomment l'organisation,
+ * la version de la fiche et l'adresse confirmée. Ce n'est jamais un condensé opaque de 32 octets.
+ */
+export const LIGNE_1_PREUVE_FICHE = "noortrace/fiche-controle/v0";
+export const LIGNE_2_PREUVE_FICHE = "Je confirme que l'adresse ci-dessous est la mienne et que je l'ai comparee a ma ligne de la fiche de controle. Ce message n'est pas un vote et n'engage aucun paiement.";
+const CLE_ORG_PREUVE = "Identifiant d'organisation: ";
+const CLE_FICHE_PREUVE = "Empreinte de la fiche: ";
+const CLE_ADRESSE_PREUVE = "Adresse: ";
+const MOTIF_HEX32_PREUVE = /^0x[0-9a-f]{64}$/;
+const MOTIF_ADRESSE_PREUVE = /^0x[0-9a-f]{40}$/;
+
+/**
+ * Le texte de la preuve pour un approbateur : `objet` est l'objet de la confirmation (`org_id`, `fiche_sha256`, en
+ * hexadécimal minuscule), `adresse` celle de l'approbateur (écrite en minuscules dans le texte). Lève `TypeError`
+ * si un champ sort de sa grammaire : aucun texte n'est produit pour une valeur qui s'afficherait autrement.
+ */
+export function textePreuveFiche({ org_id, fiche_sha256 } = {}, adresse) {
+  const a = typeof adresse === "string" ? adresse.toLowerCase() : "";
+  if (typeof org_id !== "string" || !MOTIF_HEX32_PREUVE.test(org_id)) throw new TypeError("org_id : 0x et 64 chiffres hexadécimaux minuscules attendus");
+  if (typeof fiche_sha256 !== "string" || !MOTIF_HEX32_PREUVE.test(fiche_sha256)) throw new TypeError("fiche_sha256 : 0x et 64 chiffres hexadécimaux minuscules attendus");
+  if (!MOTIF_ADRESSE_PREUVE.test(a)) throw new TypeError("adresse : 0x et 40 chiffres hexadécimaux attendus");
+  return [LIGNE_1_PREUVE_FICHE, LIGNE_2_PREUVE_FICHE, `${CLE_ORG_PREUVE}${org_id}`, `${CLE_FICHE_PREUVE}${fiche_sha256}`, `${CLE_ADRESSE_PREUVE}${a}`].join("\n");
+}
+
 /** Un entier en chiffres, sans espace (la fiche ne groupe rien : elle se compare caractère à caractère). */
 const entier = (n) => String(n);
 

@@ -146,6 +146,32 @@ export async function relireJournal(repertoire, options) {
   const serie = periode
     ? etatSerie(await relireSerie(path.join(repertoire, "points", nomSerie(periode.start)), { tronquer: true }), periode.start * 1000, intervalle)
     : null;
+  // Retour en arrière du journal (audit du 2026-12-01, constat E-1). Ce que la
+  // clé de l'enregistreur a déjà signé borne le journal par le bas : le
+  // dernier manifeste engage `last_seq`, et le dernier point de contrôle de la
+  // période courante engage `tree_size` événements depuis son premier. Un
+  // journal relu plus court que l'un des deux a perdu des événements signés
+  // (fin de segment retirée, segment supprimé, volume restauré d'une copie plus
+  // ancienne). Reprendre l'écriture réutiliserait des numéros déjà signés et
+  // ferait signer une seconde histoire : l'écriture est bloquée jusqu'à
+  // intervention, comme pour un segment corrompu (EX-12.11). La troncature
+  // d'une fin incomplète (EX-12.10) ne retire jamais un événement engagé : un
+  // point n'engage que des événements durables.
+  if (dm && dm.manifeste.last_seq > lastSeq) {
+    const donnees = { signed_by: "manifest", period_start: dm.manifeste.period_start, signed_last_seq: dm.manifeste.last_seq, journal_last_seq: lastSeq };
+    options.journal?.consigner("error", "stockage", "journal_rollback", donnees);
+    throw new ErreurRelecture("journal_rollback", donnees);
+  }
+  if (periode && serie && serie.dernierTreeSize > periode.evenements.length) {
+    const donnees = {
+      signed_by: "checkpoint",
+      period_start: periode.start,
+      signed_last_seq: periode.firstSeq + serie.dernierTreeSize - 1,
+      journal_last_seq: lastSeq,
+    };
+    options.journal?.consigner("error", "stockage", "journal_rollback", donnees);
+    throw new ErreurRelecture("journal_rollback", donnees);
+  }
   const manifestesSansSignature = await relireManifestesSansSignature(path.join(repertoire, "manifestes"), evenements, options.journal);
   return {
     manifestesSansSignature,

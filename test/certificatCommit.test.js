@@ -7,10 +7,16 @@ import { spawn } from "node:child_process";
 import { SigningKey, randomBytes } from "ethers";
 import { PROJECT_ROOT } from "../scripts/lib/noortrace.mjs";
 import {
+  CONTEXTE_PQ,
   DOMAINE_SIGNATURE,
+  DOMAINE_SIGNATURE_V2,
   HACHAGE_NUL,
   MOITIE_N_SECP256K1,
   N_SECP256K1,
+  PREFIXE_DIGEST_V2,
+  PREFIXE_HACHAGE_JEU_V2,
+  TAILLE_CLE_PQ,
+  TAILLE_SIGNATURE_PQ,
   TYPE_PRECOMMIT,
   TYPE_PREVOTE,
   TYPE_PROPOSITION,
@@ -21,6 +27,7 @@ import {
   base64Strict,
   chargerJeuValidateurs,
   clePubliqueDe,
+  clePubliquePQDe,
   digestEnveloppe,
   encoderProposition,
   encoderVote,
@@ -37,6 +44,7 @@ import {
   sha256,
   signatureCanonique,
   signerDigest,
+  signerDigestPQ,
   signerEnveloppe,
   signerProposition,
   signerVote,
@@ -44,6 +52,7 @@ import {
   u64,
   verifierCertificat,
   verifierLigne,
+  verifierSignaturePQ,
 } from "../scripts/lib/certificat-commit.mjs";
 
 // LE VÉRIFICATEUR HORS LIGNE D'UN CERTIFICAT DE COMMIT : parité octet par octet
@@ -1798,6 +1807,236 @@ describe("Certificat de commit — fixture du réseau de développement (test/fi
       expect(r.stdout).to.match(/\[ÉCHEC\] hachage_jeu/);
     } finally {
       fs.rmSync(autre, { force: true });
+    }
+  });
+});
+
+describe("Certificat de commit — jeu post-quantique (domaine « noor/v2/bft », ML-DSA-65)", function () {
+  this.timeout(120_000);
+  const dossier = path.join(PROJECT_ROOT, "test", "fixtures", "certificat-commit", "post-quantique");
+  const lire = (nom) => JSON.parse(fs.readFileSync(path.join(dossier, nom), "utf8"));
+  const certificat = lire("certificat-3.json");
+  const validateurs = lire("validators.json");
+  const vecteur = lire("vecteur-ml-dsa-65.json");
+  const CHAINE_PQ = "noortrace-2124-dev";
+  // Réécrit chaque ligne d'un certificat (proposition et precommits) par une fonction sur l'objet de l'enveloppe.
+  const reecrire = (f, quoi = "precommits") => {
+    const c = structuredClone(certificat);
+    const ligne = (l) => {
+      const o = JSON.parse(l);
+      // Le corps doit rester octet pour octet celui qui a été signé : on le reprend du texte brut.
+      const corps = analyserEnveloppe(l).corpsBrut;
+      f(o);
+      const { body, ...reste } = o;
+      const membres = Object.entries(reste).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`);
+      if (body !== undefined) membres.splice(membres.length - (("sig" in reste ? 1 : 0) + ("sigPq" in reste ? 1 : 0)), 0, `"body":${corps}`);
+      return `{${membres.join(",")}}`;
+    };
+    if (quoi === "precommits") c.result.precommits.forEach((p) => (p.line = ligne(p.line)));
+    else c.result.proposal.line = ligne(c.result.proposal.line);
+    return c;
+  };
+  const basculer = (b64, i) => {
+    const x = Buffer.from(b64, "base64");
+    x[i] ^= 1;
+    return x.toString("base64");
+  };
+
+  it("constantes du protocole : domaine, préfixes, contexte et tailles de ML-DSA-65", function () {
+    expect(DOMAINE_SIGNATURE_V2).to.equal("noor/v2/bft");
+    expect(PREFIXE_DIGEST_V2).to.equal("noor/v2/bft-sign|");
+    expect(PREFIXE_HACHAGE_JEU_V2).to.equal("noor/v2/valsethash|");
+    expect(CONTEXTE_PQ).to.equal("noor/v2/bft");
+    expect(TAILLE_CLE_PQ).to.equal(1952);
+    expect(TAILLE_SIGNATURE_PQ).to.equal(3309);
+  });
+
+  it("vecteur épinglé par la chaîne : même clé publique pour la graine, signature vérifiée, et signature déterministe identique octet pour octet à celle du code Go", function () {
+    expect(clePubliquePQDe(vecteur.graine)).to.equal(vecteur.clePublique);
+    expect(octets(vecteur.clePublique).length).to.equal(TAILLE_CLE_PQ);
+    expect(octets(vecteur.signature).length).to.equal(TAILLE_SIGNATURE_PQ);
+    expect(verifierSignaturePQ(vecteur.condense, vecteur.signature, vecteur.clePublique)).to.equal(true);
+    expect(verifierSignaturePQ(vecteur.condense, vecteur.signatureDeterministe, vecteur.clePublique)).to.equal(true);
+    expect(hex(signerDigestPQ(vecteur.condense, vecteur.graine))).to.equal(vecteur.signatureDeterministe);
+    // Un bit du condensé, de la signature ou de la clé : refus, sans exception.
+    const bit = (h, i) => {
+      const b = octets(h);
+      b[i] ^= 1;
+      return b;
+    };
+    expect(verifierSignaturePQ(bit(vecteur.condense, 0), vecteur.signature, vecteur.clePublique)).to.equal(false);
+    expect(verifierSignaturePQ(vecteur.condense, bit(vecteur.signature, 40), vecteur.clePublique)).to.equal(false);
+    expect(verifierSignaturePQ(vecteur.condense, vecteur.signature, bit(vecteur.clePublique, 40))).to.equal(false);
+    expect(verifierSignaturePQ(vecteur.condense, octets(vecteur.signature).subarray(1), vecteur.clePublique)).to.equal(false);
+    expect(verifierSignaturePQ(vecteur.condense, vecteur.signature, octets(vecteur.clePublique).subarray(1))).to.equal(false);
+  });
+
+  it("le certificat réel d'un réseau à quatre validateurs post-quantiques (hauteur 3) est valide : deux signatures par ligne, quorum 3 sur 4", function () {
+    const res = verifierCertificat(certificat, validateurs, { chainIdAttendu: CHAINE_PQ, hauteurAttendue: 3 });
+    expect(echecs(res)).to.deep.equal([]);
+    expect(res.valide).to.equal(true);
+    expect(res.tailleJeu).to.equal(4);
+    expect(res.quorum).to.equal(3);
+    expect(res.signataires).to.deep.equal(["v1", "v2", "v3", "v4"]);
+    expect(controle(res, "proposition").detail).to.match(/ et ML-DSA-65\)/);
+    const jeu = chargerJeuValidateurs(validateurs);
+    expect(jeu.postQuantique).to.equal(true);
+    expect(jeu.hachage).to.equal(certificat.result.valsetHash);
+    expect(hachageJeuValidateurs(certificat.result.validatorSet)).to.equal(certificat.result.validatorSetHash);
+    expect(certificat.result.signing.postQuantum).to.equal(true);
+    expect(certificat.result.signing.domain).to.equal(DOMAINE_SIGNATURE_V2);
+    for (const l of [certificat.result.proposal.line, ...certificat.result.precommits.map((p) => p.line)]) {
+      const env = analyserEnveloppe(l);
+      expect(env.domain).to.equal(DOMAINE_SIGNATURE_V2);
+      expect(env.sig.length).to.equal(65);
+      expect(env.sigPq.length).to.equal(TAILLE_SIGNATURE_PQ);
+      expect(env.remarques).to.deep.equal([]);
+    }
+  });
+
+  it("une signature ML-DSA-65 altérée, absente, vide ou tronquée fait tomber la ligne, même si la signature secp256k1 reste valide", function () {
+    for (const [nom, f, motif] of [
+      ["altérée", (o) => (o.sigPq = basculer(o.sigPq, 100)), /ne correspond pas à la clé post-quantique/],
+      ["absente", (o) => delete o.sigPq, /signature post-quantique de 0 octets/],
+      ["vide", (o) => (o.sigPq = ""), /signature post-quantique de 0 octets/],
+      ["tronquée", (o) => (o.sigPq = Buffer.from(o.sigPq, "base64").subarray(0, 3308).toString("base64")), /signature post-quantique de 3308 octets/],
+    ]) {
+      const res = verifierCertificat(reecrire(f), validateurs);
+      expect(res.valide, nom).to.equal(false);
+      expect(res.signataires, nom).to.deep.equal([]);
+      expect(controle(res, "precommit", 1).detail, nom).to.match(motif);
+      expect(controle(res, "quorum").ok, nom).to.equal(false);
+      expect(controle(res, "proposition").ok, nom).to.equal(true);
+    }
+    const prop = verifierCertificat(reecrire((o) => (o.sigPq = basculer(o.sigPq, 7)), "proposition"), validateurs);
+    expect(echecs(prop)).to.deep.equal(["proposition"]);
+  });
+
+  it("la signature secp256k1 reste exigée : altérée, la ligne tombe malgré une signature ML-DSA-65 valide", function () {
+    const res = verifierCertificat(reecrire((o) => (o.sig = basculer(o.sig, 5))), validateurs);
+    expect(res.valide).to.equal(false);
+    expect(res.signataires).to.deep.equal([]);
+  });
+
+  it("une signature post-quantique échangée entre deux validateurs est refusée (chaque signature est liée à son validateur)", function () {
+    const c = structuredClone(certificat);
+    const l = c.result.precommits.map((p) => JSON.parse(p.line));
+    const corps = c.result.precommits.map((p) => analyserEnveloppe(p.line).corpsBrut);
+    [l[0].sigPq, l[1].sigPq] = [l[1].sigPq, l[0].sigPq];
+    c.result.precommits.forEach((p, i) => {
+      const { body, sig, sigPq, ...reste } = l[i];
+      p.line = `{${Object.entries(reste).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(",")},"body":${corps[i]},"sig":${JSON.stringify(sig)},"sigPq":${JSON.stringify(sigPq)}}`;
+    });
+    const res = verifierCertificat(c, validateurs);
+    expect(controle(res, "precommit", 1).ok).to.equal(false);
+    expect(controle(res, "precommit", 2).ok).to.equal(false);
+    expect(controle(res, "precommit", 3).ok).to.equal(true);
+    expect(controle(res, "quorum").ok).to.equal(false);
+  });
+
+  it("le jeu fourni décide du domaine : sans les clés post-quantiques, ou avec une clé post-quantique changée, le certificat ne désigne plus ce jeu", function () {
+    const sans = { validators: validateurs.validators.map(({ id, pubKeyHex }) => ({ id, pubKeyHex })) };
+    expect(chargerJeuValidateurs(sans).postQuantique).to.equal(false);
+    expect(echecs(verifierCertificat(certificat, sans))).to.deep.equal(["hachage_jeu"]);
+    const change = structuredClone(validateurs);
+    change.validators[0].pqPubKeyHex = vecteur.clePublique;
+    expect(echecs(verifierCertificat(certificat, change))).to.deep.equal(["hachage_jeu"]);
+  });
+
+  it("chargerJeuValidateurs : jeu mixte, clé post-quantique de mauvaise taille, partagée ou non hexadécimale refusés ; hachage du jeu lié aux deux clés", function () {
+    const v = validateurs.validators;
+    const simple = ({ id, pubKeyHex }) => ({ id, pubKeyHex });
+    expect(() => chargerJeuValidateurs({ validators: [v[0], simple(v[1])] })).to.throw(/jeu mixte : 1 validateur\(s\) avec une clé post-quantique et 1 sans/);
+    expect(() => chargerJeuValidateurs({ validators: [{ ...v[0], pqPubKeyHex: v[0].pqPubKeyHex.slice(0, -2) }] })).to.throw(/clé post-quantique de 1951 octets au lieu de 1952/);
+    expect(() => chargerJeuValidateurs({ validators: [v[0], { ...v[1], pqPubKeyHex: v[0].pqPubKeyHex }] })).to.throw(/même clé post-quantique/);
+    expect(() => chargerJeuValidateurs({ validators: [{ ...v[0], pqPubKeyHex: "0xzz" }] })).to.throw(/pqPubKeyHex : hexadécimal invalide/);
+    expect(() => chargerJeuValidateurs({ validators: [{ ...v[0], pqPubKeyHex: 5 }] })).to.throw(/pqPubKeyHex : chaîne attendue/);
+    // Une clé post-quantique vide ou absente ne compte pas : le jeu reste du domaine 1, hachage inchangé.
+    const v1 = { validators: v.map(simple) };
+    expect(chargerJeuValidateurs({ validators: v.map((x) => ({ ...simple(x), pqPubKeyHex: "" })) }).hachage).to.equal(chargerJeuValidateurs(v1).hachage);
+    expect(chargerJeuValidateurs(v1).hachage).to.not.equal(chargerJeuValidateurs(validateurs).hachage);
+    // Recalcul direct du hachage du domaine 2.
+    const tries = [...v].sort((a, b) => Buffer.compare(Buffer.from(a.id), Buffer.from(b.id)));
+    const attendu = hex(sha256(Buffer.from("noor/v2/valsethash|"), ...tries.flatMap((x) => [Buffer.from(x.id), Buffer.from([0]), octets(x.pubKeyHex), Buffer.from([0]), octets(x.pqPubKeyHex), Buffer.from([0])])));
+    expect(hachageJeuValidateurs(validateurs)).to.equal(attendu);
+    expect(attendu).to.equal(certificat.result.valsetHash);
+  });
+
+  it("enveloppes construites ici avec des graines jetables : aller et retour, domaine 2 exigé pour un jeu post-quantique, sigPq refusé sur une enveloppe du domaine 1", function () {
+    const cles = { a: "0x" + "11".repeat(32), b: "0x" + "22".repeat(32), c: "0x" + "33".repeat(32), d: "0x" + "44".repeat(32) };
+    const graines = { a: "0x" + "a1".repeat(32), b: "0x" + "b2".repeat(32), c: "0x" + "c3".repeat(32), d: "0x" + "d4".repeat(32) };
+    const jeuPQ = chargerJeuValidateurs({ validators: Object.keys(cles).map((id) => ({ id, pubKeyHex: clePubliqueDe(cles[id]), pqPubKeyHex: clePubliquePQDe(graines[id]) })) });
+    const jeuV1 = chargerJeuValidateurs({ validators: Object.keys(cles).map((id) => ({ id, pubKeyHex: clePubliqueDe(cles[id]) })) });
+    const bloc = "0x" + "5a".repeat(32);
+    const certificatDe = (jeu, avecPQ, ids = ["a", "b", "c"]) => {
+      const ctx = (id) => ({ chainId: CHAINE_PQ, valsetHash: jeu.hachage, validatorId: id });
+      return {
+        chainId: CHAINE_PQ,
+        valsetHash: jeu.hachage,
+        h: 9,
+        r: 0,
+        hash: bloc,
+        prop: signerProposition({ height: 9, round: 0, proposer: "a", blockHash: bloc, parentHash: "0x" + "11".repeat(32) }, ctx("a"), cles.a, avecPQ ? graines.a : undefined),
+        cmts: ids.map((id) => signerVote({ height: 9, round: 0, voter: id, type: VOTE_PRECOMMIT, blockHash: bloc }, ctx(id), cles[id], avecPQ ? graines[id] : undefined)),
+      };
+    };
+    const bon = certificatDe(jeuPQ, true);
+    let res = verifierCertificat(bon, jeuPQ);
+    expect(echecs(res)).to.deep.equal([]);
+    expect(res.signataires).to.deep.equal(["a", "b", "c"]);
+    expect(analyserEnveloppe(bon.cmts[0]).domain).to.equal(DOMAINE_SIGNATURE_V2);
+    expect(bon.cmts[0]).to.match(/,"sig":"[^"]+","sigPq":"[^"]+"}$/);
+    // Signature déterministe : la même enveloppe signée deux fois donne les mêmes octets.
+    expect(certificatDe(jeuPQ, true).cmts[0]).to.equal(bon.cmts[0]);
+    // Quorum : deux signataires sur quatre ne suffisent pas.
+    expect(echecs(verifierCertificat(certificatDe(jeuPQ, true, ["a", "b"]), jeuPQ))).to.deep.equal(["quorum"]);
+    // Jeu post-quantique, enveloppes du domaine 1 (sans sigPq) : refusées sur le domaine.
+    res = verifierCertificat(certificatDe(jeuPQ, false), jeuPQ);
+    expect(res.valide).to.equal(false);
+    expect(controle(res, "proposition").detail).to.match(/domaine « noor\/v1\/bft » au lieu de « noor\/v2\/bft »/);
+    // Jeu du domaine 1, enveloppes du domaine 2 : refusées sur le domaine.
+    res = verifierCertificat(certificatDe(jeuV1, true), jeuV1);
+    expect(controle(res, "proposition").detail).to.match(/domaine « noor\/v2\/bft » au lieu de « noor\/v1\/bft »/);
+    // Jeu du domaine 1, enveloppe du domaine 1 valide à laquelle on ajoute un sigPq : refusée.
+    const v1 = certificatDe(jeuV1, false);
+    expect(verifierCertificat(v1, jeuV1).valide).to.equal(true);
+    const greffe = { ...v1, cmts: v1.cmts.map((l) => l.replace(/}$/, `,"sigPq":"AAAA"}`)) };
+    res = verifierCertificat(greffe, jeuV1);
+    expect(controle(res, "precommit", 1).detail).to.match(/signature post-quantique inattendue sur une enveloppe du domaine 1/);
+    // … mais un sigPq vide ou null est lu comme absent, comme le décodeur du nœud (omitempty).
+    for (const vide of ['""', "null"]) expect(verifierCertificat({ ...v1, cmts: v1.cmts.map((l) => l.replace(/}$/, `,"sigPq":${vide}}`)) }, jeuV1).valide, vide).to.equal(true);
+    // Le condensé du domaine 2 diffère de celui du domaine 1 pour les mêmes champs.
+    const champs = { chainId: CHAINE_PQ, type: TYPE_PRECOMMIT, validatorId: "a", valsetHash: jeuPQ.hachage, height: 9, round: 0, blockHash: bloc, bodyHash: "0x" + "00".repeat(32) };
+    expect(digestEnveloppe({ ...champs, domain: DOMAINE_SIGNATURE_V2 })).to.not.equal(digestEnveloppe({ ...champs, domain: DOMAINE_SIGNATURE }));
+    // Une signature post-quantique faite sous un autre condensé (autre hauteur) ne vaut pas.
+    expect(verifierLigne(bon.cmts[0], { chainId: CHAINE_PQ, valsetHash: octets(jeuPQ.hachage), hauteur: 10n, ronde: 0n, blockHash: octets(bloc), jeu: jeuPQ, type: TYPE_PRECOMMIT }).ok).to.equal(false);
+  });
+
+  it("la ligne de commande accepte le certificat post-quantique (code 0) et le refuse contre le jeu privé de ses clés post-quantiques (code 1)", async function () {
+    const script = path.join(PROJECT_ROOT, "scripts", "verify", "certificat-commit.mjs");
+    const lancer = (...args) =>
+      new Promise((resolve, reject) => {
+        const enfant = spawn(process.execPath, [script, ...args], { cwd: PROJECT_ROOT, stdio: ["ignore", "pipe", "pipe"] });
+        let stdout = "";
+        let stderr = "";
+        enfant.stdout.setEncoding("utf8").on("data", (d) => (stdout += d));
+        enfant.stderr.setEncoding("utf8").on("data", (d) => (stderr += d));
+        enfant.on("error", reject);
+        enfant.on("close", (status) => resolve({ status, stdout, stderr }));
+      });
+    let r = await lancer(path.join(dossier, "certificat-3.json"), "--validateurs", path.join(dossier, "validators.json"), "--chaine", CHAINE_PQ, "--json");
+    expect(r.status, r.stderr).to.equal(0);
+    expect(JSON.parse(r.stdout).signataires).to.deep.equal(["v1", "v2", "v3", "v4"]);
+    // Répertoire temporaire au préfixe de la garde (scripts/tests/temporaires.mjs), supprimé dans tous les cas : rien n'est écrit dans les fixtures.
+    const travail = fs.mkdtempSync(path.join(os.tmpdir(), "noortrace-certificat-"));
+    const sans = path.join(travail, "validators-sans-pq.json");
+    try {
+      fs.writeFileSync(sans, JSON.stringify({ validators: validateurs.validators.map(({ id, pubKeyHex }) => ({ id, pubKeyHex })) }));
+      r = await lancer(path.join(dossier, "certificat-3.json"), "--validateurs", sans);
+      expect(r.status).to.equal(1);
+      expect(r.stdout).to.match(/\[ÉCHEC\] hachage_jeu/);
+    } finally {
+      fs.rmSync(travail, { recursive: true, force: true });
     }
   });
 });

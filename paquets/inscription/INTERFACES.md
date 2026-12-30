@@ -1111,6 +1111,25 @@ sans confirmation inscrite et non consommée pour la fiche, pour chaque clé
 de chaîne ou pour la demande visée ; aucune sortie n'est produite et rien
 n'est envoyé ; l'interface affiche « confirmation hors bande absente ».
 
+Complément du 2026-12-27 (audit du 2026-12-01, constat W-1). La confirmation
+`jeu_approbateurs` peut porter `signatures` : `[{ "adresse", "signature" }]`,
+de 1 à 32 entrées, une adresse au plus une fois. Chaque approbateur signe,
+avec son portefeuille et hors de l'application (`personal_sign`), le texte
+`textePreuveFiche({ org_id, fiche_sha256 }, adresse)` de
+`src/commun/fiche-controle.mjs`, que le portefeuille lui affiche : cinq lignes
+ASCII (domaine `noortrace/fiche-controle/v0`, phrase de confirmation,
+organisation, empreinte de la fiche, adresse), jamais un condensé opaque. À la remise, l'agent
+vérifie que chaque signature recouvre son adresse et que les signataires sont
+exactement les approbateurs du dossier (`ecartPreuveFiche`,
+`src/agent/commandes/base.mjs`) ; sinon il refuse la confirmation
+(`requete_invalide`). Sur une instance de production, seule une confirmation
+qui porte ces signatures autorise l'étape `jeu_approbateurs` : la déclaration
+de l'exploitant ne suffit plus. L'agent refuse aussi un `instant` en avance
+de plus de cinq minutes sur son horloge, et une empreinte faite de zéros.
+Le formulaire de 2.2 offre un champ facultatif où coller cette liste.
+Reste à faire : un écran qui fasse signer la fiche dans le portefeuille de
+l'approbateur ; d'ici là, la signature se produit avec l'outil d'EX-7.10.
+
 Une confirmation n'autorise qu'un approvisionnement ou qu'un relais (choix
 de l'assemblage de l'étape 6, lecture stricte d'EX-7.26 et d'EX-8.21 : « avant
 *tout* approvisionnement ») : juste avant l'envoi qui s'en sert, l'agent la
@@ -1349,6 +1368,38 @@ l'étape. Le détail est dans `LISEZMOI.md`.
   `clients/<slug>/lecture-jeu.json` garde `set_read` de l'étape
   `lecture_jeu` ; le manifeste d'une période, produit par l'enregistreur, se
   dépose sous `clients/<slug>/periode-<n>/`.
+
+- Seconde signature des transactions (complément du 2026-12-28, chaîne
+  noorchain 2.1 ; CT-4 EX-8.15) : la variable `NOORTRACE_GRAINES_PQ` de
+  l'environnement de l'agent désigne un fichier lisible de son seul
+  propriétaire, `{ "version": 0, "seeds": { "<adresse en minuscules>":
+  "<64 hexadécimaux>" }, "development_label": "<libellé>" | null }`
+  (`development_label` : graines de test publiques, refusé hors d'une
+  instance de nature `developpement`). Pour un expéditeur qui y a une
+  graine, l'agent lit `keyHashOf` au registre natif, envoie `bind` sous
+  enveloppe si la liaison manque (avant tout calcul de nonce), s'arrête sur
+  `cle_invalide` si une autre clé est liée, puis soumet chaque transaction
+  sous l'enveloppe `0x4E` ; le fichier d'envoi et le hachage restent ceux de
+  la transaction intérieure. Variable absente : signature simple, comme
+  avant. Limite connue : comme ses clés secp256k1 (références `fichier:`),
+  les graines de l'agent sont lues d'un fichier et non d'un service de
+  garde. Épreuve : `test/inscription-agent-pq.test.js`.
+
+- Liaison relayée avant un versement (complément du 2026-12-29, noorchain
+  au commit `08f4060…` ; CT-4 EX-8.15) : un nœud qui exige l'enveloppe
+  refuse tout versement vers un compte sans clé post-quantique inscrite, et
+  une clé de chaîne sans solde ne peut pas envoyer sa propre liaison. Quand
+  la fiche de l'enregistreur (`cles_enregistreur`, `cle_enregistreur` du
+  schéma) porte `chain_key_pq_binding` (données d'appel de `bind`, signées
+  par les deux clés de la clé de chaîne, fournies par l'état de l'ancrage du
+  démon), `inscrire-client` et `approvisionner` les vérifient hors ligne
+  (`verifierAppelLiaisonPq`), les relaient sous l'enveloppe de la trésorerie
+  avant le versement, relisent `keyHashOf` et posent le plancher du nonce ;
+  données invalides ou clé déjà inscrite sous une autre clé : `cle_invalide`,
+  rien ne part, la confirmation hors bande n'est pas consommée. Fiche sans
+  ce membre : rien n'est relayé, le nœud décide (`transaction_refusee`).
+  L'événement d'exploitation `liaison_post_quantique` porte alors
+  `relayed_by`. Même épreuve.
 
 ### 6.2 Interface
 
