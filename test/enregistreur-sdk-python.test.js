@@ -9,7 +9,7 @@
 //   - chaque adaptateur dans l'environnement de son cadre, à la version de la
 //     table de 6.6 : les cinq essais d'EX-6.20 et un agent réel du cadre (outil
 //     local et outil MCP passé par le frontal), journal accepté par
-//     `N.verifierJournal`, dossier valide pour le noyau et, si go1.27.3 est
+//     `N.verifierJournal`, dossier valide pour le noyau et, si go1.27.5 est
 //     présent (NOORTRACE_GO_BIN, à défaut PATH), pour le binaire Go.
 // Les essais pytest s'exécutent contre le démon réel `bin/noortrace` (banc de
 // test/fixtures/enregistreur-sdk-python/banc.mjs).
@@ -35,12 +35,12 @@ function interpreteur(nom) {
   return fs.existsSync(p) ? p : null;
 }
 
-/** go1.27.3 est-il disponible (NOORTRACE_GO_BIN, à défaut PATH) ? */
+/** go1.27.5 est-il disponible (NOORTRACE_GO_BIN, à défaut PATH) ? */
 function goDisponible() {
   const env = { ...process.env };
   if (process.env.NOORTRACE_GO_BIN) env.PATH = `${process.env.NOORTRACE_GO_BIN}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  return v.status === 0 && /go1\.27\.3 /.test(v.stdout);
+  return v.status === 0 && /go1\.27\.5 /.test(v.stdout);
 }
 
 /**
@@ -143,7 +143,7 @@ describe("enregistreur, SDK Python noortrace-sdk et adaptateurs de cadres Python
         expect(l, r.sortie.slice(-2000)).to.match(/journal \d+ evenements valide ; dossier noyau valide/);
       });
       if (go) {
-        it(`${a.nom} : dossier du parcours pour le binaire Go noortrace-verifier (go1.27.3) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai, CT-6 EX-6.26)`, function () {
+        it(`${a.nom} : dossier du parcours pour le binaire Go noortrace-verifier (go1.27.5) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai, CT-6 EX-6.26)`, function () {
           if (!r) {
             // r reste vide si l'essai pytest précédent n'est pas joué ou s'arrête avant sa fin (son échec est déjà compté).
             this.test.title += ` — en attente : pytest ${a.fichier} sans résultat (essai pytest précédent non joué ou interrompu)`;
@@ -155,7 +155,7 @@ describe("enregistreur, SDK Python noortrace-sdk et adaptateurs de cadres Python
           expect(l).to.match(/binaire Go incomplet$/);
         });
       } else {
-        it(`${a.nom} — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH), dossier non soumis au binaire Go`);
+        it(`${a.nom} — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH), dossier non soumis au binaire Go`);
       }
     }
   });

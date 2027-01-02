@@ -12,7 +12,7 @@
 //   qu'elle a démarré ;
 // - vérificateur Go de CT-6 §14 : --verificateur-go, NOORTRACE_VERIFICATEUR_GO,
 //   verificateur/dist/noortrace-verifier-linux-amd64, ou construction par
-//   verificateur/scripts/construire.sh quand go1.27.3 est dans le PATH.
+//   verificateur/scripts/construire.sh quand go1.27.5 est dans le PATH.
 //
 // Rien de suivi par git n'est écrit : les seules écritures sont celles de
 // dev-net.sh sous le répertoire d'exécution (chain/runtime/ par défaut, dans
@@ -30,7 +30,7 @@ export const RPC_DEV = "http://127.0.0.1:8645";
 export const RPC_VALIDATEURS = ["http://127.0.0.1:8645", "http://127.0.0.1:8646", "http://127.0.0.1:8647", "http://127.0.0.1:8648"];
 export const METHODE_CERTIFICAT = "noor_getCommitCertificate";
 /** Version de Go qu'impose verificateur/go.mod (CT-6 EX-14.3). */
-export const GO_VERIFICATEUR = "go1.27.3";
+export const GO_VERIFICATEUR = "go1.27.5";
 const DEV_NET = path.join(RACINE, "chain", "scripts", "dev-net.sh");
 
 /** Répertoire d'exécution du réseau de développement (même règle que dev-net.sh). */
@@ -119,7 +119,7 @@ export function arreterReseau({ journal = process.stderr } = {}) {
   return { code: r.code, arrete: /0\/4 validateurs debout/.test(apres.sortie) };
 }
 
-/** Version de `go` dans le PATH (« go1.27.3 »), ou null. */
+/** Version de `go` dans le PATH (« go1.27.5 »), ou null. */
 function versionGo() {
   const r = spawnSync("go", ["env", "GOVERSION"], { encoding: "utf8", env: { ...process.env, GOTOOLCHAIN: "local" } });
   if (r.status !== 0) return null;

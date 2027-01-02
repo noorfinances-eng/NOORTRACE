@@ -8,7 +8,7 @@
 // chaîne reconstruite ; le démon réel B reprend sur le répertoire reconstruit
 // avec une époque plus grande ; le journal est accepté par N.verifierJournal,
 // et les dossiers d'un événement restauré et d'un événement de B par le noyau
-// et par le binaire Go (go1.27.3, en attente sans lui). Échecs : copie
+// et par le binaire Go (go1.27.5, en attente sans lui). Échecs : copie
 // manquante, copie altérée, copie d'une autre version, chaîne rompue,
 // destination existante ou dans l'original.
 // Sans Docker, les cas sont en attente et leur titre nomme la condition.
@@ -37,7 +37,7 @@ function construireVerificateur(dir) {
   const env = { ...process.env, GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env: { ...env, GOFLAGS: "-mod=vendor" }, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -231,7 +231,7 @@ describe("reconstruction du journal depuis les copies WORM (CT-2 EX-12.17, CT-8 
     await ev.C.arreter();
     ev.C = null;
     if (!bin) {
-      this.test.title += " — binaire Go en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN)";
+      this.test.title += " — binaire Go en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN)";
       this.skip();
     }
     for (const d of dossiers) {

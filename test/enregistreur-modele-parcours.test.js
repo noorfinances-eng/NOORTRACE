@@ -8,7 +8,7 @@
 // (intent, code.model, code.prompt_version) ; la période est close ; le
 // journal est vérifié par la bibliothèque noyau, et les dossiers d'un échange
 // et d'un appel corrélé par le noyau et par le binaire Go noortrace-verifier
-// (construit par verificateur/scripts/construire.sh avec go1.27.3 pris dans
+// (construit par verificateur/scripts/construire.sh avec go1.27.5 pris dans
 // NOORTRACE_GO_BIN ; sans lui, ces deux cas sont en attente).
 //
 // Puis le démon réel `bin/noortrace --config` sert la passerelle : un échange
@@ -59,13 +59,13 @@ async function arreterRestants() {
   })));
 }
 
-/** Construit noortrace-verifier avec go1.27.3, ou rend null (GOFLAGS posé pour cette seule commande). */
+/** Construit noortrace-verifier avec go1.27.5, ou rend null (GOFLAGS posé pour cette seule commande). */
 function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOFLAGS: "-mod=vendor", GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -239,9 +239,9 @@ describe("enregistreur, frontal modèle : parcours de bout en bout (agent réel,
       }
     });
 
-    it("dossiers pour le binaire Go noortrace-verifier (go1.27.3) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", function () {
+    it("dossiers pour le binaire Go noortrace-verifier (go1.27.5) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", function () {
       const bin = construireVerificateur(dir);
-      if (!bin) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
+      if (!bin) { this.test.title += " — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
       for (const [nom, { d, pieces }] of Object.entries(dossiers)) {
         const r = spawnSync(bin, [d, "--pieces", pieces, "--json"], { encoding: "utf8" });
         // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 est une pièce d'essai (EX-6.24) :
@@ -481,7 +481,7 @@ describe("enregistreur, frontal modèle : démon réel bin/noortrace en modes ic
     const ops = fs.readFileSync(c.config.supervision.ops_log.path, "utf8");
     expect(ops).to.include('"mode":"icap"');
     const preuve = await prouver(dir, c);
-    if (preuve.go === null) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
+    if (preuve.go === null) { this.test.title += " — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
   });
 
   it("mode miroir : équipement de copie → processus bin/noortrace-miroir → prise du démon ; quatre échanges scellés ; journal et dossier acceptés par le noyau et le binaire Go", async function () {
@@ -518,6 +518,6 @@ describe("enregistreur, frontal modèle : démon réel bin/noortrace en modes ic
     const ops = fs.readFileSync(c.config.supervision.ops_log.path, "utf8");
     expect(ops).to.include('"mode":"miroir"');
     const preuve = await prouver(dir, c);
-    if (preuve.go === null) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
+    if (preuve.go === null) { this.test.title += " — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
   });
 });

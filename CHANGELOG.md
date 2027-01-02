@@ -6,6 +6,19 @@ is tagged.
 
 ## Unreleased
 
+- Go toolchain, 2027-01-03: go1.27.3 replaced by go1.27.5 everywhere it is
+  pinned (`verificateur/go.mod`, build scripts, CI and release workflows,
+  container files, tests, CT-6 EX-14.3 and EX-14.7, CT-9), to close
+  GO-2026-7038 (`encoding/json`), which `govulncheck` reported against
+  go1.27.3. Build image
+  `golang:1.27.5-bookworm@sha256:d5451473…9152036e` (index of 2026-12-19,
+  read on the registry on 2027-01-02); archive
+  `go1.27.5.linux-amd64.tar.gz`, SHA-256 `174b28ea…f88fff91`, 70 771 336
+  bytes, as published by go.dev. The image was held back until two weeks
+  after its publication. The findings of EX-14.3 (vendor mode and the
+  `go`/`toolchain` lines) were observed again with go1.27.5; the dated
+  measurements of revision 0.7 and of annex B keep naming go1.27.3, the
+  toolchain they were made with.
 - Post-quantum chain, 2026-12-29, node moved to the current noorchain: the
   node is now built from noorchain-core `08f4060d8041d87e501bb9b46760997d8662e05f`
   (main of 2026-12-29) instead of `7761ee0…`; the private patch applies

@@ -3743,7 +3743,7 @@ npx hardhat --config hardhat.config.mjs test test/enregistreur-demandes-demon.te
 NOORTRACE_VERIFIER_BIN=<binaire noortrace-verifier> npx hardhat --config hardhat.config.mjs test test/enregistreur-export-dossier.test.js
 NOORTRACE_VERIFIER_BIN=<binaire noortrace-verifier> npx hardhat --config hardhat.config.mjs test test/enregistreur-export-ancrage.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-coeur-annexe-a.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-coeur-journal.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-coeur-journal.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-coeur-reprise.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-coeur-config.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-empreinte-image.test.js
@@ -3751,22 +3751,22 @@ npx hardhat --config hardhat.config.mjs test test/enregistreur-coeur-approbation
 npx hardhat --config hardhat.config.mjs test test/enregistreur-coeur-attente-bornes.test.js
 NOORTRACE_VERIFIER_BIN=<binaire noortrace-verifier> npx hardhat --config hardhat.config.mjs test test/enregistreur-coeur-pieces-perdues.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-redaction.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-redaction-parcours.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-redaction-parcours.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-mcp-vecteurs.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-mcp-exigences.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-mcp-parcours.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-mcp-parcours.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-mcp-tls.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-politique-vecteurs.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-politique-exigences.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-politique-parcours.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-politique-parcours.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-vecteurs.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-exigences.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-hostiles.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-icap.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-squid.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-squid.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-miroir.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-securite.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-parcours.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-modele-parcours.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-worm-vecteurs.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-worm-exigences.test.js
 NOORTRACE_VERIFIER_BIN=<binaire Go de CT-6> npx hardhat --config hardhat.config.mjs test test/enregistreur-ancrage-parcours.test.js
@@ -3775,18 +3775,18 @@ npx hardhat --config hardhat.config.mjs test test/enregistreur-journal-soi.test.
 npx hardhat --config hardhat.config.mjs test test/enregistreur-cle-chaine-etape7.test.js
 NOORTRACE_PARCOURS_REGISTRE=<sortie d'npm run e2e:registre> NOORTRACE_VERIFIER_BIN=<binaire Go de CT-6> npx hardhat --config hardhat.config.mjs test test/enregistreur-cle-chaine-etape7-reseau.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-signataires-exigences.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-signataires-parcours.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-signataires-parcours.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-worm-attributs.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-worm-restauration.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-worm-restauration.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-worm-iam.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-ha-exigences.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-ha-parcours.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-ha-parcours.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-otel-vecteurs.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-otel-exigences.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-sdk-vecteurs.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-sdk-exigences.test.js
 npx hardhat --config hardhat.config.mjs test test/enregistreur-sdk-client.test.js
-NOORTRACE_GO_BIN=<répertoire de go1.27.3> npx hardhat --config hardhat.config.mjs test test/enregistreur-sdk-parcours.test.js
+NOORTRACE_GO_BIN=<répertoire de go1.27.5> npx hardhat --config hardhat.config.mjs test test/enregistreur-sdk-parcours.test.js
 ```
 
 `enregistreur-worm-exigences`, `enregistreur-worm-restauration`,
@@ -3819,7 +3819,7 @@ R13-F19, R13-F22 à R13-F24).
   appels, refus, approbation, rotation, points, clôture) vérifié par le noyau,
   et le dossier minimal de l'appel approuvé vérifié par le noyau et par le
   binaire Go (construit par `verificateur/scripts/construire.sh` avec
-  go1.27.3 ; sans lui, ce test est en attente) ;
+  go1.27.5 ; sans lui, ce test est en attente) ;
 - `enregistreur-coeur-reprise` : processus tué pendant l'écriture, segment
   déchiré, octets nuls, intention ouverte, corruption, levée implicite,
   panne du signataire après relais ;
@@ -3837,7 +3837,7 @@ R13-F19, R13-F22 à R13-F24).
   clair dans le stockage, le journal d'exploitation et les métriques ;
   journal vérifié par le noyau ; dossier de l'appel relayé, pièces fournies à
   part, vérifié par le noyau et par le binaire Go (en attente sans
-  go1.27.3).
+  go1.27.5).
 - `enregistreur-mcp-vecteurs` : chaque transcription de
   `pieces-mcp/appels` rejouée de bout en bout par le frontal (hôte simulé,
   serveur stdio factice, horloge des horodatages) : lignes envoyées au
@@ -3852,7 +3852,7 @@ R13-F19, R13-F22 à R13-F24).
   d'outils stdio moderne et hérité, hôtes moderne, hérité et HTTP), chaque
   appel scellé, période close, journal vérifié par le noyau, dossier de
   chaque appel vérifié par le noyau et par le binaire Go (en attente sans
-  go1.27.3) ; puis le démon réel `bin/noortrace --config` avec le frontal ;
+  go1.27.5) ; puis le démon réel `bin/noortrace --config` avec le frontal ;
 - `enregistreur-mcp-tls` : `mcp.connector_tcp` en mTLS et en TLS avec
   jeton (lectures 134, 135), avec le connecteur réel `bin/noortrace-connecteur`
   et un serveur d'outils stdio réel : certificat valide rattaché à sa
@@ -3877,7 +3877,7 @@ R13-F19, R13-F22 à R13-F24).
   paiements retenus puis approuvé (intention par référence), refusé, expiré
   (mode `retenir`), mode `erreur`, mode observation, chaque appel scellé,
   période close, journal vérifié par le noyau, dossier de chaque appel
-  vérifié par le noyau et par le binaire Go (en attente sans go1.27.3) ;
+  vérifié par le noyau et par le binaire Go (en attente sans go1.27.5) ;
   puis le démon réel, joint au même service, tué (SIGKILL) pendant une
   rétention, redémarré, la ré-émission retenue, approuvée et relayée ;
 - `enregistreur-modele-vecteurs` : chaque cas de `pieces-modele` à travers
@@ -3902,7 +3902,7 @@ R13-F19, R13-F22 à R13-F24).
   démon) ; chaque échange et chaque appel scellé, chaque appel corrélé,
   période close, journal vérifié par le noyau, dossiers d'un échange et d'un
   appel vérifiés par le noyau et par le binaire Go (en attente sans
-  go1.27.3) ; puis le démon réel `bin/noortrace --config` avec la
+  go1.27.5) ; puis le démon réel `bin/noortrace --config` avec la
   passerelle, arrêt propre, et démon tué pendant un échange en vol (13.5) ;
   enfin le démon réel en mode `icap` (mandataire HTTP qui parle REQMOD et
   RESPMOD) et en mode `miroir` (équipement de copie simulé, processus
@@ -3970,7 +3970,7 @@ R13-F19, R13-F22 à R13-F24).
   copiés et verrouillés en COMPLIANCE ; gel posé et levé par
   `bin/noortrace-ctl` ; journal vérifié par le noyau ; dossiers d'un
   événement de A et d'un événement de B vérifiés par le noyau et par le
-  binaire Go (en attente sans go1.27.3) ; puis deux démons qui se disputent
+  binaire Go (en attente sans go1.27.5) ; puis deux démons qui se disputent
   le journal (SIGSTOP au-delà du TTL, SIGCONT) ;
 - `enregistreur-worm-attributs` (compte 0, ext4 ou système de fichiers à
   attributs, `setpriv`) : démon réel lancé sans `CAP_LINUX_IMMUTABLE`
@@ -4045,7 +4045,7 @@ R13-F19, R13-F22 à R13-F24).
   officiel OTLP/HTTP du SDK OpenTelemetry JavaScript et par un exportateur
   minimal en protobuf, fermeture avec un appel ouvert) ; journal vérifié par le noyau ; période
   close ; dossier d'un événement de chaque sorte vérifié par le noyau et par
-  le binaire Go (en attente sans go1.27.3).
+  le binaire Go (en attente sans go1.27.5).
 
 - `enregistreur-signataires-exigences` : classes A, B et C, backend par
   backend (tableau de la section « Signataires des classes A, B et C ») :
@@ -4073,7 +4073,7 @@ R13-F19, R13-F22 à R13-F24).
   (Vault, OpenBao) et la classe C (LocalStack, swtpm) ; rotation planifiée
   en cours de route ; journal accepté par `N.verifierJournal`, dossiers
   d'avant et d'après la rotation valides pour le noyau et le binaire Go (en
-  attente sans go1.27.3) ; ligne « clé indisponible » de la matrice de 14.2
+  attente sans go1.27.5) ; ligne « clé indisponible » de la matrice de 14.2
   rejouée (Vault suspendu puis rétabli) ; TA-31 et TA-33 sont dans
   `test/adversarial.test.js` (`fixtures/enregistreur-signataires/ta.mjs`).
   Sans Docker,

@@ -41,7 +41,7 @@ minisign -Vm SHA256SUMS -P <clé publique publiée par le porteur>
 | `linux/amd64` | `{{sha_amd64}}` |
 | `linux/arm64` | `{{sha_arm64}}` |
 
-Recette (CT-6 EX-14.6), go1.27.3 exactement (EX-14.3), depuis un clone au
+Recette (CT-6 EX-14.6), go1.27.5 exactement (EX-14.3), depuis un clone au
 commit ci-dessus :
 
 ```bash

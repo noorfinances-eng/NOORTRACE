@@ -37,7 +37,7 @@
 // porte GOPROXY=off et GOTOOLCHAIN=local, et l'archive est faite des
 // fichiers du dépôt.
 //
-// Codes : 0 préparée ; 1 refus (go1.27.3 absent, construction en échec,
+// Codes : 0 préparée ; 1 refus (go1.27.5 absent, construction en échec,
 // binaires différents du témoin, arbre modifié avec --exiger-arbre-propre) ;
 // 2 usage ou sortie existante. En cas de refus, --sortie est supprimé.
 
@@ -51,7 +51,7 @@ import { parseArgs } from "node:util";
 
 export const RACINE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const PLATEFORMES = ["linux/amd64", "linux/arm64"];
-export const GO_EXIGE = "go1.27.3";
+export const GO_EXIGE = "go1.27.5";
 const GABARIT = path.join(RACINE, "scripts", "publication", "note-de-version.gabarit.md");
 
 const USAGE = `Usage : node scripts/publication/preparer-version.mjs --version <x.y.z> --commit <40 hex> --date <secondes> --sortie <répertoire à créer>
@@ -324,7 +324,7 @@ export function preparer(o) {
       etat_signature: "À la préparation, `SHA256SUMS` n'est pas signé : aucune clé n'est employée par la CI. Le détenteur de la clé signe hors de la CI, par `minisign -S -s <clé secrète> -m SHA256SUMS -t '<commentaire de confiance ci-dessus>'`, vérifie la signature par la commande ci-dessus, puis publie `SHA256SUMS.minisig` avec les fichiers.",
       sha_amd64: empreintes.get(nomBinaire("linux/amd64")),
       sha_arm64: empreintes.get(nomBinaire("linux/arm64")),
-      image_construction: image === null ? "aucune (essai à blanc : go1.27.3 de l'hôte, même recette)." : `\`${image}\`.`,
+      image_construction: image === null ? "aucune (essai à blanc : go1.27.5 de l'hôte, même recette)." : `\`${image}\`.`,
       go_version_m_amd64: lire(`${nomBinaire("linux/amd64")}.go-version-m.txt`),
       go_version_m_arm64: lire(`${nomBinaire("linux/arm64")}.go-version-m.txt`),
       nom_archive: nomArchive(o.version),

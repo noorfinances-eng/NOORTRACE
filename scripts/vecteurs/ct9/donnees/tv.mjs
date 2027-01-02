@@ -2697,7 +2697,7 @@ export const TV = [
       "CT-6 EX-A.26"
     ],
     "preconditions": [
-      "Module Go `verificateur/` (binaire `noortrace-verifier`), écrit depuis le seul texte de CT-6, étape 2 du plan (CT-6 §14 : « le binaire est construit en phase 2 ») ; Go 1.27.3, dépendances vendorisées."
+      "Module Go `verificateur/` (binaire `noortrace-verifier`), écrit depuis le seul texte de CT-6, étape 2 du plan (CT-6 §14 : « le binaire est construit en phase 2 ») ; Go 1.27.5, dépendances vendorisées."
     ],
     "steps": [
       "`go test ./...` dans `verificateur/` : chaque dossier de `spec/vecteurs/ct-1/dossiers` et de `spec/vecteurs/ct-6/dossiers` rejoué ; code, `failed_checks`, statuts, raisons, avertissements, énoncé et borne comparés à son `attendu.json` ; chaque jeton de `spec/vecteurs/ct-6/rfc3161/attendu.json` rejoué, ceux d'EX-A.22 et d'EX-A.25 compris ; chaque preuve de `spec/vecteurs/ct-6/ots/attendu.json` rejouée, celle d'EX-A.26 comprise.",
@@ -2717,7 +2717,7 @@ export const TV = [
         {
           "file": "test/publication-etape7.test.js",
           "describe": "Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8 EX-3.13, EX-3.14)",
-          "it": "TV-55, complément (étape 7) : SHA256SUMS exact (une ligne « <sha256>  <nom> » par fichier, triée, recalculée ; sha256sum --strict -c rend 0) ; binaires ELF amd64 et arm64 ; go version -m de go1.27.3 avec CGO_ENABLED=0 et -trimpath ; LICENSE, NOTICE et LICENCES-TIERCES du dépôt"
+          "it": "TV-55, complément (étape 7) : SHA256SUMS exact (une ligne « <sha256>  <nom> » par fichier, triée, recalculée ; sha256sum --strict -c rend 0) ; binaires ELF amd64 et arm64 ; go version -m de go1.27.5 avec CGO_ENABLED=0 et -trimpath ; LICENSE, NOTICE et LICENCES-TIERCES du dépôt"
         },
         {
           "file": "test/publication-etape7.test.js",
@@ -2737,7 +2737,7 @@ export const TV = [
         {
           "file": "test/publication-etape7.test.js",
           "describe": "Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8 EX-3.13, EX-3.14)",
-          "it": "TV-55, complément (étape 7) : preparer-version.mjs refuse une option manquante, invalide ou une sortie existante (code 2), une autre chaîne que go1.27.3 et --exiger-arbre-propre sur un autre commit que HEAD (code 1), sans rien laisser sous --sortie"
+          "it": "TV-55, complément (étape 7) : preparer-version.mjs refuse une option manquante, invalide ou une sortie existante (code 2), une autre chaîne que go1.27.5 et --exiger-arbre-propre sur un autre commit que HEAD (code 1), sans rien laisser sous --sortie"
         },
         {
           "file": "test/publication-etape7.test.js",

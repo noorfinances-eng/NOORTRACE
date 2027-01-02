@@ -6409,7 +6409,7 @@ sur les sources : dans `golang.org/x/crypto` v0.58.0, le fichier
 `sha3/legacy_hash.go`, qui porte `NewLegacyKeccak256`, importe
 `golang.org/x/sys/cpu` ; l'employer ajouterait `golang.org/x/sys` v0.49.0 à
 `go.mod` et deux lignes à `go.sum`, hors de la liste fermée ci-dessus ; et le
-paquet `crypto/sha3` de la bibliothèque standard de go1.27.3 n'offre que
+paquet `crypto/sha3` de la bibliothèque standard de go1.27.5 n'offre que
 SHA-3 et SHAKE, pas le Keccak d'origine. La fonction est contrôlée par des
 vecteurs publics : chaîne vide
 (`c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470`), 135
@@ -6437,17 +6437,17 @@ F3.08) ; la règle « S bas » est contrôlée par le vérificateur, puisque
 `RecoverCompact` accepte un S haut (R4 F3.06, F3.08), là où CT-1 (E-9) et
 noorcore (R3 F12) l'exigent.
 
-**EX-14.3** Version de Go : exactement go1.27.3. Révision 0.4, correction (la
+**EX-14.3** Version de Go : exactement go1.27.5 (go1.27.3 jusqu'au 2027-01-03 ; montée pour GO-2026-7038, `encoding/json`, mêmes constats refaits le 2027-01-02). Révision 0.4, correction (la
 version 0.3 demandait la version inscrite dans les deux lignes `go` et
-`toolchain` de `go.mod`, ce que go1.27.3 refuse : avec `go 1.27.3` et
-`toolchain go1.27.3`, `go build` en mode vendor s'arrête sur « updates to
+`toolchain` de `go.mod`, ce que go1.27.5 refuse : avec `go 1.27.5` et
+`toolchain go1.27.5`, `go build` en mode vendor s'arrête sur « updates to
 go.mod needed, disabled by -mod=vendor », la commande `go` omettant une ligne
 `toolchain` égale à la ligne `go`) : `go.mod` porte `go 1.27` (version du
-langage) et `toolchain go1.27.3` (chaîne exacte), et le script de
-construction refuse de construire avec une autre chaîne que go1.27.3 (`go env
+langage) et `toolchain go1.27.5` (chaîne exacte), et le script de
+construction refuse de construire avec une autre chaîne que go1.27.5 (`go env
 GOVERSION`) ; `GOTOOLCHAIN=local` (EX-14.6) interdit d'en télécharger une
-autre. `go 1.27` et `go 1.27.0`, avec `toolchain go1.27.3`, sont acceptés par
-go1.27.3 ; `go 1.27.3` seul aussi, mais ne nomme plus la chaîne. Au
+autre. `go 1.27` et `go 1.27.0`, avec `toolchain go1.27.5`, sont acceptés par
+go1.27.5 ; `go 1.27.5` seul aussi, mais ne nomme plus la chaîne. Au
 2026-10-22, le minimum maintenu est go1.26.10
 ou go1.27.3 ; go1.24.7, celle de l'environnement de recherche, n'est plus
 maintenue et reste exposée à GO-2025-4011 et GO-2026-5972 (R4 F1.28, F3.14).
@@ -6519,9 +6519,9 @@ fichier de construction en phase 2 et publiée avec chaque version ; les
 actions de CI sont épinglées par SHA de commit (R4 F1.27). Révision 0.8 :
 elle est fixée dans `.github/workflows/version.yml` (travail
 `binaires-conteneur`), aujourd'hui
-`golang:1.27.3-bookworm@sha256:972b4110ba0f47539a975c31e52c64765e1ff19f2d74469ae4a595c6676e80a5`
-(index du 2026-10-21), et recopiée dans la note de version ; un second
-constructeur, go1.27.3 officiel dont l'archive est vérifiée par son SHA-256
+`golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e`
+(index du 2026-12-19), et recopiée dans la note de version ; un second
+constructeur, go1.27.5 officiel dont l'archive est vérifiée par son SHA-256
 avant extraction, construit à un autre chemin avec un cache neuf et sert de
 témoin (EX-14.8) : un octet de différence refuse la préparation.
 
@@ -6534,7 +6534,7 @@ construction vendorisée sous `unshare -n` (R4 F1.16, F1.22) ; deux machines ou
 deux utilisateurs n'ont pas été essayés. Les archives publiées fixent l'heure
 des entrées à la date du commit (`SOURCE_DATE_EPOCH`), l'ordre des entrées et
 des propriétaires nuls (R4 F1.07, F1.24 ; Go 1.24.7 ne lit pas cette
-variable, R4 F1.25, Go 1.26.9 non plus ; non vérifié pour go1.27.3).
+variable, R4 F1.25, Go 1.26.9 non plus ; non vérifié pour go1.27.5).
 
 ### 14.4 Diffusion, licence, versions
 
@@ -6548,8 +6548,8 @@ binaires s'appellent `noortrace-verifier-linux-amd64` et
 `noortrace-verifier-linux-arm64`, la sortie de `go version -m` de chacun
 `<binaire>.go-version-m.txt` ; le commentaire de confiance est exactement
 `noortrace <version> <AAAA-MM-JJ>`, la date étant celle du commit ; la
-sortie de `go version -m` de go1.27.3 ne porte pas de ligne `-ldflags`
-(relevé du 2026-11-12), et la version passée par `-X main.version` n'y
+sortie de `go version -m` de go1.27.5 ne porte pas de ligne `-ldflags`
+(relevé du 2027-01-02), et la version passée par `-X main.version` n'y
 apparaît donc pas. La préparation (`scripts/publication/preparer-version.mjs`)
 écrit ces fichiers sans signer ni publier : la signature et la publication
 attendent la décision du porteur sur la clé (qui la détient, où vit sa clé
@@ -6849,7 +6849,7 @@ d'ancres et d'en-têtes, EX-5.13, EX-5.16, EX-5.18, EX-5.19, EX-5.20, EX-6.16,
 EX-8.2, EX-9.18, EX-10.12 et EX-11.20 (K- en échec, partie requise absente),
 EX-11.10, EX-11.12, EX-12.2 (identifiants de validateurs), EX-15.2 ;
 EX-14.1 et EX-14.3 décrivent ce que fait le module `verificateur/` (`go.mod` :
-`go 1.27`, `toolchain go1.27.3`, deux modules requis ; `go.sum` : les six
+`go 1.27`, `toolchain go1.27.5`, deux modules requis ; `go.sum` : les six
 lignes ; `vendor/modules.txt` : `cryptobyte`, `cryptobyte/asn1`,
 `secp256k1`, `secp256k1/ecdsa`).
 
@@ -7373,7 +7373,7 @@ le projet.
 
 **EX-18.3** **Recette.** L'artefact `noortrace-verifier.wasm` se construit
 depuis le même commit, le même répertoire `vendor/` et la même version de Go
-que les binaires de la version (go1.27.3 exactement, EX-14.3), par la recette
+que les binaires de la version (go1.27.5 exactement, EX-14.3), par la recette
 d'EX-14.6 avec `GOOS=js GOARCH=wasm` :
 
 ```bash
@@ -7402,7 +7402,7 @@ l'artefact : `GOOS=js GOARCH=wasm go list -deps ./cmd/noortrace-verifier` ne
 nomme ni `net/http`, ni `crypto/tls`, ni `os/exec` ; les preuves par
 `go tool nm`, `unshare -n` et `strace` d'EX-14.5 sont propres à un binaire
 natif, et l'absence de réseau dans la page tient à la politique d'EX-18.12.
-Le fichier de soutien `wasm_exec.js` est celui de go1.27.3,
+Le fichier de soutien `wasm_exec.js` est celui de go1.27.5,
 `$(go env GOROOT)/lib/wasm/wasm_exec.js` (les fichiers de soutien de
 WebAssembly sont sous `lib/wasm` depuis Go 1.24, annexe B.8), recopié sans
 changement. Tenu par le projet.
@@ -7509,7 +7509,7 @@ Raison : la page ne promet que ce qui existe.
 | `page.css` | les styles ; polices du système |
 | `page.js` | fil principal : choix des fichiers, lecture des archives (EX-18.7), transmission au travailleur, affichage (EX-18.9) |
 | `verificateur-wasm.js` | l'artefact en base64 : exactement `globalThis.NOORTRACE_VERIFICATEUR_WASM = "`, puis les octets de `noortrace-verifier.wasm` en base64 (RFC 4648 §4, avec remplissage, sans saut de ligne), puis `";` et `\n` ; l'artefact est porté par un script parce que `connect-src 'none'` interdit `fetch` (EX-18.12) |
-| `travailleur.js` | le prélude du travailleur (système de fichiers et processus d'EX-18.8), puis `wasm_exec.js` de go1.27.3 sans changement (qui ne définit `globalThis.fs` et `globalThis.process` que s'ils sont absents), puis le pilote (constante `EMPREINTE_WASM`, exécutions d'EX-18.9) |
+| `travailleur.js` | le prélude du travailleur (système de fichiers et processus d'EX-18.8), puis `wasm_exec.js` de go1.27.5 sans changement (qui ne définit `globalThis.fs` et `globalThis.process` que s'ils sont absents), puis le pilote (constante `EMPREINTE_WASM`, exécutions d'EX-18.9) |
 | `noortrace-verifier.wasm` | l'artefact, publié pour comparaison et téléchargement ; la page ne le charge pas |
 
 Complément du 2026-11-17, décision du porteur (présentation des écrans) : la

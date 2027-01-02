@@ -34,7 +34,7 @@
 //        copie du stockage (démon arrêté puis relancé), clôture de la période
 //        sur la copie par un cœur relancé une heure plus tard, journal vérifié
 //        par `N.verifierJournal`, dossier de l'événement `seq` exporté et
-//        vérifié par le noyau et, si go1.27.3 est présent (NOORTRACE_GO_BIN, à
+//        vérifié par le noyau et, si go1.27.5 est présent (NOORTRACE_GO_BIN, à
 //        défaut PATH), par le binaire Go `noortrace-verifier`.
 // À la fermeture de son entrée, il arrête tout et retire son répertoire.
 // Importé sans être lancé (le chargeur des tests lit les fichiers .mjs), il ne fait rien.
@@ -80,13 +80,13 @@ export function deciderBanc(r) {
   return { decision: "autorise", rule: "defaut : autorise" };
 }
 
-/** go1.27.3 et le binaire `noortrace-verifier` construit, ou null. */
+/** go1.27.5 et le binaire `noortrace-verifier` construit, ou null. */
 function construireVerificateur(racine, dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOFLAGS: "-mod=vendor", GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   if (!fs.existsSync(sortie)) execFileSync(path.join(racine, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(racine, "verificateur"), stdio: "pipe" });
   return sortie;

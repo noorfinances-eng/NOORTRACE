@@ -17,7 +17,7 @@
 //   l'empreinte rend un rapport (tué).
 //
 // Chromium : en attente, avec un message, si Playwright ou Chromium manquent,
-// si go1.27.3 manque (rien à servir) ou si le binaire natif ne s'exécute pas
+// si go1.27.5 manque (rien à servir) ou si le binaire natif ne s'exécute pas
 // dans /entrees ; sous NOORTRACE_EXIGER_CHROMIUM=1, ces mêmes conditions font
 // échouer l'essai. Firefox et WebKit : la même suite quand Playwright les a,
 // en attente sinon (jamais exigés ici).
@@ -136,7 +136,7 @@ for (const moteur of ["chromium", "firefox", "webkit"]) {
     before(async function () {
       const env = environnementGo();
       if (env === null) {
-        attente = "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH) : aucune page à servir";
+        attente = "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH) : aucune page à servir";
         return;
       }
       const l = await lancer(moteur);

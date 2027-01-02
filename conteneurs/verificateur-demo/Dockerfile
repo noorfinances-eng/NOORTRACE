@@ -13,9 +13,9 @@
 # imprimer la sortie de la démonstration, d'où cette image.
 #
 # Construction du binaire : celle de conteneurs/verificateur/Dockerfile (CT-6
-# EX-14.6, verificateur/scripts/construire.sh : go1.27.3, -trimpath,
+# EX-14.6, verificateur/scripts/construire.sh : go1.27.5, -trimpath,
 # -buildvcs=false, -mod=vendor, CGO_ENABLED=0, aucun téléchargement), dans
-# golang:1.27.3-bookworm, index du 2026-10-21. Node.js et l'image finale :
+# golang:1.27.5-bookworm, index du 2026-12-19. Node.js et l'image finale :
 # relevé dans conteneurs/enregistreur/Dockerfile. Heure des fichiers et de
 # l'image : SOURCE_DATE_EPOCH (date du commit).
 #
@@ -33,7 +33,7 @@
 #   /run/temporaire                            1777 (TMPDIR)
 # Aucun port, aucun réseau. Compte : 10005:10005.
 
-FROM golang:1.27.3-bookworm@sha256:972b4110ba0f47539a975c31e52c64765e1ff19f2d74469ae4a595c6676e80a5 AS binaire
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS binaire
 ARG SOURCE_DATE_EPOCH
 COPY verificateur/ /src/verificateur/
 RUN set -eu; \

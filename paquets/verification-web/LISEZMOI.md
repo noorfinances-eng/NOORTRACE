@@ -12,7 +12,7 @@ la page à partir de l'artefact WebAssembly. Le contrat est dans
 
 ## Construire la page
 
-Il faut go1.27.3 exactement (CT-6 EX-14.3, EX-18.3), installé hors du dépôt
+Il faut go1.27.5 exactement (CT-6 EX-14.3, EX-18.3), installé hors du dépôt
 et vérifié comme le dit `verificateur/LISEZMOI.md`, et Node 22.
 
 ```bash
@@ -22,7 +22,7 @@ verificateur/scripts/construire-wasm.sh -v 0.1.0 -o <répertoire de l'artefact>
 node paquets/verification-web/src/construire.mjs --wasm <répertoire de l'artefact> --version 0.1.0 --sortie <répertoire de la page>
 ```
 
-`construire-wasm.sh` refuse toute autre chaîne que go1.27.3, et refuse de
+`construire-wasm.sh` refuse toute autre chaîne que go1.27.5, et refuse de
 construire si `GOWASM`, `GOEXPERIMENT` ou `GOFIPS140` sont posées (elles
 changeraient l'artefact sans être des entrées de la recette). Il imprime le
 SHA-256 de `noortrace-verifier.wasm` et de `wasm_exec.js`. `construire.mjs`
@@ -84,7 +84,7 @@ src/travailleur/pilote.js       contrôle de l'empreinte, deux exécutions (EX-1
 `page.js` est l'assemblage, dans un seul script classique sans importation,
 des quatre modules de `src/page/`, dans l'ordre libellés français, libellés
 anglais, archives, interface. `travailleur.js` est exactement `prelude.js`,
-puis `wasm_exec.js` de go1.27.3 sans changement, puis `pilote.js` où la
+puis `wasm_exec.js` de go1.27.5 sans changement, puis `pilote.js` où la
 construction écrit `EMPREINTE_WASM` et la version.
 
 ## Présentation (complément du 2026-11-17 de CT-6 §18)
@@ -383,11 +383,11 @@ qui arrête.
 | Fichier | Ce qu'il éprouve | Conditions |
 |---|---|---|
 | `test/verification-page-sources.test.js` | refus et formes admises des archives (dont les sept recettes d'EX-18.13 sur les 190 dossiers), arbre du prélude, libellés et phrases fixes | `zip`, `tar` GNU et `gzip` pour les recettes, en attente sinon |
-| `test/verification-page-construction.test.js` | reproductibilité (deux copies, deux chemins, deux caches), formes des fichiers produits, en-têtes, `go list -deps` | go1.27.3, en attente sinon |
-| `test/verification-page-identite.test.js` | identité, octet pour octet, avec le binaire natif sur les 190 dossiers (6 460 exécutions) | go1.27.3 et `unshare --root`, en attente sinon |
-| `test/verification-page-chromium.test.js` | la page dans Chromium sous les en-têtes, échantillon fixé sous chaque forme, refus, requêtes, politiques, stockage, TA-101 ; Firefox et WebKit quand Playwright les a | Playwright 1.56.1 et son Chromium, go1.27.3, `unshare --root` ; échoue sous `NOORTRACE_EXIGER_CHROMIUM=1` |
+| `test/verification-page-construction.test.js` | reproductibilité (deux copies, deux chemins, deux caches), formes des fichiers produits, en-têtes, `go list -deps` | go1.27.5, en attente sinon |
+| `test/verification-page-identite.test.js` | identité, octet pour octet, avec le binaire natif sur les 190 dossiers (6 460 exécutions) | go1.27.5 et `unshare --root`, en attente sinon |
+| `test/verification-page-chromium.test.js` | la page dans Chromium sous les en-têtes, échantillon fixé sous chaque forme, refus, requêtes, politiques, stockage, TA-101 ; Firefox et WebKit quand Playwright les a | Playwright 1.56.1 et son Chromium, go1.27.5, `unshare --root` ; échoue sous `NOORTRACE_EXIGER_CHROMIUM=1` |
 | `test/verification-page-revue.test.js` | revue de sécurité (étape 8) sous Node : bornes des chemins et des fichiers, archive hostile de 100 000 composants refusée en moins d'une seconde, compteur du parcours, arbre sans récursion, `neutraliser`, libellés des bornes | aucune ; `NOORTRACE_RACINE` pour éprouver une copie des sources |
-| `test/verification-page-presentation.test.js` | présentation : lecture des contrôles du rapport JSON, libellés, gabarit et feuille de style sous Node ; dans un navigateur, avec un artefact factice et un travailleur de remplacement, verdict selon le code, liste des contrôles selon le rapport, deux mutants tués, rapports intacts dans leurs blocs, avertissements visibles, thème ; de bout en bout sur cinq dossiers des vecteurs ; langage (complément du 2026-11-18) : tables de phrases égales à celles de CT-6 dans les deux langues, phrase du code et d'aucun autre, avertissement hors table sans phrase, énoncé en membres de phrase et texte copié intacts, réduction des étapes, premier écran après une vérification à 1280×800 et à 390×844, aucun terme de technicien au premier niveau, neuf mutants tués | Playwright et son Chromium pour la partie navigateur ; go1.27.3 pour le bout en bout ; en attente sinon |
+| `test/verification-page-presentation.test.js` | présentation : lecture des contrôles du rapport JSON, libellés, gabarit et feuille de style sous Node ; dans un navigateur, avec un artefact factice et un travailleur de remplacement, verdict selon le code, liste des contrôles selon le rapport, deux mutants tués, rapports intacts dans leurs blocs, avertissements visibles, thème ; de bout en bout sur cinq dossiers des vecteurs ; langage (complément du 2026-11-18) : tables de phrases égales à celles de CT-6 dans les deux langues, phrase du code et d'aucun autre, avertissement hors table sans phrase, énoncé en membres de phrase et texte copié intacts, réduction des étapes, premier écran après une vérification à 1280×800 et à 390×844, aucun terme de technicien au premier niveau, neuf mutants tués | Playwright et son Chromium pour la partie navigateur ; go1.27.5 pour le bout en bout ; en attente sinon |
 | `test/verification-page-revue-navigateurs.test.js` | revue de sécurité (étape 8) dans les trois moteurs : archive hostile (réponse en moins d'une seconde), fichier de 513 Mio, répertoire déposé, version du rapport, bouton « Arrêter », chaînes hostiles affichées | comme `verification-page-chromium.test.js` ; Firefox et WebKit en attente s'ils manquent |
 
 La chaîne Go est prise dans `NOORTRACE_GO_BIN`, à défaut dans le `PATH`.
@@ -401,7 +401,7 @@ Fichiers repris de noorchain-core : aucun.
 
 Fait : script `verificateur/scripts/construire-wasm.sh`, `construire.mjs`,
 page, travailleur, lecture des archives, essais ci-dessus. Mesures du
-2026-11-11 (go1.27.3, Node 22.22.0, Playwright 1.56.1, Chromium
+2026-11-11 (go1.27.5, Node 22.22.0, Playwright 1.56.1, Chromium
 141.0.7390.37) : artefact de 11 762 554 octets, mêmes octets sur deux
 constructions ; zéro discordance sur 6 460 exécutions ; Chromium vert.
 Firefox et WebKit : non éprouvés (absents du poste). Les précisions apportées

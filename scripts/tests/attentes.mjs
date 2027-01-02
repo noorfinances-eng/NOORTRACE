@@ -35,7 +35,7 @@
 //   heure lancé sur demande, après Docker, images et réseau de développement ;
 // - Chromium, Firefox ou WebKit de Playwright (travaux `console-chromium` et
 //   `exploitation-chromium`) ;
-// - la chaîne Go 1.27.3 et le binaire du vérificateur Go (travail
+// - la chaîne Go 1.27.5 et le binaire du vérificateur Go (travail
 //   `verificateur`) ;
 // - les environnements Python des SDK, cadres et intégrations (travaux
 //   `sdk-python` et d'intégration) ; strace et les deux SDK JavaScript des
@@ -80,9 +80,9 @@ export const ADMISES = Object.freeze([
   /^(Chromium|Firefox|WebKit)( par Playwright)? indisponible$/,
   /^(Chromium|chromium|firefox|webkit) ne se lance pas$/,
   /^[Pp]laywright absent$/,
-  // Go 1.27.3 et vérificateur Go
-  /^(go1\.27\.3|chaîne de compilation Go 1\.27\.3) (absent|introuvable)$/,
-  /^NOORTRACE_GO_BIN désigne un répertoire avec go1\.27\.3 et verificateur\/scripts\/construire\.sh réussit$/,
+  // Go 1.27.5 et vérificateur Go
+  /^(go1\.27\.5|chaîne de compilation Go 1\.27\.5) (absent|introuvable)$/,
+  /^NOORTRACE_GO_BIN désigne un répertoire avec go1\.27\.5 et verificateur\/scripts\/construire\.sh réussit$/,
   /^(binaire (du vérificateur )?Go de CT-6|vérificateur Go de CT-6)( absent)?$/,
   /^(NOORTRACE_VERIFIER_BIN|binaire noortrace-verifier) absent$/,
   // Environnements Python des SDK, cadres et intégrations

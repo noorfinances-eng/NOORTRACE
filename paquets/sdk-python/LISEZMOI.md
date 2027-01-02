@@ -215,7 +215,7 @@ essaie les adaptateurs JavaScript. Directement :
 ```sh
 cd paquets/sdk-python
 NOORTRACE_ESSAI_EXIGER=1 .environnements/essais-py310/bin/python -m pytest tests/test_sdk.py
-NOORTRACE_ESSAI_EXIGER=1 NOORTRACE_GO_BIN=<répertoire de go1.27.3> .environnements/crewai/bin/python -m pytest -s tests/test_adaptateur_crewai.py
+NOORTRACE_ESSAI_EXIGER=1 NOORTRACE_GO_BIN=<répertoire de go1.27.5> .environnements/crewai/bin/python -m pytest -s tests/test_adaptateur_crewai.py
 ```
 
 ## Lectures

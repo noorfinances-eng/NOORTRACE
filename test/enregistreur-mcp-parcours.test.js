@@ -10,7 +10,7 @@
 // approbation, refus, délai, erreur JSON-RPC, serveur hérité). La période est
 // close, puis le journal est vérifié par le noyau, et le dossier de chaque
 // appel par le noyau ET par le binaire Go `noortrace-verifier` (construit par
-// verificateur/scripts/construire.sh avec go1.27.3, répertoire de `go` dans
+// verificateur/scripts/construire.sh avec go1.27.5, répertoire de `go` dans
 // NOORTRACE_GO_BIN ; sans lui, ce dernier test est en attente).
 
 import { expect } from "chai";
@@ -53,13 +53,13 @@ class HorlogeDecalee {
   }
 }
 
-/** Construit noortrace-verifier avec go1.27.3, ou rend null. */
+/** Construit noortrace-verifier avec go1.27.5, ou rend null. */
 export function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOFLAGS: "-mod=vendor", GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -285,9 +285,9 @@ describe("enregistreur, frontal MCP : parcours de bout en bout (hôtes, connecte
     }
   });
 
-  it("le dossier de chaque appel est accepté par le binaire Go noortrace-verifier (go1.27.3)", function () {
+  it("le dossier de chaque appel est accepté par le binaire Go noortrace-verifier (go1.27.5)", function () {
     const bin = construireVerificateur(dir);
-    if (!bin) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
+    if (!bin) { this.test.title += " — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
     const dossiers = fs.readdirSync(path.join(dir, "dossiers")).sort();
     expect(dossiers.length).to.equal(appelsAttendus.length);
     for (const d of dossiers) {

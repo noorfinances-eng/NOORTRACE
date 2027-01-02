@@ -111,22 +111,22 @@ verificateur/
 
 ## Construction
 
-### Go go1.27.3
+### Go go1.27.5
 
-CT-6 EX-14.3 exige go1.27.3 exactement. L'archive officielle se prend sur
+CT-6 EX-14.3 exige go1.27.5 exactement. L'archive officielle se prend sur
 <https://go.dev/dl/> et se vérifie par le SHA-256 que publie
 `https://go.dev/dl/?mode=json&include=all` ; pour `linux/amd64` :
 
 ```bash
-curl -sSLO https://go.dev/dl/go1.27.3.linux-amd64.tar.gz
-echo "65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40  go1.27.3.linux-amd64.tar.gz" | sha256sum -c
-tar -C "$HOME/outils" -xzf go1.27.3.linux-amd64.tar.gz   # répertoire hors du dépôt
+curl -sSLO https://go.dev/dl/go1.27.5.linux-amd64.tar.gz
+echo "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91  go1.27.5.linux-amd64.tar.gz" | sha256sum -c
+tar -C "$HOME/outils" -xzf go1.27.5.linux-amd64.tar.gz   # répertoire hors du dépôt
 export PATH="$HOME/outils/go/bin:$PATH"
-go version   # go version go1.27.3 linux/amd64
+go version   # go version go1.27.5 linux/amd64
 ```
 
-`go.mod` porte `go 1.27` et `toolchain go1.27.3` (CT-6 EX-14.3, révision
-0.4) ; `scripts/construire.sh` refuse toute autre version que go1.27.3.
+`go.mod` porte `go 1.27` et `toolchain go1.27.5` (CT-6 EX-14.3, révision
+0.4) ; `scripts/construire.sh` refuse toute autre version que go1.27.5.
 
 ### Dépendances
 
@@ -286,7 +286,7 @@ modifié.
 | Point | Règle |
 |---|---|
 | Keccak-256 hors de `golang.org/x/crypto/sha3` | CT-6 EX-14.1 (révision 0.4, correction) |
-| `go.mod` : `go 1.27`, `toolchain go1.27.3` | CT-6 EX-14.3 (révision 0.4, correction) |
+| `go.mod` : `go 1.27`, `toolchain go1.27.5` | CT-6 EX-14.3 (révision 0.4, correction) |
 | Panique : code 2, `erreur_interne`, jamais un statut | CT-6 EX-15.2 (révision 0.4) |
 | Contrôle non construit : code 2, jamais une raison hors liste | CT-6 EX-4.2 (révision 0.4) |
 | K-7, K-8 ou K-9 en échec, partie requise absente : contrôle `echoue` | CT-6 EX-4.3, EX-9.18, EX-10.12, EX-11.20 (révision 0.4) |

@@ -2,7 +2,7 @@
 // page et de celui du binaire (EX-18.10), sous Node.
 //
 // travailleur.js, tel que construire.mjs le produit (prélude, wasm_exec.js de
-// go1.27.3 sans changement, pilote), est exécuté dans un contexte `vm` qui
+// go1.27.5 sans changement, pilote), est exécuté dans un contexte `vm` qui
 // n'offre que ce qu'offre un travailleur dédié du navigateur ; le pilote y
 // reçoit l'artefact puis les fichiers de chaque vérification, comme de la
 // page. Chaque dossier de spec/vecteurs/ct-1/dossiers et de
@@ -13,7 +13,7 @@
 // natif linux/amd64 de la même construction exécuté avec les arguments
 // d'EX-18.8 dans un répertoire /entrees (racine montée par unshare --root).
 //
-// Sans go1.27.3 (NOORTRACE_GO_BIN, à défaut le PATH), ou sans unshare --root,
+// Sans go1.27.5 (NOORTRACE_GO_BIN, à défaut le PATH), ou sans unshare --root,
 // l'essai est mis en attente.
 
 import { expect } from "chai";
@@ -49,7 +49,7 @@ describe("page de vérification : même rapport que le binaire (CT-6 EX-18.10)",
   before(function () {
     const env = environnementGo();
     if (env === null) {
-      attente = "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)";
+      attente = "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)";
       return;
     }
     dir = repertoireTemporaire("noortrace-page-identite");

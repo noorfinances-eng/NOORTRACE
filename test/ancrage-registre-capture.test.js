@@ -28,7 +28,7 @@ const enAttente = (ctx, condition) => {
   ctx.skip();
 };
 
-/** Construit le binaire Go de CT-6 (go1.27.3) ; null si la chaîne de compilation manque. */
+/** Construit le binaire Go de CT-6 (go1.27.5) ; null si la chaîne de compilation manque. */
 function construireVerificateur(dir) {
   // Un binaire déjà construit (NOORTRACE_VERIFIER_BIN) évite une reconstruction par exécution.
   const prebuilt = process.env.NOORTRACE_VERIFIER_BIN ?? null;
@@ -37,7 +37,7 @@ function construireVerificateur(dir) {
   const env = { ...process.env, GOTOOLCHAIN: "local", GOFLAGS: "-mod=vendor" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   try {
     execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
@@ -357,7 +357,7 @@ describe("ancrage, registre : recalculs, capture et export du registre (CT-6 §1
     const binaire = construireVerificateur(travail);
     if (!binaire) {
       fs.rmSync(travail, { recursive: true, force: true });
-      enAttente(this, "chaîne de compilation Go 1.27.3 introuvable (NOORTRACE_GO_BIN) pour construire noortrace-verifier");
+      enAttente(this, "chaîne de compilation Go 1.27.5 introuvable (NOORTRACE_GO_BIN) pour construire noortrace-verifier");
       return;
     }
     const source = path.join(RACINE, "spec/vecteurs/ct-6/dossiers/valide-point-de-controle-complet");

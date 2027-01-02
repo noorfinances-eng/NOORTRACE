@@ -19,7 +19,7 @@
 //      vérifié par la bibliothèque noyau ; le dossier de chaque appel (dont
 //      ceux des appels approuvés, avec leur partie approbations, contrôle 7
 //      réussi) est vérifié par le noyau ET par le binaire Go
-//      `noortrace-verifier` (go1.27.3, en attente sans lui) ;
+//      `noortrace-verifier` (go1.27.5, en attente sans lui) ;
 //   5. le démon réel `bin/noortrace --config`, joint au vrai service : un
 //      paiement retenu, le démon tué (SIGKILL) pendant la rétention,
 //      redémarré ; `ouvrir` renvoyé ; la ré-émission est retenue, approuvée par
@@ -45,13 +45,13 @@ const UTILISATEUR = os.userInfo().username;
 const PAIEMENT = (amount) => ({ claim_id: "2026-81044", amount, currency: "CHF", beneficiary_iban: "CH9300762011623852957" });
 const INTENTION = "Regler le sinistre 2026-81044 sur l'IBAN [REDIGE:iban] du beneficiaire";
 
-/** Construit noortrace-verifier avec go1.27.3 (GOFLAGS limité à cette commande), ou rend null. */
+/** Construit noortrace-verifier avec go1.27.5 (GOFLAGS limité à cette commande), ou rend null. */
 function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOFLAGS: "-mod=vendor", GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -290,8 +290,8 @@ describe("enregistreur, moteur de politique : parcours de bout en bout (agent r�
       expect(JSON.stringify(a)).to.contain(relaye.approval.ticket);
     });
 
-    it("le dossier de chaque appel, pour le binaire Go noortrace-verifier (go1.27.3) : aucune vérification en échec, verdict incomplet, code 3 (pièces d'essai) ; contrôle 7 réussi pour les appels approuvés", function () {
-      if (!bin) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
+    it("le dossier de chaque appel, pour le binaire Go noortrace-verifier (go1.27.5) : aucune vérification en échec, verdict incomplet, code 3 (pièces d'essai) ; contrôle 7 réussi pour les appels approuvés", function () {
+      if (!bin) { this.test.title += " — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
       ev.appels.forEach((e, k) => {
         const statuts = verifierParGo(bin, ev.dossiers[k]);
         for (const id of [1, 2, 3, 6]) expect(statuts[id][0], `seq ${e.seq} contrôle ${id}`).to.equal("reussi");

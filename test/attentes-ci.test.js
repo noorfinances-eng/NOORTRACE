@@ -41,11 +41,11 @@ function lancer(texte, options = ["--reussis-min", "1"]) {
 }
 
 describe("scripts/tests/attentes.mjs : garde des essais en attente du travail tests (CT-9 EX-5.4)", function () {
-  it("attentes nommées et admises (Docker, Chromium, go1.27.3, réseau de développement, compte 0) : code 0 ; la liste admise est nommée dans l'outil", function () {
+  it("attentes nommées et admises (Docker, Chromium, go1.27.5, réseau de développement, compte 0) : code 0 ; la liste admise est nommée dans l'outil", function () {
     const attentes = [
       "TA-29 (MN-29) : … — en attente : Docker absent ou démon dockerd injoignable",
       "TA-35 (MN-35) : … — en attente : Chromium par Playwright indisponible (navigateur absent) (CT-3 EX-13.36)",
-      "binaire : … — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)",
+      "binaire : … — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)",
       "TM-31 : … — en attente : réseau de développement arrêté (bash chain/scripts/dev-net.sh start)",
       "parcours : … — en attente : compte 0 requis pour chown",
     ];
@@ -68,7 +68,7 @@ describe("scripts/tests/attentes.mjs : garde des essais en attente du travail te
     expect(conditionPrincipale("Docker absent ou démon dockerd injoignable")).to.equal("Docker absent ou démon dockerd injoignable");
     expect(conditionPrincipale("démon Docker injoignable (docker info)")).to.equal("démon Docker injoignable");
     expect(conditionPrincipale("Chromium indisponible : import(\"playwright\") a échoué (ERR)")).to.equal("Chromium indisponible");
-    expect(conditionPrincipale("go1.27.3 absent (NOORTRACE_GO_BIN ou PATH) : aucune page à servir")).to.equal("go1.27.3 absent");
+    expect(conditionPrincipale("go1.27.5 absent (NOORTRACE_GO_BIN ou PATH) : aucune page à servir")).to.equal("go1.27.5 absent");
     expect(conditionPrincipale("Docker absent ou démon dockerd injoignable ; image noortrace/x:1 absente")).to.equal("Docker absent ou démon dockerd injoignable");
     expect(conditionPrincipale("compte 0 requis pour chown]")).to.equal("compte 0 requis pour chown");
     expect(conditionPrincipale("le validateur http://127.0.0.1:8545 ne répond pas eth_chainId 0x84c (bash chain/scripts/dev-net.sh start)")).to.equal("le validateur http://127.0.0.1:8545 ne répond pas eth_chainId 0x84c");
@@ -82,7 +82,7 @@ describe("scripts/tests/attentes.mjs : garde des essais en attente du travail te
     for (const c of [
       "essai écrit plus tard (Docker absent)",
       "hors de cet essai ; Docker absent ou démon dockerd injoignable",
-      "partie non jouée : go1.27.3 absent",
+      "partie non jouée : go1.27.5 absent",
       "rattaché ailleurs, Docker absent",
       "voir le travail images : Docker",
       "le parcours npm run e2e:registre a échoué (code 1)",
@@ -114,10 +114,10 @@ describe("scripts/tests/attentes.mjs : garde des essais en attente du travail te
       "Chromium par Playwright indisponible (navigateur absent) (CT-3 EX-13.36)",
       "firefox ne se lance pas : browserType.launch: Executable doesn't exist",
       "Playwright absent (require(\"playwright\") : MODULE_NOT_FOUND)",
-      "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)",
-      "go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH), dossier non soumis au binaire Go",
-      "chaîne de compilation Go 1.27.3 introuvable (NOORTRACE_GO_BIN) pour construire noortrace-verifier",
-      "NOORTRACE_GO_BIN désigne un répertoire avec go1.27.3 et verificateur/scripts/construire.sh réussit",
+      "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)",
+      "go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH), dossier non soumis au binaire Go",
+      "chaîne de compilation Go 1.27.5 introuvable (NOORTRACE_GO_BIN) pour construire noortrace-verifier",
+      "NOORTRACE_GO_BIN désigne un répertoire avec go1.27.5 et verificateur/scripts/construire.sh réussit",
       "binaire du vérificateur Go de CT-6 absent (NOORTRACE_VERIFIER_BIN) : vérificateur JavaScript jugé seul",
       "binaire Go de CT-6 absent (NOORTRACE_VERIFIER_BIN)",
       "vérificateur Go de CT-6 (NOORTRACE_VERIFIER_BIN, NOORTRACE_GO_BIN ou verificateur/dist/noortrace-verifier-linux-amd64) : vérification JavaScript faite, vérification Go non faite",

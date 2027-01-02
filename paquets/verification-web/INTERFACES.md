@@ -33,7 +33,7 @@ go build -trimpath -buildvcs=false -ldflags='-buildid= -X main.version=<version>
   -o <répertoire>/noortrace-verifier.wasm ./cmd/noortrace-verifier
 ```
 
-(`GOAMD64` est omis), refuse toute autre chaîne que go1.27.3 (`go env
+(`GOAMD64` est omis), refuse toute autre chaîne que go1.27.5 (`go env
 GOVERSION`), recopie sans changement `$(go env GOROOT)/lib/wasm/wasm_exec.js`
 dans `<répertoire>/wasm_exec.js`, et imprime le SHA-256 des deux fichiers.
 `<version>` est celle des binaires (défaut `0.1.0`, comme
@@ -247,7 +247,7 @@ Playwright, sur une origine HTTPS fictive, avec ces en-têtes.
 ## 5. Essais
 
 Fichiers `test/verification-page-*.test.js`, outils sous
-`test/fixtures/verification-page/`. Sans go1.27.3, la construction est mise
+`test/fixtures/verification-page/`. Sans go1.27.5, la construction est mise
 en attente avec un message (comme les essais Go existants) ; sans
 Playwright ou sans navigateur, les essais de navigateur aussi, et ils
 échouent sous `NOORTRACE_EXIGER_CHROMIUM=1`.
@@ -275,7 +275,7 @@ Playwright ou sans navigateur, les essais de navigateur aussi, et ils
   remplacement, rapports écrits par l'essai) : verdict selon le code, liste
   selon le rapport, contrôle non exécuté jamais montré réussi (deux mutants
   tués), rapports intacts dans leurs blocs repliés, avertissements visibles,
-  thème sans stockage ; de bout en bout avec go1.27.3 sur cinq dossiers des
+  thème sans stockage ; de bout en bout avec go1.27.5 sur cinq dossiers des
   vecteurs.
 - Langage (complément du 2026-11-18), même fichier : sous Node, les tables de
   phrases (par code de retour, par avertissement, « ce que ce résultat ne dit
@@ -327,7 +327,7 @@ silence dans les sections précédentes :
    `wasm_exec.js`) ; leur échéance après la sortie lèverait « Go program has
    already exited » pendant l'exécution suivante (constaté par l'essai
    d'identité).
-6. **`syscall/js`** (section 1) : sous go1.27.3, les paquets de la
+6. **`syscall/js`** (section 1) : sous go1.27.5, les paquets de la
    bibliothèque standard qui l'importent, parmi les dépendances de
    `cmd/noortrace-verifier`, sont `syscall` et `time` (`zoneinfo_js.go`, qui
    lit le fuseau du navigateur), et non `os` et `syscall` ; aucun paquet du

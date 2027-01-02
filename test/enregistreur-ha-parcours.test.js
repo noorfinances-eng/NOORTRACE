@@ -19,7 +19,7 @@
 // `N.verifierJournal` ; les dossiers d'un événement écrit par A et d'un
 // événement écrit par B sont valides pour le noyau ET pour le binaire Go
 // `noortrace-verifier` (construit par verificateur/scripts/construire.sh avec
-// go1.27.3, répertoire de `go` dans NOORTRACE_GO_BIN ; sans lui, ces deux
+// go1.27.5, répertoire de `go` dans NOORTRACE_GO_BIN ; sans lui, ces deux
 // vérifications sont en attente). Enfin (PostgreSQL), deux démons se
 // disputent le journal : A figé (SIGSTOP) au-delà du TTL, B prend le bail ;
 // A, repris (SIGCONT), constate la perte et redevient passif.
@@ -45,13 +45,13 @@ import { configurationHa, ClientMcpHttp, demarrerDemon, sante } from "./fixtures
 
 const BIN_CTL = path.join(RACINE, "paquets", "enregistreur", "bin", "noortrace-ctl");
 
-/** Construit noortrace-verifier avec go1.27.3 (GOFLAGS limité à cette commande), ou rend null. */
+/** Construit noortrace-verifier avec go1.27.5 (GOFLAGS limité à cette commande), ou rend null. */
 function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env: { ...env, GOFLAGS: "-mod=vendor" }, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -318,7 +318,7 @@ describe("haute disponibilité et WORM : parcours de bout en bout (deux démons 
         expect(r.valide, JSON.stringify(r.diagnostics)).to.equal(true);
       });
 
-      it("dossiers d'un événement écrit par A et d'un événement écrit par B : valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", async function () {
+      it("dossiers d'un événement écrit par A et d'un événement écrit par B : valides pour le noyau, et pour le binaire Go (go1.27.5) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", async function () {
         const parA = ev.evts.find((e) => e.execution.tool === "demo__ecrire" && e.seq < ev.evts.find((x) => x.execution.tool === "demo__ecrire_lent").seq);
         const parB = ev.evts.filter((e) => e.execution.tool === "demo__ecrire").at(-1);
         expect(parB.seq).to.be.greaterThan(ev.evts.find((x) => x.execution.tool === "demo__ecrire_lent").seq);
@@ -331,7 +331,7 @@ describe("haute disponibilité et WORM : parcours de bout en bout (deux démons 
           dossiers.push(d);
         }
         if (!bin) {
-          this.test.title += " — binaire Go en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN)";
+          this.test.title += " — binaire Go en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN)";
           this.skip();
         }
         for (const d of dossiers) verifierParGo(bin, d);

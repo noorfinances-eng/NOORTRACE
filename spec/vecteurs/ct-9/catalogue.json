@@ -5117,7 +5117,7 @@
         "CT-6 EX-A.26"
       ],
       "preconditions": [
-        "Module Go `verificateur/` (binaire `noortrace-verifier`), écrit depuis le seul texte de CT-6, étape 2 du plan (CT-6 §14 : « le binaire est construit en phase 2 ») ; Go 1.27.3, dépendances vendorisées."
+        "Module Go `verificateur/` (binaire `noortrace-verifier`), écrit depuis le seul texte de CT-6, étape 2 du plan (CT-6 §14 : « le binaire est construit en phase 2 ») ; Go 1.27.5, dépendances vendorisées."
       ],
       "steps": [
         "`go test ./...` dans `verificateur/` : chaque dossier de `spec/vecteurs/ct-1/dossiers` et de `spec/vecteurs/ct-6/dossiers` rejoué ; code, `failed_checks`, statuts, raisons, avertissements, énoncé et borne comparés à son `attendu.json` ; chaque jeton de `spec/vecteurs/ct-6/rfc3161/attendu.json` rejoué, ceux d'EX-A.22 et d'EX-A.25 compris ; chaque preuve de `spec/vecteurs/ct-6/ots/attendu.json` rejouée, celle d'EX-A.26 comprise.",
@@ -5137,7 +5137,7 @@
           {
             "file": "test/publication-etape7.test.js",
             "describe": "Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8 EX-3.13, EX-3.14)",
-            "it": "TV-55, complément (étape 7) : SHA256SUMS exact (une ligne « <sha256>  <nom> » par fichier, triée, recalculée ; sha256sum --strict -c rend 0) ; binaires ELF amd64 et arm64 ; go version -m de go1.27.3 avec CGO_ENABLED=0 et -trimpath ; LICENSE, NOTICE et LICENCES-TIERCES du dépôt"
+            "it": "TV-55, complément (étape 7) : SHA256SUMS exact (une ligne « <sha256>  <nom> » par fichier, triée, recalculée ; sha256sum --strict -c rend 0) ; binaires ELF amd64 et arm64 ; go version -m de go1.27.5 avec CGO_ENABLED=0 et -trimpath ; LICENSE, NOTICE et LICENCES-TIERCES du dépôt"
           },
           {
             "file": "test/publication-etape7.test.js",
@@ -5157,7 +5157,7 @@
           {
             "file": "test/publication-etape7.test.js",
             "describe": "Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8 EX-3.13, EX-3.14)",
-            "it": "TV-55, complément (étape 7) : preparer-version.mjs refuse une option manquante, invalide ou une sortie existante (code 2), une autre chaîne que go1.27.3 et --exiger-arbre-propre sur un autre commit que HEAD (code 1), sans rien laisser sous --sortie"
+            "it": "TV-55, complément (étape 7) : preparer-version.mjs refuse une option manquante, invalide ou une sortie existante (code 2), une autre chaîne que go1.27.5 et --exiger-arbre-propre sur un autre commit que HEAD (code 1), sans rien laisser sous --sortie"
           },
           {
             "file": "test/publication-etape7.test.js",
@@ -7217,7 +7217,7 @@
         "Couper l'enregistreur après l'ouverture d'une session (appel_outil d'écriture, puis ouvrir) ; dépasser delai_s sur le démon muet.",
         "Comparer les sorties normalisées et les événements des trois exécutions ; vérifier le journal et le dossier d'un événement de chacune."
       ],
-      "oracle": "Événements conformes (journal accepté par le noyau, dossier valide pour le noyau et pour le binaire Go si go1.27.3 est présent) et de mêmes pièces dans les deux langages ; chaque issue de politique rend le résultat de la table de CT-2 EX-6.7 sans exception (EX-6.4) ; une panne de l'enregistreur rend l'exception d'EX-6.12 (`NoortraceIndisponible` / `ErreurNoortraceIndisponible`, `envoyee` faux démon arrêté, vrai au-delà de delai_s) et l'outil d'écriture n'est jamais exécuté (EX-6.15) ; sorties normalisées identiques dans les deux langages.",
+      "oracle": "Événements conformes (journal accepté par le noyau, dossier valide pour le noyau et pour le binaire Go si go1.27.5 est présent) et de mêmes pièces dans les deux langages ; chaque issue de politique rend le résultat de la table de CT-2 EX-6.7 sans exception (EX-6.4) ; une panne de l'enregistreur rend l'exception d'EX-6.12 (`NoortraceIndisponible` / `ErreurNoortraceIndisponible`, `envoyee` faux démon arrêté, vrai au-delà de delai_s) et l'outil d'écriture n'est jamais exécuté (EX-6.15) ; sorties normalisées identiques dans les deux langages.",
       "status": {
         "state": "executable",
         "tests": [
@@ -7577,7 +7577,7 @@
       ],
       "preconditions": [
         "Enregistreur de l'étape 4 : démons réels `bin/noortrace --config` sur un même journal, en mode `passerelle` (référence) puis en mode `icap` ; mandataire d'interception Squid 6.13, paquet Debian `squid-openssl` 6.13-2+deb13u3 (OpenSSL, ssl-bump ; CT-2 §19.6 : seul équipement dont la configuration a été lue), image construite par `test/fixtures/enregistreur-modele/squid/Dockerfile` (base `debian:trixie-slim` épinglée par condensé, paquets lus dans l'instantané daté de l'archive Debian), réseau de l'hôte ; services ICAP REQMOD et RESPMOD (`reqmod_precache`, `respmod_precache`, `bypass=off`), `icap_send_client_ip on` (`client_address_header: \"X-Client-IP\"`), adaptation limitée à la destination du fournisseur hors tunnel CONNECT, ssl-bump (peek puis bump) avec une autorité d'interception de test créée par le harnais (rôle de CT-7 CLE-27 : clé hors de NOORTRACE, tenue par le client en production ; CLE-27 nomme la clé, il ne dit pas comment en fabriquer une pour l'épreuve).",
-        "Montage : simulateur de fournisseur servi en HTTPS sous `api.fournisseur.example` (autorité de test), joint par Squid (résolution par `--add-host`) et, en mode passerelle, par une route de l'enregistreur pour ce même nom (le démon le résout vers 127.0.0.1 par un module de test chargé à son lancement, `--import`) ; lien ICAP en clair (`icap://127.0.0.1`) restreint par `allowed_sources` (CT-2 EX-5.3), relevé par un relais qui garde les octets de chaque sens (`ISTag`, statuts, requête encapsulée par RESPMOD) ; démons à l'écoute sur le port 0, adresses réelles lues dans leur journal d'exploitation. Docker et `openssl` requis, sinon les cas sont en attente et leur titre nomme la condition ; binaire Go `noortrace-verifier` construit avec go1.27.3 (NOORTRACE_GO_BIN)."
+        "Montage : simulateur de fournisseur servi en HTTPS sous `api.fournisseur.example` (autorité de test), joint par Squid (résolution par `--add-host`) et, en mode passerelle, par une route de l'enregistreur pour ce même nom (le démon le résout vers 127.0.0.1 par un module de test chargé à son lancement, `--import`) ; lien ICAP en clair (`icap://127.0.0.1`) restreint par `allowed_sources` (CT-2 EX-5.3), relevé par un relais qui garde les octets de chaque sens (`ISTag`, statuts, requête encapsulée par RESPMOD) ; démons à l'écoute sur le port 0, adresses réelles lues dans leur journal d'exploitation. Docker et `openssl` requis, sinon les cas sont en attente et leur titre nomme la condition ; binaire Go `noortrace-verifier` construit avec go1.27.5 (NOORTRACE_GO_BIN)."
       ],
       "steps": [
         "Jouer le même échange de modèle hors flux (échange n° 1 de CT-2 §19.2) deux fois, par le même client de test, qui envoie `Accept-Encoding: identity` dans les deux modes (en ICAP, l'enregistreur ne pose pas cet en-tête : la requête qu'il rend est l'originale augmentée de `X-Noortrace-Exchange`, CT-2 EX-5.4 ; en passerelle, il le pose lui-même, CT-2 EX-5.9) : par la passerelle (référence), la requête portant `X-Noortrace-Run-Id`, et par le mandataire ICAP, l'hôte non reconfiguré n'envoyant aucun en-tête `X-Noortrace-*` (CT-2 EX-5.8) ; comparer les deux événements. Le flux SSE (échange n° 2 de CT-2 §19.2 : relais sans tampon en passerelle, RESPMOD par morceaux) est hors de TI-19.",
@@ -7605,7 +7605,7 @@
           {
             "file": "test/enregistreur-modele-squid.test.js",
             "describe": "TI-19 — mode ICAP : raccord à un mandataire Squid réel (ssl-bump, REQMOD et RESPMOD) ; échange comparé à la passerelle ; sources ICAP admises et refusées ; adresse d'hôte inconnue ; dossiers vérifiés par les deux vérificateurs",
-            "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers de l'échange en passerelle et de l'échange par ICAP valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)"
+            "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers de l'échange en passerelle et de l'échange par ICAP valides pour le noyau, et pour le binaire Go (go1.27.5) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)"
           },
           {
             "file": "test/enregistreur-modele-squid.test.js",
@@ -8486,7 +8486,7 @@
         "CT-2 EX-12.28"
       ],
       "preconditions": [
-        "Deux démons réels `bin/noortrace --config` (étape 4) sur le même journal ; magasin de bail `file` puis `etcd` 3.5 de test (image épinglée par condensé, en conteneur Docker) ; serveur d'outils de test qui journalise ses exécutions ; binaire Go `noortrace-verifier` (go1.27.3) pour la vérification des dossiers."
+        "Deux démons réels `bin/noortrace --config` (étape 4) sur le même journal ; magasin de bail `file` puis `etcd` 3.5 de test (image épinglée par condensé, en conteneur Docker) ; serveur d'outils de test qui journalise ses exécutions ; binaire Go `noortrace-verifier` (go1.27.5) pour la vérification des dossiers."
       ],
       "steps": [
         "Couper l'instance titulaire de son bail pendant une écriture en vol (`file` : auxiliaire flock(1) tué ; `etcd` : instance figée au-delà de lease.ttl_ms) ; mesurer la bascule ; tenter une écriture par l'ancienne instance ; relire les segments et le journal d'intention ; clore la période et vérifier les dossiers d'un événement de chaque instance."
@@ -8528,7 +8528,7 @@
           {
             "file": "test/enregistreur-ha-bascule.test.js",
             "describe": "TE-11 — haute disponibilité à écrivain unique : bascule du bail (magasin file puis etcd), pertes admises, jeton de clôture ; dossiers vérifiés par les deux vérificateurs",
-            "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers d'un événement écrit par A et d'un événement écrit par B valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)"
+            "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers d'un événement écrit par A et d'un événement écrit par B valides pour le noyau, et pour le binaire Go (go1.27.5) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)"
           }
         ],
         "command": "npx hardhat --config hardhat.config.mjs test test/enregistreur-ha-bascule.test.js"
@@ -8613,7 +8613,7 @@
         "CT-1 §10.9"
       ],
       "preconditions": [
-        "Démon `noortrace` réel (processus enfant) de l'enregistreur (étape 4) avec le composant d'ancrage de l'étape 5 branché (`anchoring.ancrage`, document `ancrage-v0` validé, secrets résolus, clé de chaîne de classe D) ; vérificateur JavaScript de référence (`scripts/verify/dossier.mjs`, boîte noire) et binaire Go de CT-6 (go1.27.3), même fichier d'ancres.",
+        "Démon `noortrace` réel (processus enfant) de l'enregistreur (étape 4) avec le composant d'ancrage de l'étape 5 branché (`anchoring.ancrage`, document `ancrage-v0` validé, secrets résolus, clé de chaîne de classe D) ; vérificateur JavaScript de référence (`scripts/verify/dossier.mjs`, boîte noire) et binaire Go de CT-6 (go1.27.5), même fichier d'ancres.",
         "Variante hors réseau public : serveurs RFC 3161 internes de référence du paquet d'ancrage (points en HTTP local, principal en TLS mutuel avec un `qualified` d'exemple), calendriers OpenTimestamps factices en TLS (chaîne regtest), nœud noorcore factice en JSON-RPC, horloge hybride à cadence réduite admise par le schéma (`checkpoint_interval_s` 10).",
         "Variante sur le réseau de développement réel : quatre validateurs noorcore (`chain/scripts/dev-net.sh`), client inscrit par le parcours de référence (`npm run e2e:registre`) ; en attente quand le réseau n'est pas debout, et son cas des calendriers publics hors `NOORTRACE_RESEAU_PUBLIC=1`, condition nommée dans le titre (EX-3.11) ; `unshare -n` pour la vérification sans réseau."
       ],
@@ -8949,7 +8949,7 @@
           {
             "file": "test/enregistreur-mcp-parcours.test.js",
             "describe": "enregistreur, frontal MCP : parcours de bout en bout (hôtes, connecteur, serveurs stdio, journal vérifié)",
-            "it": "le dossier de chaque appel est accepté par le binaire Go noortrace-verifier (go1.27.3)"
+            "it": "le dossier de chaque appel est accepté par le binaire Go noortrace-verifier (go1.27.5)"
           },
           {
             "file": "test/enregistreur-modele-exigences.test.js",
@@ -19256,7 +19256,7 @@
         "Machine vierge au système de référence (11.1), avec un accès privilégié (sudo) exigé par `unshare -n` (CT-8 EX-A.29) ; archive du dépôt au commit éprouvé (SHA-256 consigné) ou URL du dépôt public ; aucune autre documentation, personne à interroger ; participant à l'aveugle ; en phase 2, les images publiées et la démonstration de référence. La distribution est celle d'EX-11.1 (`ubuntu-24.04` de la CI) ; le noyau effectif est relevé et consigné, et un écart de noyau avec la CI est nommé dans la consignation sans faire échouer le rejeu (EX-12.10)."
       ],
       "steps": [
-        "Partie dépôt (possible dès maintenant) : installer, avec réseau, Node.js 22, Go à la version de `ci.yml` au commit éprouvé (EX-11.1) et Python 3.13 d'après `README.md` ; `npm ci` ; `npm test` ; régénérer `spec/vecteurs/ct-1` à `ct-9` et constater un diff nul ; `go run . ..` dans chaque `verificateur-independant/` ; `node scripts/verify/dossier.mjs` sur `spec/vecteurs/ct-6/dossiers/valide-seq-7-complet` avec les ancres de test ; `node scripts/verify/dossier.mjs spec/vecteurs/ct-1/dossiers/valide-seq-7 --exiger 4,5,8` (code 3 attendu, EX-12.10) ; construire et vérifier un paquet réviseur par sa copie jointe sous `unshare -n` (le réseau n'est coupé que pour cette commande de vérification ; le clone ou l'extraction, l'installation des outils et `npm ci` se font avec réseau). Les commandes de ce pas sont celles d'EX-12.9 et d'EX-12.10, dans cet ordre. La construction du binaire de CT-6 §14 par la recette de CT-6 EX-14.6 (go1.27.3, `GOTOOLCHAIN=local`) s'ajoute à ce pas quand ce binaire entre dans `ci.yml` (étape 2, TV-55) ; d'ici là, Go est celui de `ci.yml` (go1.24.7, EX-11.1), et la couverture de CT-6 EX-14.6 par TR-12 n'est pas éprouvée.",
+        "Partie dépôt (possible dès maintenant) : installer, avec réseau, Node.js 22, Go à la version de `ci.yml` au commit éprouvé (EX-11.1) et Python 3.13 d'après `README.md` ; `npm ci` ; `npm test` ; régénérer `spec/vecteurs/ct-1` à `ct-9` et constater un diff nul ; `go run . ..` dans chaque `verificateur-independant/` ; `node scripts/verify/dossier.mjs` sur `spec/vecteurs/ct-6/dossiers/valide-seq-7-complet` avec les ancres de test ; `node scripts/verify/dossier.mjs spec/vecteurs/ct-1/dossiers/valide-seq-7 --exiger 4,5,8` (code 3 attendu, EX-12.10) ; construire et vérifier un paquet réviseur par sa copie jointe sous `unshare -n` (le réseau n'est coupé que pour cette commande de vérification ; le clone ou l'extraction, l'installation des outils et `npm ci` se font avec réseau). Les commandes de ce pas sont celles d'EX-12.9 et d'EX-12.10, dans cet ordre. La construction du binaire de CT-6 §14 par la recette de CT-6 EX-14.6 (go1.27.5, `GOTOOLCHAIN=local`) s'ajoute à ce pas quand ce binaire entre dans `ci.yml` (étape 2, TV-55) ; d'ici là, Go est celui de `ci.yml` (go1.24.7, EX-11.1), et la couverture de CT-6 EX-14.6 par TR-12 n'est pas éprouvée.",
         "Partie phase 2 : installation rapide (TM-21), export du dossier d'IR-8 et vérification par les deux vérificateurs ; démonstration en une commande (TM-43), l'accès à Internet coupé pendant cette seule mesure (CT-2 EX-19.1).",
         "Le participant consigne chaque commande, son code de retour et chaque information qu'il a dû chercher hors de la documentation ; le juge compare les codes à ceux de l'intégration continue au même commit ; les sorties sont relevées pour le diagnostic, sans tolérance jugée (EX-12.10 ne juge que les codes de retour, `information_requests` et la durée)."
       ],

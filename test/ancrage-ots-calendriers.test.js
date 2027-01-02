@@ -708,7 +708,7 @@ describe("ancrage, client OpenTimestamps : essais hors ligne du dépôt avec le 
 
   it("le fichier entetes-bitcoin.json écrit par DepotOts est lu par le binaire Go (--entetes-bitcoin) : même verdict et contrôle 5 réussi sur valide-point-de-controle-complet", function () {
     const bin = construireVerificateurGo(dir);
-    if (!bin) return enAttente(this, "NOORTRACE_GO_BIN désigne un répertoire avec go1.27.3 et verificateur/scripts/construire.sh réussit");
+    if (!bin) return enAttente(this, "NOORTRACE_GO_BIN désigne un répertoire avec go1.27.5 et verificateur/scripts/construire.sh réussit");
     const dossier = path.join(CT6_DOSSIERS, "valide-point-de-controle-complet");
     const attendu = lireJson(path.join(dossier, "attendu.json"));
     const depot = DepotOts.ouvrir({ racine: dir, orgId: ORG, journalId: JOURNAL });

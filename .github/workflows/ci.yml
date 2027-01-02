@@ -429,7 +429,7 @@ jobs:
         run: npm run conception:figeage
 
   # Binaire vérificateur noortrace-verifier (CT-6 §14, étape 2 de la
-  # construction) : Go 1.27.3 exactement (EX-14.3), dépendances vendorisées
+  # construction) : Go 1.27.5 exactement (EX-14.3), dépendances vendorisées
   # (EX-14.1), rejeu de chaque dossier de spec/vecteurs/ct-1 et ct-6 contre son
   # attendu.json par go test (zéro discordance), deux constructions par la
   # recette d'EX-14.6 dans des répertoires et des caches différents, mêmes
@@ -445,12 +445,12 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
           cache: false
       - name: binaire vérificateur Go, gofmt, vet et rejeu des dossiers CT-1 et CT-6 (zéro discordance)
         working-directory: verificateur
         run: |
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.5
           test -z "$(gofmt -l $(go list -f '{{.Dir}}' ./...))"
           go vet ./...
           go test -count=1 ./...
@@ -559,7 +559,7 @@ jobs:
   # package.json avec Chromium, Firefox et WebKit et leurs dépendances du
   # système (les trois moteurs de TE-23, CT-9 0.8) ; ce travail n'accède au
   # réseau que pour ces installations, jamais pendant les essais (tout se joue
-  # sur la boucle locale). go1.27.3 exactement (CT-6 EX-14.3, EX-18.3)
+  # sur la boucle locale). go1.27.5 exactement (CT-6 EX-14.3, EX-18.3)
   # construit l'artefact WebAssembly et le binaire noortrace-verifier ; l'arbre
   # /entrees d'EX-18.10 est monté par unshare --root dans un espace de noms
   # d'utilisateur, que l'AppArmor d'Ubuntu 24.04 restreint par défaut et que la
@@ -571,7 +571,7 @@ jobs:
   # variante sans registre y est jouée sans saut. Les mutants des tests
   # adversariaux de l'étape 6 sont rejoués à part, chacun devant être tué.
   exploitation-chromium:
-    name: console d'exploitation, page de vérification et parcours TE-13 de l'étape 6 dans Chromium, Firefox et WebKit par Playwright 1.56.1 (go1.27.3), sans saut hors du réseau de développement
+    name: console d'exploitation, page de vérification et parcours TE-13 de l'étape 6 dans Chromium, Firefox et WebKit par Playwright 1.56.1 (go1.27.5), sans saut hors du réseau de développement
     runs-on: ubuntu-24.04
     env:
       NOORTRACE_EXIGER_CHROMIUM: "1"
@@ -584,7 +584,7 @@ jobs:
           cache: npm
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
           cache: false
       - run: npm ci --ignore-scripts
       - name: espaces de noms d'utilisateur pour unshare --root (arbre /entrees de CT-6 EX-18.10), outils des recettes d'archives
@@ -606,9 +606,9 @@ jobs:
             if [ "$essai" = 3 ]; then echo "installation des navigateurs : échec après trois essais" >&2; exit 1; fi
             sleep 30
           done
-      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.3)
+      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.5)
         run: |
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.5
           GOFLAGS=-mod=vendor verificateur/scripts/construire.sh -o "$RUNNER_TEMP/noortrace-verifier"
           test -x "$RUNNER_TEMP/noortrace-verifier"
           sha256sum "$RUNNER_TEMP/noortrace-verifier"
@@ -638,7 +638,7 @@ jobs:
       # Présentation de la page (CT-6 §18, compléments du 2026-11-17) : verdict tiré
       # du seul code, contrôles tirés du rapport JSON, blocs repliés, thème sans
       # mémoire, dans les trois moteurs ; puis de bout en bout avec l'artefact
-      # construit par go1.27.3. Langage de la page (compléments du 2026-11-18),
+      # construit par go1.27.5. Langage de la page (compléments du 2026-11-18),
       # dans le même fichier d'essais : phrase courante par code de retour et par
       # avertissement égale aux tables d'EX-18.9, texte exact du vérificateur
       # entier, mise en garde d'EX-18.2 toujours affichée, dans les trois moteurs.
@@ -699,14 +699,14 @@ jobs:
   # adaptateurs JavaScript : uv 0.11.32 (version exacte) installe Python 3.10
   # et 3.13 (suite du SDK seul, EX-6.5) et 3.12 (environnements des cadres :
   # crewai 1.15.30 exclut 3.14) ; les environnements isolés sont créés depuis
-  # les verrous versionnés (empreintes SHA-256 exigées) ; go1.27.3 exactement
+  # les verrous versionnés (empreintes SHA-256 exigées) ; go1.27.5 exactement
   # (CT-6 EX-14.3) construit le binaire noortrace-verifier par la recette
   # d'EX-14.6, et les essais lui soumettent les dossiers des parcours
   # (NOORTRACE_GO_BIN, répertoire de go). Un environnement absent ou un go
   # introuvable met un essai en attente : la dernière commande refuse toute
   # ligne « pending » du rapport, comme le travail Chromium.
   sdk-python:
-    name: SDK Python et adaptateurs de cadres (Python 3.10, 3.12, 3.13 par uv 0.11.32, go1.27.3), sans essai en attente
+    name: SDK Python et adaptateurs de cadres (Python 3.10, 3.12, 3.13 par uv 0.11.32, go1.27.5), sans essai en attente
     runs-on: ubuntu-24.04
     env:
       GOTOOLCHAIN: local
@@ -718,7 +718,7 @@ jobs:
           cache: npm
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
           cache: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
@@ -730,9 +730,9 @@ jobs:
           uv --version
           uv python install 3.10 3.12 3.13
           paquets/sdk-python/outils/environnements.sh preparer
-      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.3)
+      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.5)
         run: |
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.5
           GOFLAGS=-mod=vendor verificateur/scripts/construire.sh -o "$RUNNER_TEMP/noortrace-verifier"
           test -x "$RUNNER_TEMP/noortrace-verifier"
           sha256sum "$RUNNER_TEMP/noortrace-verifier"
@@ -761,7 +761,7 @@ jobs:
   # parcours sont donc en attente. Ici, ils sont joués sous sudo : SoftHSM2
   # (classe A), Vault et OpenBao Transit (classe B), LocalStack et swtpm avec
   # tpm2-tools (classe C), TE-16 ; versions des paquets du système imprimées ;
-  # go1.27.3 exactement construit noortrace-verifier (EX-14.6). Le répertoire
+  # go1.27.5 exactement construit noortrace-verifier (EX-14.6). Le répertoire
   # personnel de l'exécuteur est rendu traversable pour que nobody lise le
   # serveur d'outils du dépôt. La dernière commande refuse toute ligne
   # « pending » du rapport, comme le travail Chromium.
@@ -778,7 +778,7 @@ jobs:
           cache: npm
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
           cache: false
       - run: npm ci --ignore-scripts
       - name: SoftHSM2, swtpm et tpm2-tools par apt, versions imprimées
@@ -791,9 +791,9 @@ jobs:
           done
           dpkg-query -W softhsm2 libsofthsm2 swtpm swtpm-tools tpm2-tools libtss2-tcti-swtpm0t64
           docker info --format '{{.ServerVersion}}'
-      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.3)
+      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.5)
         run: |
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.5
           GOFLAGS=-mod=vendor verificateur/scripts/construire.sh -o "$RUNNER_TEMP/noortrace-verifier"
           test -x "$RUNNER_TEMP/noortrace-verifier"
       - name: test/enregistreur-signataires-parcours.test.js sous sudo, aucun essai en attente
@@ -848,12 +848,12 @@ jobs:
           cache: npm
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
           cache: false
       - run: npm ci --ignore-scripts
-      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.3) et python-opentimestamps 0.4.5
+      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.5) et python-opentimestamps 0.4.5
         run: |
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.5
           GOFLAGS=-mod=vendor verificateur/scripts/construire.sh -o "$RUNNER_TEMP/noortrace-verifier"
           test -x "$RUNNER_TEMP/noortrace-verifier"
           python3 -m venv "$RUNNER_TEMP/venv-ots"
@@ -932,7 +932,7 @@ jobs:
           cache: npm
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
           cache: false
       - run: npm ci --ignore-scripts
       - name: prometheus et promtool 3.5.0 de l'archive officielle (CT-8 EX-10.10), SHA-256 vérifié avant extraction
@@ -948,9 +948,9 @@ jobs:
           "$d/x/promtool" --version
           echo "NOORTRACE_PROMETHEUS=$d/x/prometheus" >> "$GITHUB_ENV"
           echo "NOORTRACE_PROMTOOL=$d/x/promtool" >> "$GITHUB_ENV"
-      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.3)
+      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.5)
         run: |
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.5
           GOFLAGS=-mod=vendor verificateur/scripts/construire.sh -o "$RUNNER_TEMP/noortrace-verifier"
           test -x "$RUNNER_TEMP/noortrace-verifier"
           echo "NOORTRACE_VERIFIER_BIN=$RUNNER_TEMP/noortrace-verifier" >> "$GITHUB_ENV"
@@ -989,7 +989,7 @@ jobs:
   # Ni Docker ni le réseau 2124. Seule attente admise : Claude Code (commande
   # `claude`), absent de l'exécuteur (19.5.2).
   integrations:
-    name: intégrations TI-4 à TI-11 contre les simulateurs (uv 0.11.32, go1.27.3), seule attente admise Claude Code
+    name: intégrations TI-4 à TI-11 contre les simulateurs (uv 0.11.32, go1.27.5), seule attente admise Claude Code
     runs-on: ubuntu-24.04
     env:
       GOTOOLCHAIN: local
@@ -1001,7 +1001,7 @@ jobs:
           cache: npm
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
           cache: false
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
         with:
@@ -1026,9 +1026,9 @@ jobs:
           uv python install 3.12
           test/fixtures/integrations/environnements.sh preparer
           paquets/sdk-python/outils/environnements.sh preparer openai-agents crewai litellm-mandataire
-      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.3)
+      - name: binaire vérificateur Go construit par verificateur/scripts/construire.sh (go1.27.5)
         run: |
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.5
           GOFLAGS=-mod=vendor verificateur/scripts/construire.sh -o "$RUNNER_TEMP/noortrace-verifier"
           test -x "$RUNNER_TEMP/noortrace-verifier"
       - name: test/integrations.test.js, seule attente admise Claude Code
@@ -1065,9 +1065,9 @@ jobs:
   # test/deploiement-images.test.js sur ces images
   # (TE-15, TM-24, TM-26, TM-28), sans aucun essai en attente ; et la
   # préparation de la version à blanc (TV-55, partie mécanique de TQ-8 ;
-  # go1.27.3), sans rien signer ni publier, sans essai en attente.
+  # go1.27.5), sans rien signer ni publier, sans essai en attente.
   images:
-    name: images noortrace/* de l'étape 7, construction double aux mêmes condensés et essais des images sans saut ; version préparée à blanc (go1.27.3), sans rien publier
+    name: images noortrace/* de l'étape 7, construction double aux mêmes condensés et essais des images sans saut ; version préparée à blanc (go1.27.5), sans rien publier
     runs-on: ubuntu-24.04
     env:
       GOTOOLCHAIN: local
@@ -1079,7 +1079,7 @@ jobs:
           cache: npm
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
         with:
-          go-version: 1.27.3
+          go-version: 1.27.5
           cache: false
       - run: npm ci --ignore-scripts
       - name: magasin d'images containerd du démon Docker (celui du magasin classique ignore rewrite-timestamp)
@@ -1108,7 +1108,7 @@ jobs:
       - name: version préparée à blanc, deux préparations aux mêmes octets (TV-55, TQ-8), aucun essai en attente
         run: |
           set -o pipefail
-          test "$(go env GOVERSION)" = go1.27.3
+          test "$(go env GOVERSION)" = go1.27.5
           npx hardhat --config hardhat.config.mjs test test/publication-etape7.test.js 2>&1 | tee "$RUNNER_TEMP/publication.txt"
           grep -E '^[[:space:]]+[0-9]+ passing' "$RUNNER_TEMP/publication.txt"
           if grep -E '^[[:space:]]+[0-9]+ (pending|failing)' "$RUNNER_TEMP/publication.txt"; then exit 1; fi

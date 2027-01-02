@@ -66,7 +66,7 @@ function binaireGo(travail) {
   const env = { ...process.env, GOTOOLCHAIN: "local", GOFLAGS: "-mod=vendor" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(travail, "noortrace-verifier");
   const r = spawnSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(RACINE, "verificateur"), encoding: "utf8" });
   return r.status === 0 ? sortie : null;

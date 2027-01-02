@@ -2397,7 +2397,7 @@ sont ceux de l'intégration continue du dépôt au commit éprouvé
 Node.js 22, Go et Python aux versions que la CI installe au commit éprouvé
 (relevé du 2026-11-01 : `setup-go` 1.24.7 dans le travail des vecteurs,
 `setup-python` 3.13 ; quand le binaire de CT-6 §14 entre dans `ci.yml`,
-étape 2, TV-55, la CI y installe la version que son `go.mod` fixe, go1.27.3,
+étape 2, TV-55, la CI y installe la version que son `go.mod` fixe, go1.27.5,
 CT-6 EX-14.3, et le système de référence suit), GNU tar, OpenSSL de la
 distribution ; la mise à l'échelle de fréquence du processeur désactivée ou
 déclarée, l'état de l'ASLR déclaré, aucune autre charge pendant la mesure.
@@ -3566,12 +3566,12 @@ attente, et il ne l'est pas dans le job des vecteurs, où Go est installé.
 Depuis la révision 0.2, le job `sdk-python` exécute les essais Python du
 SDK et des adaptateurs (`test/enregistreur-sdk-python.test.js`,
 `test/enregistreur-sdk-adaptateurs.test.js`) avec `uv` épinglé, Python
-3.10, 3.12 et 3.13, go1.27.3 et le binaire vérificateur, et refuse tout
+3.10, 3.12 et 3.13, go1.27.5 et le binaire vérificateur, et refuse tout
 essai en attente. Depuis la révision 0.4, le job `ancrage` exécute les essais
 du composant d'ancrage et de son branchement dans l'enregistreur (étape 5 :
 `test/ancrage-*.test.js`, `test/enregistreur-ancrage-*.test.js`,
 `test/enregistreur-journal-soi.test.js`) avec le binaire vérificateur Go
-(go1.27.3) et python-opentimestamps 0.4.5 ; ses seules attentes admises sont
+(go1.27.5) et python-opentimestamps 0.4.5 ; ses seules attentes admises sont
 celles du réseau de développement et du réseau public.
 
 ### A.6 Tests adversariaux : `test/adversarial.test.js`

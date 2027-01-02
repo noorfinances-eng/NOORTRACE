@@ -17,7 +17,7 @@
 //   le rapport lisible, le rapport JSON et la ligne de commande sont intacts
 //   dans leurs blocs repliés ; les avertissements sont hors de tout bloc
 //   replié ; le thème suit le système, bascule, et ne mémorise rien.
-// - De bout en bout, avec go1.27.3 : sur les dossiers des vecteurs, la liste
+// - De bout en bout, avec go1.27.5 : sur les dossiers des vecteurs, la liste
 //   affichée est celle du rapport JSON que la page montre.
 // - Langage (complément du 2026-11-18 de CT-6 §18) : les phrases en langage
 //   courant (une par code de retour, une par avertissement, « ce que ce
@@ -97,7 +97,7 @@ function raisonsCt6() {
  * page en lit. `statuts` : huit statuts ; `raisons` : numéro → raison.
  */
 function rapport({ code, statuts = [], raisons = {}, exiges = [], echecs = [], bloquantes = [], avertissements = [], message = null }) {
-  const verifier = { name: "noortrace-verifier", implementation: "binaire_go", version: VERSION, runtime: "go1.27.3" };
+  const verifier = { name: "noortrace-verifier", implementation: "binaire_go", version: VERSION, runtime: "go1.27.5" };
   if (code === 2) return { format: "noortrace/rapport-verification", version: 0, verifier, exit_code: 2, verdict: null, error: { kind: "dossier_illisible", message, check: null } };
   return {
     format: "noortrace/rapport-verification",
@@ -2890,7 +2890,7 @@ describe("page de vérification, présentation, de bout en bout dans chromium (C
   before(async function () {
     const env = environnementGo();
     if (env === null) {
-      attente = "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH) : aucune page à servir";
+      attente = "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH) : aucune page à servir";
       return;
     }
     const l = await lancer("chromium");

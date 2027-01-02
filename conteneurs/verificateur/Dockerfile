@@ -8,12 +8,12 @@
 #   node scripts/deploiement/construire-images.mjs --images verificateur
 #
 # Construction : la recette de référence de CT-6 EX-14.6, telle que l'applique
-# verificateur/scripts/construire.sh (go1.27.3, -trimpath, -buildvcs=false,
+# verificateur/scripts/construire.sh (go1.27.5, -trimpath, -buildvcs=false,
 # -mod=vendor, CGO_ENABLED=0, GOAMD64=v1, -buildid= vide, aucun
 # téléchargement), dans l'image de construction de CT-6 EX-14.7, la même que le
 # travail de version (.github/workflows/version.yml) :
-#   - golang:1.27.3-bookworm, index du 2026-10-21 (étiquette repoussée le
-#     2026-11-05 ; l'index du 21 octobre est retenu) ;
+#   - golang:1.27.5-bookworm, index du 2026-12-19 (relevé sur le registre
+#     le 2027-01-02) ;
 #   - image finale gcr.io/distroless/static-debian12:nonroot, index du
 #     2026-08-21 : ni interpréteur de commandes, ni bibliothèque C.
 # Heure des fichiers et de l'image : SOURCE_DATE_EPOCH (date du commit).
@@ -29,7 +29,7 @@
 #   /run/temporaire                        1777 (TMPDIR)
 # Point d'entrée : `noortrace-verifier` (EX-3.6). Compte : 10005:10005.
 
-FROM golang:1.27.3-bookworm@sha256:972b4110ba0f47539a975c31e52c64765e1ff19f2d74469ae4a595c6676e80a5 AS construction
+FROM golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e AS construction
 ARG SOURCE_DATE_EPOCH
 COPY verificateur/ /src/verificateur/
 COPY conteneurs/verificateur/passwd conteneurs/verificateur/group LICENSE NOTICE /contexte/

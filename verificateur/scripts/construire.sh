@@ -10,7 +10,7 @@
 #   go build -trimpath -buildvcs=false -ldflags='-buildid= -X main.version=<version>' -o <sortie> ./cmd/noortrace-verifier
 #
 # Entrées pertinentes, et seules entrées : les sources, la version exacte de
-# Go (go1.27.3, EX-14.3), GOOS, GOARCH et le niveau d'architecture, vendor/
+# Go (go1.27.5, EX-14.3), GOOS, GOARCH et le niveau d'architecture, vendor/
 # avec modules.txt. Le script refuse toute autre version de Go et ne
 # télécharge rien (GOTOOLCHAIN=local, GOPROXY=off). GOEXPERIMENT et
 # GOFIPS140, que GOENV=off ne neutralise pas et qui changent le binaire, sont
@@ -50,7 +50,7 @@ for variable in GOEXPERIMENT GOFIPS140; do
     exit 1
   fi
 done
-attendue="go1.27.3"
+attendue="go1.27.5"
 obtenue="$(GOTOOLCHAIN=local GOENV=off go env GOVERSION)"
 if [ "$obtenue" != "$attendue" ]; then
   echo "construire.sh : Go $attendue exigé (CT-6 EX-14.3), $obtenue trouvé" >&2

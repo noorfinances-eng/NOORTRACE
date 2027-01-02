@@ -12,7 +12,7 @@
 // journal est accepté par `N.verifierJournal` et les dossiers d'un événement
 // signé par l'ancienne clé et d'un événement signé par la nouvelle sont
 // valides pour le noyau ET pour le binaire Go `noortrace-verifier`
-// (construit par verificateur/scripts/construire.sh avec go1.27.3, dont le
+// (construit par verificateur/scripts/construire.sh avec go1.27.5, dont le
 // répertoire est dans NOORTRACE_GO_BIN ; sans lui, ces vérifications sont en
 // attente).
 //
@@ -54,13 +54,13 @@ import {
   arreterConteneurs, suspendreConteneur,
 } from "./fixtures/enregistreur-signataires/outils.mjs";
 
-/** Construit noortrace-verifier avec go1.27.3 (GOFLAGS limité à cette commande), ou rend null. */
+/** Construit noortrace-verifier avec go1.27.5 (GOFLAGS limité à cette commande), ou rend null. */
 function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env: { ...env, GOFLAGS: "-mod=vendor" }, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -272,7 +272,7 @@ function ancresDuDossier(d) {
 }
 
 function verifierParGo(ctx, ev) {
-  if (!bin) enAttente(ctx, "go1.27.3 absent (NOORTRACE_GO_BIN)");
+  if (!bin) enAttente(ctx, "go1.27.5 absent (NOORTRACE_GO_BIN)");
   for (const d of ev.dossiers) {
     const r = spawnSync(bin, [d, "--ancres", ancresDuDossier(d), "--json"], { encoding: "utf8" });
     expect(r.status, r.stdout + r.stderr).to.equal(0);
@@ -311,7 +311,7 @@ describe("parcours, classe A en développement : PKCS#11 sur SoftHSM2 réel (Sof
     expect(JSON.stringify(ev.lignes)).to.not.include(`"${ev.pin}"`);
   });
 
-  it("dossiers d'avant et d'après la rotation : valides pour le binaire Go (go1.27.3)", function () {
+  it("dossiers d'avant et d'après la rotation : valides pour le binaire Go (go1.27.5)", function () {
     verifierParGo(this, ev);
   });
 });
@@ -352,7 +352,7 @@ for (const type of ["vault-transit", "openbao-transit"]) {
       expect(JSON.stringify(ev.lignes)).to.not.include(ev.jeton);
     });
 
-    it("dossiers d'avant et d'après la rotation : valides pour le binaire Go (go1.27.3)", function () {
+    it("dossiers d'avant et d'après la rotation : valides pour le binaire Go (go1.27.5)", function () {
       verifierParGo(this, ev);
     });
   });
@@ -397,7 +397,7 @@ describe("parcours, classe C en production : enveloppe AWS KMS par LocalStack r�
     expect(texte).to.not.include(Buffer.from(ev.graine).toString("base64"));
   });
 
-  it("dossiers d'avant et d'après la rotation : valides pour le binaire Go (go1.27.3)", function () {
+  it("dossiers d'avant et d'après la rotation : valides pour le binaire Go (go1.27.5)", function () {
     verifierParGo(this, ev);
   });
 });
@@ -434,7 +434,7 @@ describe("parcours, classe C en production : enveloppe TPM 2.0 logiciel réel (s
     expect(JSON.stringify(ev.lignes)).to.not.include(Buffer.from(ev.graine).toString("hex"));
   });
 
-  it("dossiers d'avant et d'après la rotation : valides pour le binaire Go (go1.27.3)", function () {
+  it("dossiers d'avant et d'après la rotation : valides pour le binaire Go (go1.27.5)", function () {
     verifierParGo(this, ev);
   });
 });

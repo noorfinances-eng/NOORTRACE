@@ -10,7 +10,7 @@
 // Ce que fait le parcours, dans l'ordre :
 //   1. préalables : binaire <exécution>/bin/noorcore portant
 //      noor_getCommitCertificate, vérificateur Go de CT-6 §14 (construit par
-//      verificateur/scripts/construire.sh si go1.27.3 est dans le PATH), ABI de
+//      verificateur/scripts/construire.sh si go1.27.5 est dans le PATH), ABI de
 //      hh-artifacts/ (compilées si elles manquent) ;
 //   2. réseau : chain/scripts/dev-net.sh start s'il n'est pas debout ;
 //   3. contrats : déployés par scripts/deploy/deploy-noortrace.mjs avec le

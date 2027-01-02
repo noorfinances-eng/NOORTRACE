@@ -1,5 +1,5 @@
 // Outils des essais de la page de vérification (CT-6 §18) : chaîne Go
-// go1.27.3, constructions (artefact, binaire natif, page), exécution du
+// go1.27.5, constructions (artefact, binaire natif, page), exécution du
 // binaire natif dans un répertoire /entrees (EX-18.10), dossiers des
 // vecteurs, mise en attente.
 
@@ -34,7 +34,7 @@ export function repertoireTemporaire(prefixe) {
 }
 
 /**
- * Environnement où `go` est go1.27.3 (répertoire NOORTRACE_GO_BIN, à défaut
+ * Environnement où `go` est go1.27.5 (répertoire NOORTRACE_GO_BIN, à défaut
  * le PATH), ou null. GOFLAGS est retiré : les scripts posent la recette.
  */
 export function environnementGo() {
@@ -42,7 +42,7 @@ export function environnementGo() {
   delete env.GOFLAGS;
   if (process.env.NOORTRACE_GO_BIN) env.PATH = `${process.env.NOORTRACE_GO_BIN}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["env", "GOVERSION"], { env: { ...env, GOENV: "off" }, encoding: "utf8" });
-  if (v.status !== 0 || v.stdout.trim() !== "go1.27.3") return null;
+  if (v.status !== 0 || v.stdout.trim() !== "go1.27.5") return null;
   return env;
 }
 

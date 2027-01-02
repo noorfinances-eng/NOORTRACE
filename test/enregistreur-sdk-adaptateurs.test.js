@@ -12,7 +12,7 @@
 // `debutAppel` a répondu avant le premier effet de l'outil (horloge
 // monotone) ; (iv) agent réel, outil local et outil MCP passé par le frontal,
 // exactement un événement par appel, journal accepté par `N.verifierJournal`
-// et dossier valide pour le noyau et, si go1.27.3 est présent, pour le binaire
+// et dossier valide pour le noyau et, si go1.27.5 est présent, pour le binaire
 // Go ; (v) exception injectée dans le code de l'adaptateur, outil non
 // exécuté — et les échanges observés (`modele: "declarer"`).
 
@@ -62,7 +62,7 @@ async function verifierParcours(banc, seq, nom) {
     expect([r.go.verdict, r.go.incomplete_reasons]).to.deep.equal(["incomplet", ["piece_essai", "confiance_non_ancree"]]);
     expect(r.go.failed_checks).to.deep.equal([]);
   }
-  console.log(`      noortrace-parcours ${nom} : journal ${r.journal.evenements} evenements valide ; dossier noyau ${r.dossier.verdict} ; binaire Go ${r.go ? r.go.verdict : "absent (go1.27.3 introuvable)"}`);
+  console.log(`      noortrace-parcours ${nom} : journal ${r.journal.evenements} evenements valide ; dossier noyau ${r.dossier.verdict} ; binaire Go ${r.go ? r.go.verdict : "absent (go1.27.5 introuvable)"}`);
   return r;
 }
 

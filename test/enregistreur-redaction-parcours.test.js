@@ -14,7 +14,7 @@
 // `policy.redaction` (EX-10.20) ; idempotence des pièces stockées (EX-10.15) ;
 // journal accepté par la bibliothèque noyau ; dossier de l'appel relayé,
 // avec ses pièces rédigées fournies à part (E-6), accepté par le noyau ET
-// par le binaire Go `noortrace-verifier` (go1.27.3, construit par
+// par le binaire Go `noortrace-verifier` (go1.27.5, construit par
 // verificateur/scripts/construire.sh ; sans lui, ce test est en attente).
 
 import { expect } from "chai";
@@ -33,13 +33,13 @@ import { RACINE, configurationDev, repertoireTemporaire, CLE_MAC_HEX } from "./f
 
 const ms = (t) => N.decoderHorodatage(t);
 
-/** Construit noortrace-verifier avec go1.27.3, ou rend null. */
+/** Construit noortrace-verifier avec go1.27.5, ou rend null. */
 function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOFLAGS: "-mod=vendor", GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -386,9 +386,9 @@ describe("enregistreur, rédaction : parcours de bout en bout (pii-v1), journal 
     expect(k.verdict).to.not.equal("valide");
   });
 
-  it("le dossier de l'appel relayé, avec ses pièces rédigées (--pieces), pour le binaire Go noortrace-verifier (go1.27.3) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", function () {
+  it("le dossier de l'appel relayé, avec ses pièces rédigées (--pieces), pour le binaire Go noortrace-verifier (go1.27.5) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", function () {
     const bin = construireVerificateur(dir);
-    if (!bin) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
+    if (!bin) { this.test.title += " — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
     const { rep } = piecesAPart();
     const r = spawnSync(bin, [path.join(dir, "dossier"), "--pieces", rep, "--json"], { encoding: "utf8" });
     // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 est une pièce d'essai (EX-6.24) :

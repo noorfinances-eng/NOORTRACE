@@ -28,7 +28,7 @@
 //   5. Une instance du cœur clôt la période à l'heure suivante ; le journal
 //      est accepté par le noyau, et les dossiers d'un événement écrit par A et
 //      d'un événement écrit par B sont valides pour le noyau ET pour le
-//      binaire Go `noortrace-verifier` (go1.27.3, NOORTRACE_GO_BIN ; sans lui,
+//      binaire Go `noortrace-verifier` (go1.27.5, NOORTRACE_GO_BIN ; sans lui,
 //      cette dernière vérification est en attente).
 // Sans Docker, le magasin `etcd` est en attente et son titre nomme la condition.
 
@@ -47,13 +47,13 @@ import {
   REFERENCE, SERVEUR_OUTILS, demarrer, arreter, attendre, sante, appelerOutil, portLibre, repertoireJournal, tuerAuxiliaireBail,
 } from "./fixtures/enregistreur-adversarial/demon.mjs";
 
-/** Construit noortrace-verifier avec go1.27.3 (GOFLAGS limité à cette commande), ou rend null. */
+/** Construit noortrace-verifier avec go1.27.5 (GOFLAGS limité à cette commande), ou rend null. */
 function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env: { ...env, GOFLAGS: "-mod=vendor" }, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -271,7 +271,7 @@ describe("TE-11 — haute disponibilité à écrivain unique : bascule du bail (
         expect(constat, JSON.stringify(constat)).to.deep.equal({ fichiers_attente_d_epoque_inferieure: [], evenements_de_l_ecriture_en_vol: lents.filter((x) => x.is_error && x.duration_ms === 0).slice(0, 1) });
       });
 
-      it("période close à l'heure suivante : journal accepté par le noyau ; dossiers d'un événement écrit par A et d'un événement écrit par B valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", async function () {
+      it("période close à l'heure suivante : journal accepté par le noyau ; dossiers d'un événement écrit par A et d'un événement écrit par B valides pour le noyau, et pour le binaire Go (go1.27.5) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", async function () {
         const lent = ev.evts.find((x) => x.execution.tool === "demo__ecrire_lent");
         const parA = ev.evts.find((e) => e.execution.tool === "demo__ecrire" && e.seq < lent.seq);
         const parB = ev.evts.filter((e) => e.execution.tool === "demo__ecrire").at(-1);
@@ -290,7 +290,7 @@ describe("TE-11 — haute disponibilité à écrivain unique : bascule du bail (
           dossiers.push(d);
         }
         if (!bin) {
-          this.test.title += " — binaire Go en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN)";
+          this.test.title += " — binaire Go en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN)";
           this.skip();
         }
         for (const d of dossiers) {

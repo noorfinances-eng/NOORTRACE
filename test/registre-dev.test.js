@@ -17,7 +17,7 @@ import { binaireAvecCertificat, verificateurGo } from "../scripts/e2e/reseau-dev
 // Préconditions (EX-3.11 de CT-9) : le binaire <exécution>/bin/noorcore
 // (chain/runtime, ou NOORTRACE_RUNTIME_DIR) porte noor_getCommitCertificate,
 // et le vérificateur Go est disponible (NOORTRACE_VERIFICATEUR_GO,
-// verificateur/dist/noortrace-verifier-linux-amd64, ou go1.27.3 dans le PATH
+// verificateur/dist/noortrace-verifier-linux-amd64, ou go1.27.5 dans le PATH
 // pour le construire). Sans elles, le cas est mis en attente et son titre
 // nomme la condition manquante ; aucune étape de la CI n'exécute noorcore.
 

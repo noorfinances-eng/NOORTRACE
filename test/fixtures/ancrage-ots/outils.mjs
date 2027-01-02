@@ -135,13 +135,13 @@ export function reserialiserPython(py, fichier, message = null) {
   return { status: 0, description, octets: new Uint8Array(sortie.subarray(fin + 1)), erreur: "" };
 }
 
-/** Vérificateur Go de CT-6 construit avec go1.27.3, ou null (NOORTRACE_GO_BIN absent, go absent, échec de construction). */
+/** Vérificateur Go de CT-6 construit avec go1.27.5, ou null (NOORTRACE_GO_BIN absent, go absent, échec de construction). */
 export function construireVerificateurGo(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   if (!dirGo) return null;
   const env = { ...process.env, GOTOOLCHAIN: "local", PATH: `${dirGo}${path.delimiter}${process.env.PATH}` };
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   const c = spawnSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env: { ...env, GOFLAGS: "-mod=vendor" }, cwd: path.join(RACINE, "verificateur"), encoding: "utf8" });
   if (c.status !== 0) return null;

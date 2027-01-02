@@ -5,7 +5,7 @@ modèle simulé), piloté par lignes JSON (``test/fixtures/enregistreur-sdk-pyth
 Variables : ``NOORTRACE_NODE`` (exécutable Node.js, défaut ``node``),
 ``NOORTRACE_ESSAI_EXIGER`` (un cadre absent fait échouer l'essai au lieu de
 le sauter : la suite mocha la pose, l'environnement étant présent),
-``NOORTRACE_GO_BIN`` (répertoire de go1.27.3, pour le binaire Go).
+``NOORTRACE_GO_BIN`` (répertoire de go1.27.5, pour le binaire Go).
 """
 
 from __future__ import annotations
@@ -109,14 +109,14 @@ def evenements_outil(evenements: List[dict], nom: str) -> List[dict]:
 
 def verifier_parcours(banc: Banc, seq: int, nom: str) -> Dict[str, Any]:
     """Journal accepté par ``N.verifierJournal`` ; dossier de ``seq`` valide pour le
-    noyau et, si go1.27.3 est présent, sans contrôle en échec pour le binaire Go (code 3,
+    noyau et, si go1.27.5 est présent, sans contrôle en échec pour le binaire Go (code 3,
     pièces d'essai)."""
     dossier = os.path.join(banc.info["dir"], f"dossier-{nom}")
     r = banc.verifier(seq, dossier)
     assert r["journal"]["valide"], r["journal"]
     assert r["dossier"]["verdict"] == "valide", r["dossier"]
     if os.environ.get("NOORTRACE_ESSAI_EXIGER_GO") and r["go"] is None:
-        raise AssertionError("go1.27.3 exige mais absent")
+        raise AssertionError("go1.27.5 exige mais absent")
     if r["go"] is not None:
         # Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 du banc est une pièce
         # d'essai (EX-6.24) : rien n'échoue, mais le verdict est « incomplet », code 3, raisons « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).

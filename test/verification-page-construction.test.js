@@ -11,7 +11,7 @@
 // - GOOS=js GOARCH=wasm go list -deps ./cmd/noortrace-verifier ne nomme ni
 //   net/http, ni crypto/tls, ni os/exec.
 //
-// Sans go1.27.3 (NOORTRACE_GO_BIN, à défaut le PATH), en attente.
+// Sans go1.27.5 (NOORTRACE_GO_BIN, à défaut le PATH), en attente.
 
 import { expect } from "chai";
 import crypto from "node:crypto";
@@ -76,7 +76,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("deux constructions depuis deux copies des sources, à deux chemins, avec deux caches vides : mêmes octets pour l'artefact et pour chaque fichier de la page (EX-18.4)", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const sorties = [];
     for (const [i, sous] of [["a", "copie-a"], ["b", path.join("autre", "chemin", "plus", "long")]].entries()) {
       const base = path.join(dir, sous[0] === "a" ? "a" : "b", sous[1]);
@@ -113,7 +113,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("deux exécutions de construire.mjs sur les mêmes entrées : mêmes octets ; sortie non vide refusée", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const autre = path.join(dir, "page-bis");
     const imprime = construirePage(wasm, autre);
     const a = octetsDe(page);
@@ -127,8 +127,8 @@ describe("page de vérification : construction reproductible et fichiers produit
     expect(u.status).to.equal(2);
   });
 
-  it("artefact et fichier de soutien : recette d'EX-18.3, wasm_exec.js de go1.27.3 sans changement", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+  it("artefact et fichier de soutien : recette d'EX-18.3, wasm_exec.js de go1.27.5 sans changement", function () {
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const goroot = execFileSync("go", ["env", "GOROOT"], { env, encoding: "utf8" }).trim();
     const soutien = fs.readFileSync(path.join(goroot, "lib", "wasm", "wasm_exec.js"));
     expect(Buffer.compare(fs.readFileSync(path.join(wasm, "wasm_exec.js")), soutien)).to.equal(0);
@@ -145,7 +145,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("verificateur-wasm.js exactement de la forme de 18.3 ; noortrace-verifier.wasm publié tel quel", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const a = fs.readFileSync(path.join(page, "noortrace-verifier.wasm"));
     expect(Buffer.compare(a, fs.readFileSync(path.join(wasm, "noortrace-verifier.wasm")))).to.equal(0);
     const t = fs.readFileSync(path.join(page, "verificateur-wasm.js"), "latin1");
@@ -157,7 +157,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("travailleur.js = prélude ‖ wasm_exec.js inchangé ‖ pilote ; EMPREINTE_WASM = SHA-256 de l'artefact", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const t = fs.readFileSync(path.join(page, "travailleur.js"));
     const prelude = fs.readFileSync(path.join(SOURCES, "travailleur", "prelude.js"));
     const soutien = fs.readFileSync(path.join(wasm, "wasm_exec.js"));
@@ -169,7 +169,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("SHA256SUMS : les six fichiers de la page, triés, au format de sha256sum ; en-tetes.json : la table d'EX-18.12", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const six = ["index.html", "noortrace-verifier.wasm", "page.css", "page.js", "travailleur.js", "verificateur-wasm.js"];
     const attendu = six.map((n) => `${sha256(fs.readFileSync(path.join(page, n)))}  ${n}\n`).join("");
     expect(fs.readFileSync(path.join(page, "SHA256SUMS"), "utf8")).to.equal(attendu);
@@ -187,7 +187,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("index.html : aucun script ni style en ligne, aucun gestionnaire, aucune ressource d'une autre origine, trois sous-ressources dans l'ordre avec leurs intégrités justes, lang=\"fr\"", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const html = fs.readFileSync(path.join(page, "index.html"), "utf8");
     expect(html).to.match(/^<!DOCTYPE html>\n<html lang="fr">/);
     expect(html).to.not.match(/<style/i);
@@ -216,7 +216,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("page.js et le pilote : un script classique, sans importation, sans requête, sans stockage, sans insertion de HTML ni évaluation", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const pageJs = fs.readFileSync(path.join(page, "page.js"), "utf8");
     const travailleur = fs.readFileSync(path.join(page, "travailleur.js"), "utf8");
     const soutien = fs.readFileSync(path.join(wasm, "wasm_exec.js"), "utf8");
@@ -237,7 +237,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("GOOS=js GOARCH=wasm : go list -deps sans net/http, crypto/tls ni os/exec ; aucun paquet du module n'importe syscall/js ; seul entree change avec la cible", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const go = (args, cible) => execFileSync("go", args, { cwd: MODULE, env: { ...env, GOFLAGS: "-mod=vendor", ...cible }, encoding: "utf8" });
     const js = { GOOS: "js", GOARCH: "wasm" };
     const deps = go(["list", "-deps", "./cmd/noortrace-verifier"], js).trim().split("\n");
@@ -245,7 +245,7 @@ describe("page de vérification : construction reproductible et fichiers produit
     expect(deps).to.include("syscall/js");
     const importateurs = go(["list", "-deps", "-f", "{{.ImportPath}} {{join .Imports \" \"}}", "./cmd/noortrace-verifier"], js)
       .trim().split("\n").map((l) => l.split(" ")).filter((x) => x.slice(1).includes("syscall/js")).map((x) => x[0]).sort();
-    // Constat de go1.27.3 : syscall et time (zoneinfo_js.go) ; aucun paquet du module ni de vendor/.
+    // Constat de go1.27.5 : syscall et time (zoneinfo_js.go) ; aucun paquet du module ni de vendor/.
     expect(importateurs).to.deep.equal(["syscall", "time"]);
     // Aucune contrainte de construction ne nomme js ni wasm ; seul entree change de fichiers avec la cible.
     const fichiersJs = go(["list", "-f", "{{.ImportPath}} {{.GoFiles}}", "./..."], js);
@@ -256,15 +256,15 @@ describe("page de vérification : construction reproductible et fichiers produit
     expect([g.status, g.stdout]).to.deep.equal([1, ""]);
   });
 
-  it("construire-wasm.sh refuse une autre chaîne que go1.27.3, et GOWASM, GOEXPERIMENT ou GOFIPS140 posées", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+  it("construire-wasm.sh refuse une autre chaîne que go1.27.5, et GOWASM, GOEXPERIMENT ou GOFIPS140 posées", function () {
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const faux = path.join(dir, "faux-go");
     fs.mkdirSync(faux, { recursive: true });
     fs.writeFileSync(path.join(faux, "go"), "#!/bin/sh\necho go1.24.7\n", { mode: 0o755 });
     const script = path.join(MODULE, "scripts", "construire-wasm.sh");
     const r = spawnSync(script, ["-o", path.join(dir, "jamais")], { env: { ...env, PATH: `${faux}${path.delimiter}${env.PATH}` }, encoding: "utf8" });
     expect(r.status).to.equal(1);
-    expect(r.stderr).to.include("go1.27.3 exigé");
+    expect(r.stderr).to.include("go1.27.5 exigé");
     expect(fs.existsSync(path.join(dir, "jamais"))).to.equal(false);
     for (const v of ["GOWASM=satconv", "GOEXPERIMENT=nocoverageredesign", "GOFIPS140=latest"]) {
       const [k, val] = v.split("=");
@@ -277,7 +277,7 @@ describe("page de vérification : construction reproductible et fichiers produit
   });
 
   it("construire.sh (EX-14.6, révision 0.7 de CT-6) : GOEXPERIMENT et GOFIPS140 vidées par la recette, refusées si posées ; binaire égal, octet pour octet, à celui de la recette sans ces variables", function () {
-    if (env === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (env === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const script = path.join(MODULE, "scripts", "construire.sh");
     const texte = fs.readFileSync(script, "utf8");
     expect(texte).to.include("  GOEXPERIMENT= GOFIPS140= \\\n  GOOS=\"$goos\" GOARCH=\"$goarch\" GOAMD64=v1 \\\n");

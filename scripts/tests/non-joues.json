@@ -24,7 +24,7 @@
     {
       "test_id": "TI-19",
       "file": "test/enregistreur-modele-squid.test.js",
-      "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers de l'échange en passerelle et de l'échange par ICAP valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)",
+      "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers de l'échange en passerelle et de l'échange par ICAP valides pour le noyau, et pour le binaire Go (go1.27.5) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)",
       "motif": "aucune ligne de réussite dans les rapports des travaux"
     },
     {
@@ -54,14 +54,14 @@
     {
       "test_id": "TE-11",
       "file": "test/enregistreur-ha-bascule.test.js",
-      "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers d'un événement écrit par A et d'un événement écrit par B valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)",
+      "it": "période close à l'heure suivante : journal accepté par le noyau ; dossiers d'un événement écrit par A et d'un événement écrit par B valides pour le noyau, et pour le binaire Go (go1.27.5) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)",
       "motif": "aucune ligne de réussite dans les rapports des travaux"
     },
     {
       "test_id": "TE-16",
       "file": "test/enregistreur-mcp-parcours.test.js",
-      "it": "le dossier de chaque appel est accepté par le binaire Go noortrace-verifier (go1.27.3)",
-      "motif": "en attente dans tous les travaux : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"
+      "it": "le dossier de chaque appel est accepté par le binaire Go noortrace-verifier (go1.27.5)",
+      "motif": "en attente dans tous les travaux : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"
     },
     {
       "test_id": "TE-21",

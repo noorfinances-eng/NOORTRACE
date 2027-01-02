@@ -13,7 +13,7 @@
 #     -o <répertoire>/noortrace-verifier.wasm ./cmd/noortrace-verifier
 #
 # Le paquet principal est celui des binaires (aucune commande Go propre à la
-# page). Le script refuse toute autre chaîne que go1.27.3 (EX-14.3) et ne
+# page). Le script refuse toute autre chaîne que go1.27.5 (EX-14.3) et ne
 # télécharge rien. Il recopie sans changement le fichier de soutien
 # $(go env GOROOT)/lib/wasm/wasm_exec.js de la même chaîne dans
 # <répertoire>/wasm_exec.js, puis imprime le SHA-256 des deux fichiers
@@ -52,7 +52,7 @@ for variable in GOWASM GOEXPERIMENT GOFIPS140; do
     exit 1
   fi
 done
-attendue="go1.27.3"
+attendue="go1.27.5"
 obtenue="$(GOTOOLCHAIN=local GOENV=off go env GOVERSION)"
 if [ "$obtenue" != "$attendue" ]; then
   echo "construire-wasm.sh : Go $attendue exigé (CT-6 EX-14.3, EX-18.3), $obtenue trouvé" >&2

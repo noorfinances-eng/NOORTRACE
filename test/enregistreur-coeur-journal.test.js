@@ -9,8 +9,8 @@
 // raison admise).
 //
 // Le binaire est construit par verificateur/scripts/construire.sh avec
-// go1.27.3 (GOFLAGS=-mod=vendor, GOTOOLCHAIN=local) : le répertoire de `go`
-// est pris dans NOORTRACE_GO_BIN, à défaut dans PATH ; sans go1.27.3, ce test
+// go1.27.5 (GOFLAGS=-mod=vendor, GOTOOLCHAIN=local) : le répertoire de `go`
+// est pris dans NOORTRACE_GO_BIN, à défaut dans PATH ; sans go1.27.5, ce test
 // est marqué en attente.
 
 import { expect } from "chai";
@@ -27,13 +27,13 @@ import { RACINE, configurationDev, repertoireTemporaire, secretsDev } from "./fi
 
 const ms = (t) => N.decoderHorodatage(t);
 
-/** Construit noortrace-verifier avec go1.27.3, ou rend null. */
+/** Construit noortrace-verifier avec go1.27.5, ou rend null. */
 function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOFLAGS: "-mod=vendor", GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -250,9 +250,9 @@ describe("enregistreur, cœur : journal produit, vérifié par le noyau et par l
     ]);
   });
 
-  it("le dossier exporté, pour le binaire Go noortrace-verifier (go1.27.3) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", function () {
+  it("le dossier exporté, pour le binaire Go noortrace-verifier (go1.27.5) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", function () {
     const bin = construireVerificateur(dir);
-    if (!bin) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
+    if (!bin) { this.test.title += " — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
     const r = spawnSync(bin, [path.join(dir, "dossier"), "--json"], { encoding: "utf8" });
     // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 est une pièce d'essai (EX-6.24) :
     // rien n'échoue, mais le verdict est « incomplet », code 3, pour la raison « piece_essai » (EX-8.12) et, sans les ancres du réviseur, « confiance_non_ancree » (complément du 2026-12-27).

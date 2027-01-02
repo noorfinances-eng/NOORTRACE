@@ -17,7 +17,7 @@
 //   épinglage des actions par SHA, image par condensé, aucune publication.
 //
 // Aucun accès au réseau ; tout fichier va sous NOORTRACE_TMP (ou
-// os.tmpdir()) et est détruit. Sans go1.27.3 (NOORTRACE_GO_BIN, à défaut le
+// os.tmpdir()) et est détruit. Sans go1.27.5 (NOORTRACE_GO_BIN, à défaut le
 // PATH), les essais qui construisent sont en attente ; sans GNU tar, celui
 // de la recette d'EX-13.15 aussi.
 
@@ -57,10 +57,11 @@ const ACTIONS_EPINGLEES = {
   "actions/upload-artifact": { sha: "b7c566a772e6b6bfb58ed0dc250532a479d7789f", version: "v6.0.0", date: "2025-12-12" },
   "actions/download-artifact": { sha: "37930b1c2abaa49bbe596cd826c3c89aef350131", version: "v7.0.0", date: "2025-12-12" },
 };
-// Image de construction : index de golang:1.27.3-bookworm publié le
-// 2026-10-21 (configuration linux/amd64 créée le 2026-10-21T02:16:44Z,
-// GOLANG_VERSION=1.27.3).
-const IMAGE = { ref: "golang:1.27.3-bookworm@sha256:972b4110ba0f47539a975c31e52c64765e1ff19f2d74469ae4a595c6676e80a5", date: "2026-10-21" };
+// Image de construction : index de golang:1.27.5-bookworm publié le
+// 2026-12-19 (configuration linux/amd64 créée le 2026-12-19T04:15:28Z,
+// GOLANG_VERSION=1.27.5), relevé sur le registre le 2027-01-02 ; image
+// ajoutée au dépôt le 2027-01-03 (montée de go1.27.3 à go1.27.5).
+const IMAGE = { ref: "golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e", date: "2026-12-19", ajout: "2027-01-03" };
 const NODE = { version: "22.23.4", date: "2026-10-20" };
 
 const sha256 = (b) => crypto.createHash("sha256").update(b).digest("hex");
@@ -114,7 +115,7 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
   });
 
   it("TV-55, complément (étape 7) : deux préparations de la version à blanc, chacune avec son cache Go neuf, donnent les mêmes fichiers aux mêmes octets ; binaires d'un second constructeur égaux acceptés par --temoin, un octet changé refusé (code 1, rien sous --sortie)", function () {
-    if (goEnv === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (goEnv === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const a = lireRepertoire(p1);
     const b = lireRepertoire(p2);
     expect([...a.keys()]).to.deep.equal(PRODUITS);
@@ -140,8 +141,8 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
     expect(fs.existsSync(refuse)).to.equal(false);
   });
 
-  it("TV-55, complément (étape 7) : SHA256SUMS exact (une ligne « <sha256>  <nom> » par fichier, triée, recalculée ; sha256sum --strict -c rend 0) ; binaires ELF amd64 et arm64 ; go version -m de go1.27.3 avec CGO_ENABLED=0 et -trimpath ; LICENSE, NOTICE et LICENCES-TIERCES du dépôt", function () {
-    if (goEnv === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+  it("TV-55, complément (étape 7) : SHA256SUMS exact (une ligne « <sha256>  <nom> » par fichier, triée, recalculée ; sha256sum --strict -c rend 0) ; binaires ELF amd64 et arm64 ; go version -m de go1.27.5 avec CGO_ENABLED=0 et -trimpath ; LICENSE, NOTICE et LICENCES-TIERCES du dépôt", function () {
+    if (goEnv === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const sums = fs.readFileSync(path.join(p1, "SHA256SUMS"), "utf8");
     const attendu = NOMS.map((n) => `${sha256(fs.readFileSync(path.join(p1, n)))}  ${n}\n`).join("");
     expect(sums).to.equal(attendu);
@@ -156,7 +157,7 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
       expect(bin.readUInt16LE(18), nom).to.equal(machine);
       expect(fs.statSync(path.join(p1, nom)).mode & 0o777).to.equal(0o755);
       const m = fs.readFileSync(path.join(p1, `${nom}.go-version-m.txt`), "utf8");
-      expect(m.split("\n")[0]).to.equal(`${nom}: go1.27.3`);
+      expect(m.split("\n")[0]).to.equal(`${nom}: go1.27.5`);
       for (const l of ["\tpath\tgithub.com/noorfinances-eng/noortrace/verificateur/cmd/noortrace-verifier", "\tdep\tgithub.com/decred/dcrd/dcrec/secp256k1/v4\tv4.4.1", "\tdep\tgolang.org/x/crypto\tv0.58.0", "\tbuild\t-trimpath=true", "\tbuild\tCGO_ENABLED=0", "\tbuild\tGOOS=linux", `\tbuild\tGOARCH=${arch}`]) {
         expect(m, `${nom} : ${l}`).to.include(l);
       }
@@ -185,7 +186,7 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
     const notre = ecrireUstar([{ nom: long, octets: Buffer.from("contenu\n") }, { nom: "a.txt", octets: Buffer.alloc(513, 7) }, { nom: "Z", octets: Buffer.alloc(0) }], 1794475464);
     expect(notre.equals(fs.readFileSync(gnuSynth))).to.equal(true);
 
-    if (goEnv === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH) : archive de la préparation non produite");
+    if (goEnv === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH) : archive de la préparation non produite");
     const archive = path.join(p1, `noortrace-deploiement-${VERSION}.tar`);
     const extrait = path.join(tmp, "archive-extraite");
     fs.mkdirSync(extrait);
@@ -261,7 +262,7 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
   });
 
   it("TV-55, complément (étape 7) : note de version remplie depuis le gabarit (SHA-256 des binaires et de l'archive, go version -m, images noortrace/* de images.json non publiées, ou leur condensé par --condenses) ; provenance in-toto SLSA v1 préparée, non signée, sujets égaux aux fichiers de SHA256SUMS et à SHA256SUMS", function () {
-    if (goEnv === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (goEnv === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const note = fs.readFileSync(path.join(p1, "NOTE-DE-VERSION.md"), "utf8");
     const sums = fs.readFileSync(path.join(p1, "SHA256SUMS"), "utf8");
     expect(note).to.not.match(/\{\{|\}\}/);
@@ -283,7 +284,7 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
     expect(p.predicateType).to.equal("https://slsa.dev/provenance/v1");
     expect(p.subject).to.deep.equal([...NOMS, "SHA256SUMS"].map((n) => ({ name: n, digest: { sha256: sha256(fs.readFileSync(path.join(p1, n))) } })));
     expect(p.predicate.buildDefinition.resolvedDependencies).to.deep.equal([{ uri: `git+https://depot.invalid/noortrace@refs/tags/v${VERSION}`, digest: { gitCommit: commit } }]);
-    expect(p.predicate.buildDefinition.internalParameters.noortrace).to.include({ version: VERSION, source_date_epoch: Number(date), go: "go1.27.3", image_construction: null });
+    expect(p.predicate.buildDefinition.internalParameters.noortrace).to.include({ version: VERSION, source_date_epoch: Number(date), go: "go1.27.5", image_construction: null });
     expect(JSON.stringify(p)).to.not.match(/signature|dsseEnvelope|BEGIN/i);
 
     const condenses = path.join(tmp, "condenses.json");
@@ -298,7 +299,7 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
     expect(fs.readFileSync(path.join(sortie, "SHA256SUMS")).equals(fs.readFileSync(path.join(p1, "SHA256SUMS")))).to.equal(true);
   });
 
-  it("TV-55, complément (étape 7) : preparer-version.mjs refuse une option manquante, invalide ou une sortie existante (code 2), une autre chaîne que go1.27.3 et --exiger-arbre-propre sur un autre commit que HEAD (code 1), sans rien laisser sous --sortie", function () {
+  it("TV-55, complément (étape 7) : preparer-version.mjs refuse une option manquante, invalide ou une sortie existante (code 2), une autre chaîne que go1.27.5 et --exiger-arbre-propre sur un autre commit que HEAD (code 1), sans rien laisser sous --sortie", function () {
     const base = ["--version", VERSION, "--commit", commit, "--date", date];
     const sortie = path.join(tmp, "refus");
     const env = { ...process.env, NOORTRACE_TMP: tmp };
@@ -308,7 +309,7 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
       ["--version", VERSION, "--commit", "ABC", "--date", date, "--sortie", sortie],
       ["--version", VERSION, "--commit", commit, "--date", "-1", "--sortie", sortie],
       [...base, "--temoin", tmp, "--sortie", sortie],
-      [...base, "--image-construction", "golang:1.27.3", "--sortie", sortie],
+      [...base, "--image-construction", "golang:1.27.5", "--sortie", sortie],
       [...base, "--inconnue", "--sortie", sortie],
       [...base, "--sortie", tmp],
     ]) {
@@ -321,9 +322,9 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
     fs.writeFileSync(path.join(faux, "go"), "#!/bin/sh\necho go1.24.7\n", { mode: 0o755 });
     const r = lancer([...base, "--sortie", sortie], { ...env, PATH: `${faux}${path.delimiter}${process.env.PATH}` });
     expect(r.status).to.equal(1);
-    expect(r.stderr).to.include("Go go1.27.3 exigé (CT-6 EX-14.3), go1.24.7 trouvé");
+    expect(r.stderr).to.include("Go go1.27.5 exigé (CT-6 EX-14.3), go1.24.7 trouvé");
     expect(fs.existsSync(sortie)).to.equal(false);
-    if (goEnv === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH) : refus de --exiger-arbre-propre non essayé");
+    if (goEnv === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH) : refus de --exiger-arbre-propre non essayé");
     const s = lancer(["--version", VERSION, "--commit", "f".repeat(40), "--date", date, "--binaires", p1, "--exiger-arbre-propre", "--sortie", sortie], envBase);
     expect(s.status).to.equal(1);
     expect(s.stderr).to.include(`≠ --commit ${"f".repeat(40)}`);
@@ -369,11 +370,11 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
     // Image de construction par condensé, la même partout.
     expect(w.jobs["binaires-conteneur"].container.image).to.equal(IMAGE.ref);
     expect(w.jobs.preparation.env.IMAGE_CONSTRUCTION).to.equal(IMAGE.ref);
-    expect(jours(IMAGE.date, AJOUT)).to.be.greaterThan(14);
+    expect(jours(IMAGE.date, IMAGE.ajout)).to.be.greaterThan(14);
     // Go téléchargé seulement avec le SHA-256 publié (celui du LISEZMOI du vérificateur).
-    const shaGo = /([0-9a-f]{64})  go1\.27\.3\.linux-amd64\.tar\.gz/.exec(fs.readFileSync(path.join(RACINE, "verificateur", "LISEZMOI.md"), "utf8"))[1];
+    const shaGo = /([0-9a-f]{64})  go1\.27\.5\.linux-amd64\.tar\.gz/.exec(fs.readFileSync(path.join(RACINE, "verificateur", "LISEZMOI.md"), "utf8"))[1];
     for (const r of runs.filter((x) => x.includes("curl"))) {
-      expect(r).to.include(`echo "${shaGo}  go1.27.3.linux-amd64.tar.gz" | sha256sum --strict -c`);
+      expect(r).to.include(`echo "${shaGo}  go1.27.5.linux-amd64.tar.gz" | sha256sum --strict -c`);
       expect(r.indexOf("sha256sum")).to.be.lessThan(r.indexOf("tar -xzf"));
     }
     // Aucune expression dans un script (injection), aucune publication.
@@ -387,7 +388,7 @@ describe("Étape 7 : publication préparée sans rien publier (CT-6 §14.4, CT-8
   });
 
   it("TQ-8, partie mécanique (étape 7) : chaîne de construction et de publication du binaire et de l'archive : aucune clé ni secret dans les fichiers préparés ni dans l'archive, empreintes de la note égales aux deux constructions ; les fichiers de construction des images restent à relire par une personne qui ne les a pas écrits", function () {
-    if (goEnv === null) return enAttente(this, "go1.27.3 absent (NOORTRACE_GO_BIN ou PATH)");
+    if (goEnv === null) return enAttente(this, "go1.27.5 absent (NOORTRACE_GO_BIN ou PATH)");
     const interdits = /-----BEGIN [A-Z ]*PRIVATE KEY-----|minisign encrypted secret key|untrusted comment: [^\n]*secret key/;
     for (const n of PRODUITS) {
       if (n.startsWith("noortrace-verifier-linux-") && !n.endsWith(".txt")) continue;

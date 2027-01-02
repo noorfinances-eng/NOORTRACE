@@ -21,7 +21,7 @@
 //   5. Une instance du cœur clôt la période à l'heure suivante ; le journal
 //      est accepté par le noyau ; les dossiers de l'échange en passerelle et
 //      de l'échange par ICAP sont valides pour le noyau ET pour le binaire Go
-//      `noortrace-verifier` (go1.27.3, NOORTRACE_GO_BIN ; sans lui, cette
+//      `noortrace-verifier` (go1.27.5, NOORTRACE_GO_BIN ; sans lui, cette
 //      dernière vérification est en attente).
 // Les démons écoutent sur le port 0 et leurs adresses réelles sont lues dans
 // leur journal d'exploitation (`model_gateway_listening`,
@@ -62,13 +62,13 @@ const MSG = {
 };
 const ENTETES = { "content-type": "application/json", "anthropic-version": "2023-06-01", "accept-encoding": "identity" };
 
-/** Construit noortrace-verifier avec go1.27.3 (GOFLAGS limité à cette commande), ou rend null. */
+/** Construit noortrace-verifier avec go1.27.5 (GOFLAGS limité à cette commande), ou rend null. */
 function construireVerificateur(dir) {
   const dirGo = process.env.NOORTRACE_GO_BIN ?? null;
   const env = { ...process.env, GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env: { ...env, GOFLAGS: "-mod=vendor" }, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -389,7 +389,7 @@ describe("TI-19 — mode ICAP : raccord à un mandataire Squid réel (ssl-bump, 
     expect(so.fin).to.deep.equal({ code: 0, signal: null });
   });
 
-  it("période close à l'heure suivante : journal accepté par le noyau ; dossiers de l'échange en passerelle et de l'échange par ICAP valides pour le noyau, et pour le binaire Go (go1.27.3) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", async function () {
+  it("période close à l'heure suivante : journal accepté par le noyau ; dossiers de l'échange en passerelle et de l'échange par ICAP valides pour le noyau, et pour le binaire Go (go1.27.5) sans vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", async function () {
     const [eP] = echanges(ev.evtsPasserelle);
     const [eI] = nouveaux(ev.evtsPasserelle, ev.evtsIcap);
     expect(ev.evts.map((e) => e.seq)).to.deep.equal(ev.evts.map((_, k) => k + 1));
@@ -407,7 +407,7 @@ describe("TI-19 — mode ICAP : raccord à un mandataire Squid réel (ssl-bump, 
       dossiers.push(d);
     }
     if (!bin) {
-      this.test.title += " — binaire Go en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN)";
+      this.test.title += " — binaire Go en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN)";
       this.skip();
     }
     for (const d of dossiers) {

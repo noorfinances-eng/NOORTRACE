@@ -9,11 +9,11 @@ un acte du porteur du projet, fait après relecture des fichiers préparés.
 |---|---|
 | `preparer-version.mjs` | Écrit sous `--sortie` les binaires `noortrace-verifier` `linux/amd64` et `linux/arm64` (recette de `verificateur/scripts/construire.sh`), leur `go version -m`, l'archive de déploiement `noortrace-deploiement-<version>.tar` (ustar déterministe de CT-8 EX-13.14), `LICENSE`, `NOTICE`, `LICENCES-TIERCES`, `SHA256SUMS`, la déclaration de provenance in-toto préparée (non signée) et la note de version |
 | `note-de-version.gabarit.md` | Gabarit de la note de version, rempli par le script (marques `{{…}}`) |
-| `../../.github/workflows/version.yml` | Travail de CI : à la main (`workflow_dispatch`) ou sur une étiquette `v*` ; droits `contents: read` seulement ; deux constructeurs indépendants (image `golang` épinglée par condensé, go1.27.3 officiel vérifié par SHA-256), puis le script avec `--temoin` ; résultat en artefacts de l'exécution seulement |
+| `../../.github/workflows/version.yml` | Travail de CI : à la main (`workflow_dispatch`) ou sur une étiquette `v*` ; droits `contents: read` seulement ; deux constructeurs indépendants (image `golang` épinglée par condensé, go1.27.5 officiel vérifié par SHA-256), puis le script avec `--temoin` ; résultat en artefacts de l'exécution seulement |
 
 ## Essai à blanc, sur un poste
 
-go1.27.3 sur le `PATH`, `npm ci` fait, aucun réseau :
+go1.27.5 sur le `PATH`, `npm ci` fait, aucun réseau :
 
 ```bash
 node scripts/publication/preparer-version.mjs --version 0.1.0 \

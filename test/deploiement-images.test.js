@@ -56,13 +56,20 @@ const PROGRAMMES = {
 /**
  * Images de base admises, avec la date de publication relevée sur le registre
  * le 2026-11-12 (index par condensé) ; deux semaines au moins avant le
- * 2026-11-12 exigées (contraintes de l'étape 7).
+ * 2026-11-12 exigées (contraintes de l'étape 7). Image golang de go1.27.5 :
+ * relevée le 2027-01-02 et ajoutée le 2027-01-03, deux semaines au moins
+ * avant cette date exigées (LIMITES).
  */
 const BASES = {
   "node:22.23.4-bookworm-slim@sha256:de170b39439eb0e5a3444ad7d60b015614a381e10fecae2e30ec9e735122f38d": "2026-10-21",
   "gcr.io/distroless/cc-debian12:nonroot@sha256:9dac0a79194e45a7da0158a9c6da57b217585af0786db3845d1f0ec1a0dd182f": "2026-08-21",
   "gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab": "2026-08-21",
-  "golang:1.27.3-bookworm@sha256:972b4110ba0f47539a975c31e52c64765e1ff19f2d74469ae4a595c6676e80a5": "2026-10-21",
+  "golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e": "2026-12-19",
+};
+/** Dernière date de publication admise : deux semaines avant la date d'ajout de l'image (2026-11-12, sauf mention). */
+const LIMITE_COMMUNE = "2026-10-29";
+const LIMITES = {
+  "golang:1.27.5-bookworm@sha256:d545147393d9f53226bb60624f0f53a6173493c9d3eb456ec800e15b9152036e": "2026-12-20",
 };
 
 /**
@@ -132,7 +139,7 @@ describe("Étape 7 : images noortrace/* et construction reproductible (CT-8 §3.
       }
     });
 
-    it("EX-3.13 : chaque FROM désigne son image de base par étiquette exacte et condensé, ou une étape antérieure ; chaque base a été publiée au moins deux semaines avant le 2026-11-12 ; aucune directive syntax", function () {
+    it("EX-3.13 : chaque FROM désigne son image de base par étiquette exacte et condensé, ou une étape antérieure ; chaque base a été publiée au moins deux semaines avant son ajout (2026-11-12 ; golang de go1.27.5 : 2027-01-03) ; aucune directive syntax", function () {
       for (const nom of IMAGES) {
         const texte = dockerfile(nom);
         expect(controlerEpinglage(texte), nom).to.deep.equal([]);
@@ -140,7 +147,7 @@ describe("Étape 7 : images noortrace/* et construction reproductible (CT-8 §3.
         for (const { image, etape } of lignesFrom(texte)) {
           if (!etapes.has(image)) {
             expect(BASES, `${nom} : ${image}`).to.have.property(image);
-            expect(BASES[image] <= "2026-10-29", `${nom} : ${image} publiée le ${BASES[image]}`).to.equal(true);
+            expect(BASES[image] <= (LIMITES[image] ?? LIMITE_COMMUNE), `${nom} : ${image} publiée le ${BASES[image]}`).to.equal(true);
           }
           if (etape) etapes.add(etape);
         }

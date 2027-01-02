@@ -17,7 +17,7 @@
 // sorties normalisées des trois exécutions sont égales ; les événements de
 // chaque exécution (une par `run_id`) portent les mêmes pièces ; le dossier
 // d'un événement de chaque langage est vérifié par le banc (noyau et, si
-// go1.27.3 est présent, binaire Go). Un environnement Python absent met son
+// go1.27.5 est présent, binaire Go). Un environnement Python absent met son
 // exécution en attente et le titre nomme la condition manquante.
 
 import { expect } from "chai";
@@ -147,7 +147,7 @@ describe("TI-13 — SDK Python et TypeScript : interface publique de CT-2 6.5, P
     }
   }
 
-  /** Journal accepté par le noyau, dossier valide pour le noyau et, si go1.27.3 est présent, sans contrôle en échec pour le binaire Go
+  /** Journal accepté par le noyau, dossier valide pour le noyau et, si go1.27.5 est présent, sans contrôle en échec pour le binaire Go
    * (code 3, pièce d'essai) ; rend vrai sans binaire Go. */
   function verifie(r) {
     const v = r.verification;
@@ -185,7 +185,7 @@ describe("TI-13 — SDK Python et TypeScript : interface publique de CT-2 6.5, P
       ["noortrace.modele.echange", "executee", "sans_objet"],
     ]);
     if (verifie(r)) {
-      this.test.title += " — binaire Go en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)";
+      this.test.title += " — binaire Go en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)";
       this.skip();
     }
   });
@@ -206,7 +206,7 @@ describe("TI-13 — SDK Python et TypeScript : interface publique de CT-2 6.5, P
     expect(r.sorties).to.deep.equal(resultats.js.sorties);
     expect(r.evenements).to.deep.equal(resultats.js.evenements);
     if (verifie(r)) {
-      ctx.test.title += " — binaire Go en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)";
+      ctx.test.title += " — binaire Go en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)";
       ctx.skip();
     }
   }

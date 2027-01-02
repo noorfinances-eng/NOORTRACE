@@ -30,7 +30,7 @@
       },
       {
         "file": "spec/CT-6-verificateur.md",
-        "sha256": "cac7473078a7edd70a3bfeaeff3d24be56799394a44e2fae183a740301e350b8"
+        "sha256": "5ee1de31c279a2b03afdb5cf6d3f8c7693ba04eef1d34e7f81a4d4a1646eca0c"
       },
       {
         "file": "spec/CT-7-securite-et-conformite.md",
@@ -43,7 +43,7 @@
     ],
     "catalogue": {
       "file": "spec/vecteurs/ct-9/catalogue.json",
-      "sha256": "da888ae11200338fb0e04ed99f113d0cebdc44194c1dafe5f6c191023fd64863"
+      "sha256": "d7a53cae386e38abe84cf68bc8ab3c0ebbebcff8ac78a57790b1784c6a88203f"
     },
     "threats": {
       "file": "spec/vecteurs/ct-7/menaces.json",
@@ -124,7 +124,7 @@
       },
       {
         "file": "test/ancrage-ots-calendriers.test.js",
-        "sha256": "d9cd62c331e03a47bcf7789f4514145dc9724e0314ae4afc96fbdd1b6d678848"
+        "sha256": "254ea4c48cfec3bef48ccd707707e9cf0477b719007bcf828a26edc7937b0614"
       },
       {
         "file": "test/ancrage-ots-soumission.test.js",
@@ -176,7 +176,7 @@
       },
       {
         "file": "test/ancrage-registre-capture.test.js",
-        "sha256": "b2e59d729d5460577ac21859016994bdf073bf6be04597d639e6eeb3f7e76508"
+        "sha256": "72a38b850a94bfe0bb43f59dd72fea585ce6fcfd458ae8b430656665b2787910"
       },
       {
         "file": "test/ancrage-registre-cle-manifeste.test.js",
@@ -220,7 +220,7 @@
       },
       {
         "file": "test/ancrage-registre-reseau.test.js",
-        "sha256": "34d6474585985ea3d6730740575780ce209e90753d5caad676244615a96ff4b8"
+        "sha256": "047e9c3e90d88a0e4e5d91062b5a3b2cb9cf34bb174026915641f1a674ab93a5"
       },
       {
         "file": "test/ancrage-reprise-acquisitions.test.js",
@@ -380,7 +380,7 @@
       },
       {
         "file": "test/attentes-ci.test.js",
-        "sha256": "46f0fab9b4b6ccc41326da236a1d54e460566f5f548bde52ef5be3adf6f61b39"
+        "sha256": "1e2dab7aa4cdf22cdb2875d88df4245cfc5505ad353d941a7de96ee969b43c71"
       },
       {
         "file": "test/banc-client-fictif.test.js",
@@ -444,7 +444,7 @@
       },
       {
         "file": "test/deploiement-images.test.js",
-        "sha256": "0e569905dd101458a132757d134385808393775c463c3772317389945802297b"
+        "sha256": "4151d5bb621a652c5afcc59e07001572a378ca42353dbb7dc54e238135e28369"
       },
       {
         "file": "test/deploiement-installation.test.js",
@@ -528,7 +528,7 @@
       },
       {
         "file": "test/enregistreur-coeur-journal.test.js",
-        "sha256": "32b632bbbd547a5089f7f0ad2da0e3b581a5c4db70ac46fefd23e1c8cb8a8df9"
+        "sha256": "a9fa900f89bc3976464d62f517505de46519f0c0ea89832c3d28a5faad12f469"
       },
       {
         "file": "test/enregistreur-coeur-pieces-perdues.test.js",
@@ -564,7 +564,7 @@
       },
       {
         "file": "test/enregistreur-ha-bascule.test.js",
-        "sha256": "3417c24b26e6da245988c26cd840364f4860178c3de1f0eaada8689fc5b909d3"
+        "sha256": "c3d6f10e298fc808e4ddef39a0f243151fdf15364c1918d0e9b2e88ec27d45ef"
       },
       {
         "file": "test/enregistreur-ha-exigences.test.js",
@@ -572,7 +572,7 @@
       },
       {
         "file": "test/enregistreur-ha-parcours.test.js",
-        "sha256": "fb70c133014ade55e41927f386380399ab10cd6c16b8fb7919f64dda392c0378"
+        "sha256": "1225a5ad583c602bef68bb75f7b8ae81193c148fc9d996bdd89017f16b0b172e"
       },
       {
         "file": "test/enregistreur-journal-neuf-registre.test.js",
@@ -600,7 +600,7 @@
       },
       {
         "file": "test/enregistreur-mcp-parcours.test.js",
-        "sha256": "f7268cb131e081874b73466fea8837272b5358eff5693ab5510d6c7a0f7f14ae"
+        "sha256": "c15a36ee38b668860522d053bb6b4abcf07cf86e700ac3dfd934538aef4f40ba"
       },
       {
         "file": "test/enregistreur-mcp-tls.test.js",
@@ -628,7 +628,7 @@
       },
       {
         "file": "test/enregistreur-modele-parcours.test.js",
-        "sha256": "78edd6bbc1352b65db8f1caa1d897b01e9fa520dfe0a6732f3b202bbc761dd4c"
+        "sha256": "732ed8d705158077878293bbecb6c7a977ef49166f772cf696f36de8e314888c"
       },
       {
         "file": "test/enregistreur-modele-securite.test.js",
@@ -636,7 +636,7 @@
       },
       {
         "file": "test/enregistreur-modele-squid.test.js",
-        "sha256": "5fd0ea06f110ea31f8539d13183a055488eba4efa8b529cf50332c76bfde4bad"
+        "sha256": "c7c7ee27e0350b0e36da1fa3cb4c48a49436a97c0a4096ac43ab66f5b66e4c58"
       },
       {
         "file": "test/enregistreur-modele-vecteurs.test.js",
@@ -656,7 +656,7 @@
       },
       {
         "file": "test/enregistreur-politique-parcours.test.js",
-        "sha256": "a643bddd19c00f30050659233ce3168cc90e3113c330986ed09c050976151d63"
+        "sha256": "392c40ff25969f1d89f473bb2edc8bca26ee9b295a3290d8101b78c0dcb78492"
       },
       {
         "file": "test/enregistreur-politique-vecteurs.test.js",
@@ -672,7 +672,7 @@
       },
       {
         "file": "test/enregistreur-redaction-parcours.test.js",
-        "sha256": "51377b7e5ba9c690e6116b473ea5978ec0b6687b67d660df873c67c6fc8181e1"
+        "sha256": "b0e72bb14dcfcf7700e9dd8390eb73d51f9c625c766a62167c77b24199b426f8"
       },
       {
         "file": "test/enregistreur-redaction.test.js",
@@ -708,7 +708,7 @@
       },
       {
         "file": "test/enregistreur-sdk-adaptateurs.test.js",
-        "sha256": "c079edaab9b72e09d34cd2f136d74fca0652f2b356a1e890d95006f0edd4ceaa"
+        "sha256": "f67c2f022b19edc490b2608e57ef59a4c1a728ff6038f944d812b08da44f59e3"
       },
       {
         "file": "test/enregistreur-sdk-client.test.js",
@@ -720,15 +720,15 @@
       },
       {
         "file": "test/enregistreur-sdk-langages.test.js",
-        "sha256": "bc5310559bae63cf7644413c1d7bf7c8e8872fba458f467c5d6784b01d588063"
+        "sha256": "ba9636ff9250ab54ae4616602a5c2de869fc5f6d6f9b815f939b706d3d4f6eb8"
       },
       {
         "file": "test/enregistreur-sdk-parcours.test.js",
-        "sha256": "4e2ecd2defdc9c1237173cdbc5e19592acfef5db06a93da5d7830b5c2374dd6f"
+        "sha256": "bd3996070d2b7160f1b185d2c13bb6cc13be3df82253143f5364896b7299a93a"
       },
       {
         "file": "test/enregistreur-sdk-python.test.js",
-        "sha256": "0097e91bd043a13517c6201c3eec7ecaa0dabafd577a98ae3319bf6c9b06001b"
+        "sha256": "14bbd24f302ca81413d20850f06fae23415ffd1fcf4a455bc5a1df4a4f51f20f"
       },
       {
         "file": "test/enregistreur-sdk-vecteurs.test.js",
@@ -740,7 +740,7 @@
       },
       {
         "file": "test/enregistreur-signataires-parcours.test.js",
-        "sha256": "0df5e7bc9c22348be6dfc9a88eb6b4bc7539a8beb49c4701d792535e84616717"
+        "sha256": "e264180fa289bb81f0f9e5832070337dd1a64a00e46a5e0478f4513b89a9b430"
       },
       {
         "file": "test/enregistreur-signataires-revue.test.js",
@@ -768,7 +768,7 @@
       },
       {
         "file": "test/enregistreur-worm-restauration.test.js",
-        "sha256": "db0cd6ee136f256f8a36e72a0e9c9ed2aaf51d059d3bd5a4c41d2200298888e0"
+        "sha256": "172566e5e02909413b5076c9fa3d8cc553bd0b669733e608481acd4b3c6b9224"
       },
       {
         "file": "test/enregistreur-worm-revue.test.js",
@@ -808,7 +808,7 @@
       },
       {
         "file": "test/exploitation-console-parcours.test.js",
-        "sha256": "98ab9b580ceae9de31914d0a992a36fb408a86d74e7538e5523e8c7253426101"
+        "sha256": "a5e425ac954fc6309710c5918b96e3be826ea9995fa66254cdd030de6b23f067"
       },
       {
         "file": "test/exploitation-console-presentation-chromium.test.js",
@@ -988,7 +988,7 @@
       },
       {
         "file": "test/publication-etape7.test.js",
-        "sha256": "89baafa8e4e4f5ed35faecfa0366bc09418ba037b998d872774e5cf86917d0dd"
+        "sha256": "8f67430b1375cb9525f12d9ac4684054a16d133f6550af74d6b671c5cd8d5cf9"
       },
       {
         "file": "test/recorderRegistry.test.js",
@@ -1008,7 +1008,7 @@
       },
       {
         "file": "test/registre-dev.test.js",
-        "sha256": "c2e84cfc77624334d7506129fcae47876e1546d0695c7ae044669e1edbd7142a"
+        "sha256": "85a9979951908a7fc82a83f6a6322c66ff7dc6a2e6c828978a56398cf608e70c"
       },
       {
         "file": "test/registre-nonce-plancher.test.js",
@@ -1084,23 +1084,23 @@
       },
       {
         "file": "test/verification-page-chromium.test.js",
-        "sha256": "cd740ac7495ffc7bb755a5ae995f1a622fe309b00dd066d62f2fa3eee800020a"
+        "sha256": "3fd18251bb9a6c287ab4e2dd6e53339531ccdcebd9e1c4dea52dae8c6abb127d"
       },
       {
         "file": "test/verification-page-construction.test.js",
-        "sha256": "180d11fdbed8e26589f04c3491ba0db08d73d69e83e0ccd2bbe7f3269f1c4e79"
+        "sha256": "034934278002e44375898f630832ded2d4f1fd908616d67bd565e393beca1a8d"
       },
       {
         "file": "test/verification-page-identite.test.js",
-        "sha256": "d2ed0c0616d9e5c3b634424ccc444b74a68a02d8532a84622d2961f3ecff2f4c"
+        "sha256": "39c9cfd460b3c8d98dc3d0130bfdb06aa4ebc9a2a8d57369b7433a408add4d1b"
       },
       {
         "file": "test/verification-page-presentation.test.js",
-        "sha256": "c3cb6c468aace519104f76c630c1300611ecda221675f3efcb0f607446d755cd"
+        "sha256": "54e4c03d73a527d43d3517c29ef2d0a2712ea6dc868ce57101aa5ef9f3875dc4"
       },
       {
         "file": "test/verification-page-revue-navigateurs.test.js",
-        "sha256": "120bee1c2864d4deca96eaef5167c53d93c47bcd1f67b401a040bce53316d8ad"
+        "sha256": "d664f13652041752ea648b8aed6d84ac1d334926e7322977431231f36f6ce512"
       },
       {
         "file": "test/verification-page-revue.test.js",

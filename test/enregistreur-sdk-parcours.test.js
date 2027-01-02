@@ -14,7 +14,7 @@
 // resté ouvert (événement de reprise). Le journal est vérifié par la
 // bibliothèque noyau ; la période close, le dossier d'un événement de chaque
 // sorte est vérifié par le noyau et par le binaire Go `noortrace-verifier`
-// (construit par verificateur/scripts/construire.sh avec go1.27.3 :
+// (construit par verificateur/scripts/construire.sh avec go1.27.5 :
 // NOORTRACE_GO_BIN, sinon PATH ; sans lui, ces deux essais sont en attente).
 
 import { expect } from "chai";
@@ -36,7 +36,7 @@ function construireVerificateur(dir) {
   const env = { ...process.env, GOFLAGS: "-mod=vendor", GOTOOLCHAIN: "local" };
   if (dirGo) env.PATH = `${dirGo}${path.delimiter}${env.PATH}`;
   const v = spawnSync("go", ["version"], { env, encoding: "utf8" });
-  if (v.status !== 0 || !/go1\.27\.3 /.test(v.stdout)) return null;
+  if (v.status !== 0 || !/go1\.27\.5 /.test(v.stdout)) return null;
   const sortie = path.join(dir, "noortrace-verifier");
   execFileSync(path.join(RACINE, "verificateur", "scripts", "construire.sh"), ["-o", sortie], { env, cwd: path.join(RACINE, "verificateur"), stdio: "pipe" });
   return sortie;
@@ -304,9 +304,9 @@ describe("enregistreur, SDK et OpenTelemetry : parcours de bout en bout (démon 
     }
   });
 
-  it("le dossier d'un événement de chaque sorte, pour le binaire Go noortrace-verifier (go1.27.3) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", function () {
+  it("le dossier d'un événement de chaque sorte, pour le binaire Go noortrace-verifier (go1.27.5) : aucune vérification en échec, verdict incomplet, code 3 (clé d'enregistreur d'essai)", function () {
     const bin = construireVerificateur(dir);
-    if (!bin) { this.test.title += " — en attente : go1.27.3 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
+    if (!bin) { this.test.title += " — en attente : go1.27.5 introuvable (NOORTRACE_GO_BIN ou PATH)"; this.skip(); }
     for (const [nom, d] of Object.entries(dossiers)) {
       const r = spawnSync(bin, [d, "--json"], { encoding: "utf8" });
       // Décision du porteur du 2026-11-23 (CT-6 EX-6.26) : la clé d'enregistreur rec-test-01 est une pièce d'essai (EX-6.24) :
